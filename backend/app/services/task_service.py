@@ -52,16 +52,14 @@ class PersistentTaskService:
         self.repository.mark_running(task_id)
         try:
             request = ContentGenerationRequest.model_validate(task.request_payload)
-            # state = run_content_generation(request, request_id=task_id)
-            final_state = None
             for update in stream_content_generation(
                 request, request_id=task_id, persist_unit_snapshot=self._save_unit_snapshot,
                 persist_unit_execution=self.repository.save_unit_execution
             ):
                 partial_state = ContentGenerationState.model_validate(update)
-                self.repository.save_state(task_id, partial_state)
+                self.repository.save_state(task_id, partial_state,
+                                           changed_unit_ids=partial_state.target_unit_ids if partial_state.current_node == "initialize_units" else ())
                 self.event_store.save_events(task_id, partial_state.stream_events)
-                final_state = partial_state
 
         except Exception as exc:
             running = self.repository.get_task(task_id)
@@ -82,9 +80,6 @@ class PersistentTaskService:
             self.repository.save_task_execution(task_id, execution)
             return
             
-        # self.repository.save_state(task_id, state)
-        if final_state is not None:
-            self.repository.save_state(task_id, final_state)
 
     def _save_unit_snapshot(self, task_id: str, state: ContentGenerationState) -> None:
         self.repository.save_unit_snapshot(task_id, state)

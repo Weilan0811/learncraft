@@ -21,7 +21,7 @@ def prepare_task(repository):
     unit = state.unit_states["unit_1"]
     unit.status, unit.next_stage, unit.completed_stage = "failed", "render", "elements"
     unit.unit_spec = state.published_units["unit_1"].unit_spec
-    repository.save_state(task.task_id, state)
+    repository.save_state(task.task_id, state, changed_unit_ids=state.unit_states)
     return task.task_id
 
 

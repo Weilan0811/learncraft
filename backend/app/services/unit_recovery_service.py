@@ -4,6 +4,7 @@ from uuid import uuid4
 from sqlmodel import Session
 
 from app.core.provider_config import redact_secrets
+from app.core.debug_artifacts import WorkflowDebugArtifacts
 from app.core.task import TaskStatus
 from app.models.content_generation_task import ContentGenerationTask
 from app.schemas.outline import Outline
@@ -177,6 +178,7 @@ def execute_operation(repository, event_store, task_id: str) -> None:
             }}))
         state = state.model_copy(update=finalize_units(state))
         repository.save_state(task_id, state)
+        WorkflowDebugArtifacts(task_id).write_state_artifacts(state.model_dump(mode="python"))
         event_store.save_events(task_id, state.stream_events)
     except Exception as exc:
         execution = repository.get_task_execution(task_id)

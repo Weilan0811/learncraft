@@ -13,7 +13,7 @@ from app.models.content_generation_asset import ContentGenerationAsset
 from app.models.content_generation_artifact import ContentGenerationArtifact
 from app.schemas.render import PodcastRenderModel
 from app.schemas.specs import PodcastSpec, SocialPostSpec
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import ContentGenerationState, UnitExecutionState
 
 
 def _now() -> datetime:
@@ -58,14 +58,17 @@ class AssetRepository:
                 updated_at=now,
             )
         elif row.status != AssetStatus.retrying.value:
-            row.unit_id = registration.unit_id
-            row.asset_type = registration.asset_type
-            row.uri = registration.uri
-            row.mime_type = registration.mime_type
-            row.status = registration.status
-            row.error_message = registration.error_message
-            row.retry_count = max(row.retry_count or 0, registration.retry_count)
-            row.metadata_json = {**(row.metadata_json or {}), **registration.metadata}
+            values = {
+                "unit_id": registration.unit_id, "asset_type": registration.asset_type,
+                "uri": registration.uri, "mime_type": registration.mime_type, "status": registration.status,
+                "error_message": registration.error_message,
+                "retry_count": max(row.retry_count or 0, registration.retry_count),
+                "metadata_json": {**(row.metadata_json or {}), **registration.metadata},
+            }
+            if all(getattr(row, key) == value for key, value in values.items()):
+                return row
+            for key, value in values.items():
+                setattr(row, key, value)
             row.updated_at = now
         self.session.add(row)
         return row
@@ -246,54 +249,58 @@ def _podcast_assets(
 
 
 def _element_assets(task_id: str, state: ContentGenerationState) -> list[AssetRegistration]:
-    registrations: dict[str, AssetRegistration] = {}
-    for unit_id, result in state.unit_states.items():
-        for request in result.element_requests.values():
-            if request.type != "image":
-                continue
-            element = result.elements.get(request.element_id)
-            if element is None:
-                continue
-            fallback = bool(element.metadata.get("fallback"))
-            if fallback or element.status == "failed":
-                status = AssetStatus.failed.value
-            elif element.status == "completed":
-                status = AssetStatus.generated.value
-            else:
-                status = AssetStatus.pending.value
-            error_message = element.metadata.get("reason") if (fallback or element.status == "failed") else None
-            file_format = element.format or ""
-            mime_type = "image/svg+xml" if file_format == "svg" else (f"image/{file_format}" if file_format else None)
-            base_asset_id = f"{element.id}_a{result.attempt}"
-            registrations[base_asset_id] = AssetRegistration(
-                asset_id=make_resource_id(task_id, base_asset_id),
-                asset_type="image",
-                uri=element.asset_url,
-                unit_id=request.source_outline_unit_id or request.source_unit_id or unit_id,
-                mime_type=mime_type,
-                status=status,
-                error_message=str(error_message) if error_message else None,
-                retry_count=element.retry_count,
-                metadata={
-                    "content_type": state.context.request.content_type,
-                    "base_asset_id": base_asset_id,
-                    "element_id": element.id,
-                    "unit_attempt": result.attempt,
-                    "title": request.title,
-                    "description": element.prompt or request.instruction,
-                    "instruction": request.instruction,
-                    "purpose": request.purpose,
-                    "aspect_ratio": str(request.constraints.get("aspect_ratio", "16:9")),
-                    "layout": str(request.context.get("layout", "image_text")),
-                    "style": request.constraints.get("style"),
-                    "format": element.format,
-                    "width": element.width,
-                    "height": element.height,
-                    "model": element.model,
-                },
-            )
-    return list(registrations.values())
+    return [registration for unit in state.unit_states.values()
+            for registration in collect_unit_assets(task_id, state.context.request.content_type, unit)]
 
+
+def collect_unit_assets(task_id: str, content_type: str, result: UnitExecutionState) -> list[AssetRegistration]:
+    unit_id = result.unit_id
+    registrations: dict[str, AssetRegistration] = {}
+    for request in result.element_requests.values():
+        if request.type != "image":
+            continue
+        element = result.elements.get(request.element_id)
+        if element is None:
+            continue
+        fallback = bool(element.metadata.get("fallback"))
+        if fallback or element.status == "failed":
+            status = AssetStatus.failed.value
+        elif element.status == "completed":
+            status = AssetStatus.generated.value
+        else:
+            status = AssetStatus.pending.value
+        error_message = element.metadata.get("reason") if (fallback or element.status == "failed") else None
+        file_format = element.format or ""
+        mime_type = "image/svg+xml" if file_format == "svg" else (f"image/{file_format}" if file_format else None)
+        base_asset_id = f"{element.id}_a{result.attempt}"
+        registrations[base_asset_id] = AssetRegistration(
+            asset_id=make_resource_id(task_id, base_asset_id),
+            asset_type="image",
+            uri=element.asset_url,
+            unit_id=request.source_outline_unit_id or request.source_unit_id or unit_id,
+            mime_type=mime_type,
+            status=status,
+            error_message=str(error_message) if error_message else None,
+            retry_count=element.retry_count,
+            metadata={
+                "content_type": content_type,
+                "base_asset_id": base_asset_id,
+                "element_id": element.id,
+                "unit_attempt": result.attempt,
+                "title": request.title,
+                "description": element.prompt or request.instruction,
+                "instruction": request.instruction,
+                "purpose": request.purpose,
+                "aspect_ratio": str(request.constraints.get("aspect_ratio", "16:9")),
+                "layout": str(request.context.get("layout", "image_text")),
+                "style": request.constraints.get("style"),
+                "format": element.format,
+                "width": element.width,
+                "height": element.height,
+                "model": element.model,
+            },
+        )
+    return list(registrations.values())
 
 def sync_assets_from_state(session: Session, task_id: str, state: ContentGenerationState) -> dict[str, int]:
     """Upsert every resource carried by the state and return the task summary."""

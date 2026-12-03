@@ -7,7 +7,7 @@ from langgraph.graph import END, START, StateGraph
 
 from app.core.debug_artifacts import WorkflowDebugArtifacts
 from app.core.logging import append_workflow_log
-from app.core.task import TaskStatus
+from app.core.task import TaskStatus, TERMINAL_TASK_STATUSES
 from app.core.telemetry import build_node_metric, drain_provider_metrics, monotonic_ms
 from app.schemas.request import ContentGenerationRequest
 from app.schemas.state import ContentGenerationState, GenerationContext, TaskStreamEvent
@@ -138,7 +138,8 @@ def stream_content_generation(
         ]
         previous_node_started_at = now_ms
         current = _append_stream_log(current, debug_artifact_path=debug_step_paths.get(str(current.get("current_node"))))
-        debug_artifacts.write_state_artifacts(current)
+        if current["status"] in TERMINAL_TASK_STATUSES:
+            debug_artifacts.write_state_artifacts(current)
         yield current
 
 

@@ -34,14 +34,14 @@ def test_image_update_persists_draft_published_and_preview_together(tmp_path, dr
     published.elements = {element.id: element}
     published.render_snapshot.render_fragment = LectureRenderer().render_unit(published.unit_spec, [element]).model_dump(mode="json")
     state = state.model_copy(update=finalize_units(state))
-    repository.save_state(task.task_id, state)
+    repository.save_state(task.task_id, state, changed_unit_ids=state.unit_states)
     if draft_attempt == 2:
         draft = storage.save_bytes("new_draft", "draft.svg", b'<svg xmlns="http://www.w3.org/2000/svg"><circle r="10"/></svg>', "image/svg+xml", "image")
         unit = state.unit_states["unit_1"]
         unit.attempt, unit.status, unit.next_stage = 2, "failed", "render"
         unit.elements = {element.id: element.model_copy(update={"asset_url": draft.url, "metadata": {"fallback": False}})}
         state.status = "partial_failed"
-        repository.save_state(task.task_id, state)
+        repository.save_state(task.task_id, state, changed_unit_ids=state.unit_states)
     resource = list_failed_resources(repository, task.task_id).resources[0]
     submit_retry(repository, task.task_id, resource.resource_id)
     new = storage.save_bytes("transaction_retry", "transaction.svg", b'<svg xmlns="http://www.w3.org/2000/svg"><rect width="100" height="50"/></svg>', "image/svg+xml", "image")
@@ -73,7 +73,7 @@ def test_old_attempt_assets_leave_current_list_after_publish(tmp_path):
     state.request_id = task.task_id
     state.unit_states["unit_1"].attempt = 2
     state.published_units["unit_1"].published_attempt = 2
-    repository.save_state(task.task_id, state)
+    repository.save_state(task.task_id, state, changed_unit_ids=state.unit_states)
     try:
         with Session(repository.engine) as session:
             assets = AssetRepository(session)

@@ -14,8 +14,24 @@ class WorkflowDebugArtifacts:
         self.steps_dir = self.output_dir / "steps"
         self.trace: list[dict[str, Any]] = []
 
-    def write_step(self, node: str, output: object) -> str:
-        step = {"step": len(self.trace) + 1, "node": node, "output": _jsonable(output)}
+    def write_step(self, node: str, output: dict[str, object]) -> str:
+        summary = dict(output)
+        for key in ["content_spec", "render_model", "partial_render_model"]:
+            if key in summary:
+                summary[key] = {"available": summary[key] is not None}
+        if "context" in summary:
+            context = summary["context"]
+            summary["context"] = {"content_type": context.request.content_type,
+                                  "outline_units": len(context.outline.units) if context.outline else 0,
+                                  "retrieval_status": context.retrieval_status.model_dump(mode="json")}
+        if "unit_states" in summary:
+            summary["unit_states"] = {key: unit.model_dump(include={
+                "unit_id", "status", "attempt", "completed_stage", "next_stage", "errors", "retry_counts",
+            }) for key, unit in summary["unit_states"].items()}
+        if "published_units" in summary:
+            summary["published_units"] = {key: unit.model_dump(include={"unit_id", "order", "published_attempt"})
+                                          for key, unit in summary["published_units"].items()}
+        step = {"step": len(self.trace) + 1, "node": node, "output": _jsonable(summary)}
         self.trace.append(step)
         path = self.steps_dir / f"{step['step']:02d}_{node}.json"
         _write_json(path, step)
