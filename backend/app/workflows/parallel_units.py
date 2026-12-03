@@ -35,10 +35,6 @@ class UnitPipelineResult:
     finished_at: str
 
 
-def build_unit_batches(unit_ids: list[str], concurrency: int) -> list[list[str]]:
-    return [unit_ids[index:index + concurrency] for index in range(0, len(unit_ids), concurrency)]
-
-
 def generate_units_parallel(
     state: ContentGenerationState, concurrency: int | None = None, *, config: RunnableConfig | None = None,
 ) -> dict[str, object]:
@@ -50,32 +46,31 @@ def generate_units_parallel(
     current.unit_states = dict(state.unit_states)
     current.published_units = dict(state.published_units)
     current.stream_events = list(state.stream_events)
-    for batch in build_unit_batches(state.target_unit_ids, workers):
-        with ThreadPoolExecutor(max_workers=workers) as executor:
-            futures = [executor.submit(process_unit_pipeline, state.request_id, state.context,
-                                       state.unit_states[unit_id], save_unit) for unit_id in batch]
-            for future in as_completed(futures):
-                result = future.result()
-                unit = result.unit
-                current.unit_states[unit.unit_id] = unit
-                if result.published:
-                    current.published_units[unit.unit_id] = result.published
-                current.stream_events.extend([
-                    TaskStreamEvent(event_id=f"event_{uuid4().hex[:12]}", task_id=state.request_id,
-                                    type="unit_started", unit_id=unit.unit_id, created_at=result.started_at),
-                    TaskStreamEvent(event_id=f"event_{uuid4().hex[:12]}", task_id=state.request_id,
-                                    type="unit_render_ready" if result.published else "unit_failed",
-                                    unit_id=unit.unit_id, created_at=result.finished_at,
-                                    payload={"status": unit.status, "order": unit.order,
-                                             "errors": [error.message for error in unit.errors]}),
-                ])
-                snapshots = {key: published.render_snapshot for key, published in current.published_units.items()}
-                if snapshots:
-                    current.partial_render_model = _build_partial_render_model(current, snapshots)
-                current.current_node = "generate_units_parallel"
-                current.progress = unit_progress(current, "unit_completed")
-                if save_snapshot:
-                    save_snapshot(state.request_id, current)
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        futures = [executor.submit(process_unit_pipeline, state.request_id, state.context,
+                                   state.unit_states[unit_id], save_unit) for unit_id in state.target_unit_ids]
+        for future in as_completed(futures):
+            result = future.result()
+            unit = result.unit
+            current.unit_states[unit.unit_id] = unit
+            if result.published:
+                current.published_units[unit.unit_id] = result.published
+            current.stream_events.extend([
+                TaskStreamEvent(event_id=f"event_{uuid4().hex[:12]}", task_id=state.request_id,
+                                type="unit_started", unit_id=unit.unit_id, created_at=result.started_at),
+                TaskStreamEvent(event_id=f"event_{uuid4().hex[:12]}", task_id=state.request_id,
+                                type="unit_render_ready" if result.published else "unit_failed",
+                                unit_id=unit.unit_id, created_at=result.finished_at,
+                                payload={"status": unit.status, "order": unit.order,
+                                         "errors": [error.message for error in unit.errors]}),
+            ])
+            snapshots = {key: published.render_snapshot for key, published in current.published_units.items()}
+            if snapshots:
+                current.partial_render_model = _build_partial_render_model(current, snapshots)
+            current.current_node = "generate_units_parallel"
+            current.progress = unit_progress(current, "unit_completed")
+            if save_snapshot:
+                save_snapshot(state.request_id, current)
     return {key: getattr(current, key) for key in (
         "unit_states", "published_units", "stream_events", "partial_render_model", "current_node", "progress",
     )}

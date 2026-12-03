@@ -312,7 +312,8 @@
 
 ### 单元 04：用持续处理队列的线程池替换分批并发
 
-- [ ] 建议提交：`perf: schedule units continuously within the concurrency limit`（在并发上限内连续调度章节）。
+- [x] 建议提交：`perf: schedule units continuously within the concurrency limit`（在并发上限内连续调度章节）。
+- 检查结果：使用实际章节渲染和独立 SQLite 数据库的队列检查通过，覆盖并发数量 1、2、空队列、单章无效输入、章节顺序及实际起止时间；等待章节在前面的较慢章节结束前开始，并发数量未超限。相关检查不使用模拟执行器或等待计时替身。
 - 目的：消除整批等待，同时保持状态隔离和单章失败隔离。
 - 修改范围：`parallel_units.py` 及并发相关测试。
 - 内容：删除 `build_unit_batches` 的生产路径和每批新建线程池的循环；一个线程池提交待处理章节；完成一个就合并一个；保留异常转换和逐章进度保存；线程池在本次执行结束时关闭。
