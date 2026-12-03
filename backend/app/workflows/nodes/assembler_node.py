@@ -15,7 +15,8 @@ def assemble_content_spec(state: ContentGenerationState) -> dict[str, object]:
         content_spec = SlideDeckSpec(
             id=f"deck_{state.request_id}",
             title=state.context.outline.title,
-            metadata={"language": (state.context.normalized_request or {}).get("language", "zh-CN"), "outline_id": state.context.outline.id},
+            metadata={"language": (state.context.normalized_request or {}).get("language", "zh-CN"), "outline_id": state.context.outline.id,
+                      **(state.context.style_guide or {})},
             slides=slides,
         )
     elif profile.content_type == "interactive_html":

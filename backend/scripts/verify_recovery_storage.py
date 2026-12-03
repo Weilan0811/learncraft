@@ -8,9 +8,10 @@ from pydantic import TypeAdapter, ValidationError
 from app.schemas.render import RenderModel
 from app.schemas.request import ContentGenerationRequest, GenerationOptions
 from app.schemas.specs import ContentSpec
-from app.schemas.state import ContentGenerationState, GenerationContext, UnitExecutionState
+from app.schemas.state import ContentGenerationState, GenerationContext, UnitExecutionState, PublishedUnit, RenderUnitSnapshot
 from app.services.task_repository import SQLModelTaskRepository
 from app.workflows.parallel_units import process_unit_pipeline
+from app.workflows.nodes.renderer_node import lecture_renderer, slide_renderer, interactive_html_renderer
 
 
 def main():
@@ -63,6 +64,27 @@ def main():
             assert type(restored.render_model) is type(render)
             assert restored.content_spec == spec
             assert restored.render_model == render
+            if kind in {"lecture", "slide_deck", "interactive_html"}:
+                state.published_units = {}
+                for item in context.outline.units:
+                    saved = raw["unit_results"][item.id]
+                    snapshot = RenderUnitSnapshot.model_validate(raw["render_units"][item.id])
+                    snapshot.order = item.order
+                    state.published_units[item.id] = PublishedUnit(
+                        unit_id=item.id, order=item.order, published_attempt=1, unit_spec=saved["unit_spec"],
+                        elements=saved["elements"], render_snapshot=snapshot,
+                    )
+                renderer = {"lecture": lecture_renderer, "slide_deck": slide_renderer, "interactive_html": interactive_html_renderer}[kind]
+                assembled = renderer(state)["render_model"]
+                fragments = assembled.pages if kind == "slide_deck" else assembled.sections
+                expected = [state.published_units[item.id].render_snapshot.render_fragment
+                            for item in sorted(context.outline.units, key=lambda item: item.order)]
+                if kind == "interactive_html":
+                    assert [item.html_fragment for item in fragments] == [item["html_fragment"] for item in expected]
+                    assert [item.css_fragment for item in fragments] == [item["css_fragment"] for item in expected]
+                else:
+                    assert [item.model_dump(mode="json") for item in fragments] == expected
+                print(f"{kind}: published fragments preserved in outline order", flush=True)
             if kind == "lecture":
                 section = spec.sections[0]
                 unit = UnitExecutionState(

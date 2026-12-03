@@ -22,6 +22,7 @@ from app.schemas.specs import SlideDeckSpec, SlideSpecElement, SlideSpecPage
 
 SLIDE_WIDTH = 960
 SLIDE_HEIGHT = 540
+DEFAULT_SLIDE_THEME = {"themeColors": ["#0B4F7A", "#2563EB", "#0F766E"], "fontName": "Arial"}
 
 
 class SlideRenderer:
@@ -53,7 +54,7 @@ class SlideRenderer:
 def _theme_for_slide(spec: SlideDeckSpec, order: int) -> KitTheme:
     metadata_theme = spec.metadata.get("theme") if isinstance(spec.metadata.get("theme"), dict) else {}
     theme_colors = metadata_theme.get("themeColors") if isinstance(metadata_theme, dict) else None
-    colors = theme_colors if isinstance(theme_colors, list) and theme_colors else ["#0B4F7A", "#2563EB", "#0F766E"]
+    colors = theme_colors if isinstance(theme_colors, list) and theme_colors else DEFAULT_SLIDE_THEME["themeColors"]
     return KitTheme(
         backgroundColor="#FFFFFF" if order % 2 else "#F8FAFC",
         themeColors=[str(color) for color in colors],

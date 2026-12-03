@@ -32,7 +32,8 @@ def render_unit(state: UnitGenerationInput, repair_context: dict | None = None) 
         ).model_dump(mode="json")
     elif isinstance(spec, SlideSpecPage):
         deck = SlideDeckSpec(id=f"deck_{state.request_id}", title=state.context.outline.title,
-                             metadata={"language": state.context.normalized_request.get("language", "zh-CN")}, slides=[spec])
+                             metadata={"language": state.context.normalized_request.get("language", "zh-CN"),
+                                       **(state.context.style_guide or {})}, slides=[spec])
         fragment = SlideRenderer().render_unit(spec, elements, deck).model_dump(mode="json")
     else:
         raise ValueError("章节正文尚未生成")
@@ -57,7 +58,9 @@ def _build_partial_render_model(state: ContentGenerationState, render_units: dic
     ordered = sorted(render_units.values(), key=lambda snapshot: snapshot.order)
     if state.context.request.content_type == "slide_deck":
         pages = [SlidePageModel.model_validate(snapshot.render_fragment) for snapshot in ordered if snapshot.status == "rendered"]
-        return SlideRenderModel(title=state.context.outline.title if state.context.outline else state.context.request.topic, pages=pages)
+        spec = SlideDeckSpec(id=f"deck_{state.request_id}", title=state.context.outline.title,
+                             metadata=state.context.style_guide or {}, slides=[])
+        return SlideRenderer().assemble(spec, pages)
     if state.context.request.content_type == "interactive_html":
         rendered_units = [
             InteractiveHtmlRenderedUnit.model_validate(snapshot.render_fragment)

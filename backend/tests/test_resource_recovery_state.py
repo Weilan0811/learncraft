@@ -8,6 +8,7 @@ from app.services.resource_retry_service import ImageRetryResult, _apply_success
 from app.services.storage_service import LocalStorageService
 from app.services.task_repository import SQLModelTaskRepository
 from app.workflows.finalization import finalize_units
+from app.renderers.lecture_renderer import LectureRenderer
 from test_generation_outcomes import chapter_state
 
 
@@ -31,6 +32,7 @@ def test_image_update_persists_draft_published_and_preview_together(tmp_path, dr
     unit.elements = {element.id: element}
     unit.element_requests = {element.id: request}
     published.elements = {element.id: element}
+    published.render_snapshot.render_fragment = LectureRenderer().render_unit(published.unit_spec, [element]).model_dump(mode="json")
     state = state.model_copy(update=finalize_units(state))
     repository.save_state(task.task_id, state)
     if draft_attempt == 2:
