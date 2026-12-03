@@ -1,9 +1,12 @@
 from app.schemas.learning import CreateSessionRequest, LearningEventPayload, SubmitEventRequest
-from app.services.learning_service import InMemoryLearningService
+from app.services.learning_service import LearningService
+from app.services.learning_repository import SQLModelLearningRepository
+from app.services.task_repository import SQLModelTaskRepository
 
 
-def test_learning_service_counts_scenario_discussion_as_answered() -> None:
-    service = InMemoryLearningService()
+def test_learning_service_counts_scenario_discussion_as_answered(tmp_path) -> None:
+    repository = SQLModelTaskRepository(database_url=f"sqlite:///{tmp_path / 'learning.db'}")
+    service = LearningService(SQLModelLearningRepository(repository.engine))
     session = service.create_session("lesson_1", CreateSessionRequest())
 
     service.submit_event(
@@ -29,8 +32,9 @@ def test_learning_service_counts_scenario_discussion_as_answered() -> None:
     assert state.interaction_summary["total_answered"] == 1
 
 
-def test_learning_service_lists_events_for_offline_handout() -> None:
-    service = InMemoryLearningService()
+def test_learning_service_lists_events_for_offline_handout(tmp_path) -> None:
+    repository = SQLModelTaskRepository(database_url=f"sqlite:///{tmp_path / 'learning.db'}")
+    service = LearningService(SQLModelLearningRepository(repository.engine))
     session = service.create_session("lesson_1", CreateSessionRequest())
 
     service.submit_event(

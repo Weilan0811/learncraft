@@ -21,7 +21,7 @@ from app.schemas.render import (
     SlideRenderModel,
 )
 from app.schemas.request import ContentGenerationRequest
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import GenerationContext, ContentGenerationState
 from app.services.storage_service import LocalStorageService
 from app.services.task_repository import SQLModelTaskRepository
 from app.services.task_service import PersistentTaskService
@@ -196,16 +196,15 @@ def test_asset_export_collects_slide_deck_images(tmp_path) -> None:
     assert "manifest.json" in names
 
 
-def test_export_records_only_successful_files_and_dedupes(tmp_path, monkeypatch) -> None:
-    storage = LocalStorageService(storage_root=tmp_path)
-    monkeypatch.setattr("app.exporters.pdf_exporter.LocalStorageService", lambda: storage)
+def test_export_records_only_successful_files_and_dedupes(tmp_path) -> None:
+    storage = LocalStorageService()
     repository = SQLModelTaskRepository(
         database_url=f"sqlite:///{tmp_path / 'exports.db'}",
         echo=False,
         create_tables=True,
     )
     service = PersistentTaskService(repository=repository)
-    lecture = service.create_task(
+    lecture = repository.create_task(
         ContentGenerationRequest(content_type="lecture", topic="Exports", user_prompt="Generate")
     )
     lecture_model = LectureRenderModel(
@@ -214,15 +213,7 @@ def test_export_records_only_successful_files_and_dedupes(tmp_path, monkeypatch)
     )
     repository.save_state(
         lecture.task_id,
-        ContentGenerationState(
-            request_id=lecture.task_id,
-            content_type="lecture",
-            topic="Exports",
-            user_prompt="Generate",
-            render_model=lecture_model,
-            status="completed",
-            progress={"stage": "completed", "percent": 100},
-        ),
+        ContentGenerationState(request_id=lecture.task_id, render_model=lecture_model, status="completed", progress={"stage": "completed", "percent": 100}, context=GenerationContext(request=ContentGenerationRequest(content_type="lecture", topic="Exports", user_prompt="Generate"))),
     )
 
     first = service.export_task(lecture.task_id, ExportRequest(export_type="pdf"))
@@ -238,25 +229,17 @@ def test_export_records_only_successful_files_and_dedupes(tmp_path, monkeypatch)
         {"type": "pdf", "url": first.file_url},
     ]
 
-    podcast = service.create_task(
+    podcast = repository.create_task(
         ContentGenerationRequest(content_type="podcast_script", topic="No audio", user_prompt="Generate")
     )
     repository.save_state(
         podcast.task_id,
-        ContentGenerationState(
-            request_id=podcast.task_id,
-            content_type="podcast_script",
-            topic="No audio",
-            user_prompt="Generate",
-            render_model=PodcastRenderModel(
+        ContentGenerationState(request_id=podcast.task_id, render_model=PodcastRenderModel(
                 title="No audio",
                 podcast_name="Podcast",
                 podcast_tagline="Tagline",
                 script_text="Person1: hello",
-            ),
-            status="completed",
-            progress={"stage": "completed", "percent": 100},
-        ),
+            ), status="completed", progress={"stage": "completed", "percent": 100}, context=GenerationContext(request=ContentGenerationRequest(content_type="podcast_script", topic="No audio", user_prompt="Generate"))),
     )
 
     audio = service.export_task(podcast.task_id, ExportRequest(export_type="audio"))
@@ -264,4 +247,4 @@ def test_export_records_only_successful_files_and_dedupes(tmp_path, monkeypatch)
     assert audio is not None and audio.status == "failed"
     podcast_task = repository.get_task(podcast.task_id)
     assert podcast_task is not None
-    assert "export_files" not in podcast_task.progress
+    assert not podcast_task.progress.get("export_files")

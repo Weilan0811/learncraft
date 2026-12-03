@@ -1,0 +1,1270 @@
+{
+  "request_id": "task_c9e7eb285f6a",
+  "context": {
+    "request": {
+      "content_type": "social_post",
+      "topic": "数据库事务入门",
+      "user_prompt": "为初学者讲解事务如何避免保存一半的数据，给出一个转账例子。按该内容类型生成完整内容。篇幅简洁，讲义分为四个章节，幻灯片和互动讲义只需一页或一章；播客控制在一分钟以内。",
+      "system_prompt": null,
+      "knowledge_base_ids": [],
+      "attachments": [],
+      "kb_mode": "platform",
+      "generation_options": {
+        "language": "zh-CN",
+        "audience": null,
+        "difficulty": "introductory",
+        "style": "educational",
+        "duration_minutes": null,
+        "section_count": 1,
+        "slide_count": 1,
+        "max_section_count": 8,
+        "max_slide_count": 12,
+        "output_depth": "brief",
+        "image_style": null,
+        "citation_policy": "light",
+        "allow_fallback": false,
+        "slide_theme": null,
+        "speaker_notes": true,
+        "pdf_options": {}
+      },
+      "generation_options_fields_set": [
+        "allow_fallback",
+        "output_depth",
+        "section_count",
+        "slide_count"
+      ]
+    },
+    "normalized_request": {
+      "content_type": "social_post",
+      "topic": "数据库事务入门",
+      "user_prompt": "为初学者讲解事务如何避免保存一半的数据，给出一个转账例子。按该内容类型生成完整内容。篇幅简洁，讲义分为四个章节，幻灯片和互动讲义只需一页或一章；播客控制在一分钟以内。",
+      "language": "zh-CN",
+      "audience": null,
+      "difficulty": "introductory",
+      "style": "educational",
+      "duration_minutes": null,
+      "section_count": 1,
+      "slide_count": 1,
+      "max_section_count": 8,
+      "max_slide_count": 12,
+      "output_depth": "brief",
+      "include_images": true,
+      "include_charts": false,
+      "include_mindmap": false,
+      "image_style": null,
+      "citation_policy": "light",
+      "allow_fallback": false,
+      "slide_theme": null,
+      "speaker_notes": true
+    },
+    "outline": null,
+    "planning_query_plan": {},
+    "planning_chunks": [],
+    "planning_retrieval_record": {
+      "queries": [],
+      "results": [],
+      "status": {
+        "state": "disabled",
+        "chunk_count": 0,
+        "message": "知识库检索当前已关闭，未使用知识库资料。"
+      },
+      "query_planning": {},
+      "context": []
+    },
+    "retrieval_status": {
+      "state": "disabled",
+      "chunk_count": 0,
+      "message": "知识库检索当前已关闭，未使用知识库资料。"
+    },
+    "style_guide": null
+  },
+  "operation": "initial_generation",
+  "execution_attempt": 1,
+  "target_unit_ids": [],
+  "target_resource_id": null,
+  "unit_states": {},
+  "published_units": {},
+  "content_spec": {
+    "id": "social_task_c9e7eb285f6a",
+    "type": "social_post",
+    "version": "content.spec/v1",
+    "content_type": "social_post",
+    "platform": "wechat",
+    "subtype": "wechat_article",
+    "title": "从一次转账看懂数据库事务",
+    "metadata": {
+      "language": "zh-CN",
+      "generation_mode": "llm"
+    },
+    "outline": {
+      "content_type": "social_post",
+      "platform": "wechat",
+      "subtype": "wechat_article",
+      "topic": "数据库事务入门",
+      "article_type": "concept_explanation",
+      "target_audience": "刚接触后端开发或数据库的初学者，知道增删改查，但对“数据写到一半出错”没有系统认知",
+      "writing_angle": "从初学者最熟悉、也最容易有体感的“转账只成功了一半”切入，先还原故障现场，再引出事务这个概念，然后用直觉级机制解释“要么全成、要么全不成”是怎么做到的，最后收在初学者的实践边界与常见误区。全文保持简洁：不铺陈数据库理论史，不深入隔离级别细节，只把原子性这条主线讲透。",
+      "core_question": "一次转账里，扣钱成功了但加钱失败了，数据只保存了一半——数据库事务是怎么避免这种情况的？",
+      "central_thesis": "事务的价值不是多了一组语法，而是把“多条写操作”打包成一个要么全成、要么全不成的整体；理解事务的正确顺序是先看它防住了什么故障，再看它用什么机制防住，最后才知道它的边界在哪里、什么时候它救不了你。",
+      "reader_question_chain": [
+        "转账时扣款成功、入账失败，数据到底会坏成什么样？",
+        "“事务”这个词具体承诺了什么，和直接写两条 SQL 有什么差别？",
+        "数据库内部是怎么做到“要么全做、要么全不做”的，凭什么能反悔？",
+        "有了事务是不是就万事大吉，初学者最容易踩的坑是什么？"
+      ],
+      "title_candidates": [
+        "从一次转账看懂数据库事务",
+        "转账只成功一半，数据库怎么救回来",
+        "数据库事务入门：别让数据存一半",
+        "事务到底保证了什么？用转账讲清楚",
+        "扣钱成功、加钱失败，会发生什么"
+      ],
+      "recommended_template": "deep-analysis",
+      "sections": [
+        {
+          "section_id": "sec-01",
+          "title": "扣钱成功了，加钱失败了，数据会怎样",
+          "core_question": "如果转账的两步操作只完成了第一步，账户数据会坏成什么样？",
+          "key_points": [
+            "先用一个具体场景把读者拉进来：A 向 B 转 100 元，系统先扣 A 的 100 元，再给 B 加 100 元，第二步因为网络中断或程序报错没执行。",
+            "推演后果：A 少了 100 元、B 没多 100 元，账面总额对不上，这就是“保存了一半的数据”，而且靠人工很难判断该退哪一步。",
+            "点明这类故障的共同特征：不是单条语句写错，而是一组有业务含义的写操作被打断了。",
+            "本节收束到一个问题：数据库能不能把这几步当成一个不可分割的整体？由此自然引出事务。"
+          ],
+          "evidence_refs": [],
+          "suggested_visual": "对比示意图：转账正常流程（A-100 → B+100）与中断流程（A-100 → ✗），用红色标出总额不平的差额。"
+        },
+        {
+          "section_id": "sec-02",
+          "title": "事务承诺的到底是什么",
+          "core_question": "把多条写操作放进一个事务，和直接写两条 SQL 有什么本质差别？",
+          "key_points": [
+            "先给一句朴素定义：事务是把若干操作打包成一个执行单元，要么全部生效，要么全部不生效。",
+            "用转账重写一遍：把“扣 A”和“加 B”放进同一个事务，第二步失败时第一步也不会留下痕迹，总额始终平衡。",
+            "说明事务边界由代码显式控制（开始、提交、回滚三个动作），不是一个自动生效的开关。",
+            "把 ACID 里的原子性作为本节重点，其余三个特性只用一句话带过并声明本文不展开，避免初学者被名词淹没。"
+          ],
+          "evidence_refs": [],
+          "suggested_visual": "概念图：一个虚线框包住“扣款”和“入账”两个方块，框外标注 COMMIT 与 ROLLBACK 两条出口。"
+        },
+        {
+          "section_id": "sec-03",
+          "title": "数据库凭什么能“反悔”",
+          "core_question": "已经写下去的数据，数据库是怎么做到撤回的？",
+          "key_points": [
+            "先讲直觉：数据库不是直接改最终数据，而是先记录“打算怎么改”，确认全部成功后才让改动生效。",
+            "按执行顺序拆一遍事务生命周期：开启事务 → 执行写操作并记录变更 → 全部成功则提交 → 中途出错则回滚，把已记录的变更撤销。",
+            "强调提交是不可逆的分界线：提交之前都还有反悔余地，提交之后就得靠其他手段（备份、补偿）来处理。",
+            "说明这只是机制层面的简化模型，真实实现涉及日志、锁与并发控制，初学者先建立这条主线即可。"
+          ],
+          "evidence_refs": [],
+          "suggested_visual": "流程图：开始 → 写操作1 → 写操作2 → 判断成功/失败 → COMMIT 或 ROLLBACK 两条分支，突出日志记录与回滚撤销的方向箭头。"
+        },
+        {
+          "section_id": "sec-04",
+          "title": "有了事务，为什么还会出问题",
+          "core_question": "初学者用上事务之后，最容易在哪些地方失效或踩坑？",
+          "key_points": [
+            "第一类坑是边界写错：事务只包住了扣款、没包住入账，或者中途调用了外部接口、发了消息，事务管不到事务之外的效果。",
+            "第二类坑是事务开得太长：在事务里等待用户输入、调用慢接口，会长时间占着资源，反而影响其他人。",
+            "第三类坑是把事务当成万能药：它保证的是一组操作的一致性，不负责业务规则正确、不负责重复提交、不负责跨多个独立系统的最终一致。",
+            "收束成给初学者的实践建议：把有业务含义的写操作凑成一个尽量短的事务，提交之前不要做和数据库无关的事。"
+          ],
+          "evidence_refs": [],
+          "suggested_visual": "对比图：正确的事务边界（只包数据库写操作）与错误的事务边界（把外部调用、等待用户输入也包进去），用外框大小直观呈现。"
+        }
+      ],
+      "image_strategy": "按“每节一张解释性图”设计，共 4 张：首图用转账中断的对比图制造问题感；正文依次配事务边界概念图、事务生命周期流程图、事务边界错位对比图。全部采用结构图/流程图/对比图风格，不使用装饰性插画；图片承担解释职责，即使不看正文也能大致读出逻辑。本次不生成图表与思维导图。",
+      "risk_notes": [
+        "知识库检索结果为空，全部章节的 evidence_refs 均为空数组；文中关于 ACID、事务生命周期、日志与回滚机制的表述属于通用数据库知识，未引用具体来源。",
+        "成稿时若要提及具体数据库产品（如 MySQL、PostgreSQL）的行为差异、隔离级别、锁机制或日志名称，需作者补充官方文档或教材出处，不可凭印象断言。",
+        "用户要求“篇幅简洁”，本文按四节轻量结构组织，建议成稿控制在 1800 字以内，每节不超过两屏；若后续扩写为深度解读，需重新评估章节数。",
+        "生成选项中 section_count 为 1，与大纲模板至少 3 节的要求冲突，此处以模板要求为准输出 4 节，属于有意覆盖，请知悉。",
+        "第四节涉及“跨系统最终一致”“补偿”等概念，仅作提示性提及，不做展开，避免在入门定位下引入超出读者认知的内容。"
+      ]
+    },
+    "draft": {
+      "template": "deep-analysis",
+      "meta": {
+        "title": "从一次转账看懂数据库事务",
+        "digest": "转账扣款成功、入账失败，数据只存了一半怎么办？用这个场景讲清事务的原子性、提交与回滚，以及初学者最容易踩的边界坑。",
+        "subtitle": null,
+        "author": "FutureLearning",
+        "date": null,
+        "cover_image": null,
+        "thumb_media_id": null,
+        "open_comment": 1
+      },
+      "headline": {
+        "title": "从一次转账看懂数据库事务",
+        "body": [
+          "你可能写过很多条 UPDATE，但很少想过：如果第一条执行完、第二条没执行，数据会变成什么样。转账就是最典型的例子——扣款成功、入账失败，账面总额直接对不上。这篇从故障现场出发，把事务到底承诺了什么、凭什么能反悔，以及什么时候它救不了你，一次讲清楚。"
+        ],
+        "source": null,
+        "image": {
+          "slot_id": "cover-image",
+          "url": null,
+          "local_path": null,
+          "caption": "转账正常流程与中断流程对比示意图",
+          "prompt": "结构图风格，对比转账正常流程（A-100 → B+100）与中断流程（A-100 → 失败），用红色标出总额不平的差额，画面简洁，无装饰性插画。"
+        },
+        "citation_refs": []
+      },
+      "sections": [
+        {
+          "section_id": "sec-01",
+          "cn": "扣钱成功了，加钱失败了，数据会怎样",
+          "en": "PART 01",
+          "intro": "先从一个人人都会遇到的场景开始。",
+          "image": {
+            "slot_id": "sec-01-image",
+            "url": null,
+            "local_path": null,
+            "caption": "转账只成功一半时，账面总额对不上",
+            "prompt": "结构图风格，展示 A 向 B 转 100 元的正常流程与中断流程，突出 A 少了 100 元、B 没多 100 元，用红色标出总额差额。"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "假设 A 给 B 转 100 元。系统先执行“A 的余额减 100”，再执行“B 的余额加 100”。如果第二步因为网络中断、程序报错或者数据库连接断开没执行，A 确实少了 100 元，B 却没多出来。",
+              "citation_refs": []
+            },
+            {
+              "type": "paragraph",
+              "text": "这不是某一条 SQL 写错，而是一组有业务含义的写操作被打断了。账面总额少了 100 元，人工排查时也很难判断：该把 A 的钱加回去，还是继续给 B 加钱？",
+              "citation_refs": []
+            },
+            {
+              "type": "quote",
+              "text": "真正麻烦的不是某条语句失败，而是失败发生在“一半”的位置。",
+              "attribution": null,
+              "citation_refs": []
+            },
+            {
+              "type": "paragraph",
+              "text": "于是问题自然变成：数据库能不能把“扣 A”和“加 B”当成一个不可分割的整体？要么都做，要么都不做。这就是事务要解决的问题。",
+              "citation_refs": []
+            }
+          ],
+          "citation_refs": []
+        },
+        {
+          "section_id": "sec-02",
+          "cn": "事务承诺的到底是什么",
+          "en": "PART 02",
+          "intro": "事务听起来像数据库的高级功能，其实它的承诺非常朴素。",
+          "image": {
+            "slot_id": "sec-02-image",
+            "url": null,
+            "local_path": null,
+            "caption": "一个事务边界包住扣款和入账两个操作",
+            "prompt": "概念图风格，一个虚线框包住“扣款”和“入账”两个方块，框外标注 COMMIT 与 ROLLBACK 两条出口，结构清晰。"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "把多条写操作放进一个事务，相当于告诉数据库：这些操作是一个执行单元，要么全部生效，要么全部不生效。转账放进同一个事务后，如果“加 B”失败，前面“扣 A”也不会留下痕迹，总额始终平衡。",
+              "citation_refs": []
+            },
+            {
+              "type": "paragraph",
+              "text": "事务边界不是自动生效的开关，而是由代码显式控制的三个动作：开始事务、提交、回滚。开始之后，所有写操作都算在这个单元里；提交代表确认生效，回滚代表撤销。",
+              "citation_refs": []
+            },
+            {
+              "type": "card",
+              "number": "01",
+              "title": "事务的三个关键动作",
+              "body": [
+                "开始事务：标记后续写操作属于同一个单元。",
+                "提交：确认全部成功，让改动正式生效。",
+                "回滚：中途出错时撤销已经做过的改动。"
+              ],
+              "source": null,
+              "style": null,
+              "citation_refs": []
+            },
+            {
+              "type": "paragraph",
+              "text": "ACID 里的原子性说的就是这件事：不可分割。一致性、隔离性、持久性同样重要，但它们不是这篇入门的主线，先不展开，避免被名词淹没。",
+              "citation_refs": []
+            }
+          ],
+          "citation_refs": []
+        },
+        {
+          "section_id": "sec-03",
+          "cn": "数据库凭什么能“反悔”",
+          "en": "PART 03",
+          "intro": "你可能会想：数据都已经写下去了，数据库凭什么能撤回？",
+          "image": {
+            "slot_id": "sec-03-image",
+            "url": null,
+            "local_path": null,
+            "caption": "事务生命周期：先记录变更，再决定提交或回滚",
+            "prompt": "流程图风格，展示开始事务、执行写操作并记录变更、判断成功或失败、提交或回滚两条分支，用箭头突出回滚撤销的方向。"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "直觉上，数据库不是直接改最终数据，而是先记录“打算怎么改”，等确认所有操作都成功，才让改动真正生效。中途出错时，它沿着记录把已经做的变更撤掉。",
+              "citation_refs": []
+            },
+            {
+              "type": "card",
+              "number": "02",
+              "title": "事务生命周期（简化版）",
+              "body": [
+                "开启事务，进入同一个执行单元。",
+                "执行写操作，同时记录变更。",
+                "全部成功，提交并让改动生效。",
+                "中途失败，回滚并撤销已记录的变更。"
+              ],
+              "source": null,
+              "style": null,
+              "citation_refs": []
+            },
+            {
+              "type": "paragraph",
+              "text": "这里有一条关键分界线：提交之前，都还有反悔余地；提交之后，改动就正式生效了。再想处理，只能靠备份、补偿或者其他手段，而不是一句 ROLLBACK 能解决。",
+              "citation_refs": []
+            },
+            {
+              "type": "paragraph",
+              "text": "真实实现会涉及日志、锁和并发控制，不同数据库的细节也不一样。入门阶段先抓住这条主线：先记录，再确认，失败能撤销。",
+              "citation_refs": []
+            }
+          ],
+          "citation_refs": []
+        },
+        {
+          "section_id": "sec-04",
+          "cn": "有了事务，为什么还会出问题",
+          "en": "PART 04",
+          "intro": "事务不是万能药。初学者最容易踩的坑，往往不是不会写，而是边界写错了。",
+          "image": {
+            "slot_id": "sec-04-image",
+            "url": null,
+            "local_path": null,
+            "caption": "正确的事务边界与错误的事务边界对比",
+            "prompt": "对比图风格，左侧正确边界只包住数据库写操作，右侧错误边界把外部调用、等待用户输入也包进来，用外框大小直观呈现。"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "第一类坑是事务只包住一半。比如只把“扣 A”放进事务，“加 B”在事务外；或者在事务里调用了外部接口、发了消息，这些效果事务管不到。数据库回滚了，外部系统可能已经收到了通知。",
+              "citation_refs": []
+            },
+            {
+              "type": "paragraph",
+              "text": "第二类坑是事务开得太长。在事务里等用户输入、调用慢接口，会长时间占着资源，影响其他人。事务应该尽量短，只包住必须一起成功的数据库写操作。",
+              "citation_refs": []
+            },
+            {
+              "type": "paragraph",
+              "text": "第三类坑是把事务当成万能药。它保证的是一组操作的一致性，不负责业务规则一定正确，不负责重复提交，也不负责跨多个独立系统的最终一致。",
+              "citation_refs": []
+            },
+            {
+              "type": "takeaways",
+              "title": "给初学者的三条实践建议",
+              "items": [
+                "把有业务含义的写操作放进同一个事务。",
+                "事务尽量短，提交前不做和数据库无关的事。",
+                "外部调用、消息发送放在事务提交之后，并考虑失败补偿。"
+              ],
+              "citation_refs": []
+            }
+          ],
+          "citation_refs": []
+        }
+      ],
+      "conclusion": "事务不是给代码加一层保险，而是逼你想清楚：哪些操作必须一起成功，哪些失败可以接受。把这条边界画对，比背下 ACID 四个字母更有用。",
+      "cta": null,
+      "estimated_word_count": 1600,
+      "writing_notes": [
+        "知识库检索结果为空，所有 citation_refs 均为空数组；文中关于 ACID、事务生命周期、日志与回滚机制的表述属于通用数据库知识，未引用具体来源。",
+        "未提及具体数据库产品的行为差异、隔离级别、锁机制或日志名称，避免在没有来源的情况下断言。",
+        "按 brief 要求保持简洁，采用四节结构；生成选项 section_count 为 1，与模板至少 3 节的要求冲突，此处以模板和 outline 为准输出 4 节。",
+        "图片仅为解释性示意图占位（slot_id 与 prompt），未生成实际图片资源。",
+        "第四节对跨系统最终一致、补偿等概念只作提示性提及，不做展开，避免超出入门定位。"
+      ]
+    },
+    "image_slots": [
+      {
+        "slot_id": "cover",
+        "target": "meta.cover_image",
+        "target_path": "meta.cover_image",
+        "required": true,
+        "aspect_ratio": "2.35:1",
+        "caption": "转账事务的原子性主题封面",
+        "visual_type": "cover",
+        "purpose": "作为公众号封面，快速传达“转账要么全部成功，要么全部回滚”的核心主题。",
+        "context_summary": "文章从转账扣款成功、入账失败的事故现场切入，讲解数据库事务的原子性、提交与回滚。",
+        "prompt_en": "Subject: an abstract database transaction concept around a bank transfer between account A and account B. Context: introductory article explaining how transactions prevent saving only half of a transfer. Visual form: clean editorial tech cover, two account blocks linked by a transfer arrow, enclosed by a subtle transaction boundary, with commit and rollback paths indicated by simple icons and minimal label placeholders. Style: professional, clear, modern WeChat technology article cover, restrained blue and orange palette. Composition: wide 2.35:1 banner, strong central visual anchor, generous negative space. Constraints: minimal readable labels only, no dense text, no complex UI, no random logos, no watermark.",
+        "negative_prompt_en": "cluttered small text, unreadable UI, random logos, watermark, low quality, pure decoration, busy background, photorealistic bank branding"
+      },
+      {
+        "slot_id": "headline",
+        "target": "headline.image",
+        "target_path": "headline.image",
+        "required": true,
+        "aspect_ratio": "16:9",
+        "caption": "转账正常入账与只成功一半的对比示意",
+        "visual_type": "comparison",
+        "purpose": "在导语后用一个直观对比建立问题意识：正常转账总额平衡，中断转账总额对不上。",
+        "context_summary": "A 向 B 转 100 元：正常流程 A 减 100、B 加 100；中断流程 A 减 100、B 未加 100，账面总额少 100。",
+        "prompt_en": "Subject: a side-by-side comparison of a normal bank transfer and a half-completed transfer between account A and account B. Context: introductory database transaction article about avoiding partial data writes. Visual form: comparison diagram, left side shows A minus 100 and B plus 100 with balanced total, right side shows A minus 100 and B unchanged with a red mismatch marker. Style: professional, clean, modern technology article illustration, minimal readable labels and simple numeric placeholders. Composition: 16:9 horizontal layout, clear left-right split, strong visual contrast. Constraints: no dense text, no complex UI, no random logos, no watermark.",
+        "negative_prompt_en": "cluttered small text, unreadable UI, random logos, watermark, low quality, pure decoration, overly detailed bank interface"
+      },
+      {
+        "slot_id": "sec-01",
+        "target": "section.image",
+        "target_path": "sections[0].image",
+        "required": true,
+        "aspect_ratio": "16:9",
+        "caption": "转账执行到一半失败时，账面总额出现差额",
+        "visual_type": "workflow_diagram",
+        "purpose": "把“扣款成功、入账失败”的执行顺序和故障点画清楚，帮助读者理解为什么总额会少 100 元。",
+        "context_summary": "系统先执行 A 余额减 100，再执行 B 余额加 100；第二步因网络中断或报错未执行，导致 A 少了 100、B 没多 100。",
+        "prompt_en": "Subject: a two-step transfer workflow between account A and account B, with failure at the second step. Context: beginners learning why database transactions are needed when a transfer saves only halfway. Visual form: workflow diagram with step 1 'A -100' succeeded and step 2 'B +100' failed, a red failure marker and a highlighted total mismatch. Style: clean professional educational technology diagram, minimal readable labels and simple placeholders. Composition: 16:9 horizontal flow from left to right, prominent failure point. Constraints: avoid dense text, no complex UI, no random logos, no watermark.",
+        "negative_prompt_en": "cluttered small text, unreadable UI, random logos, watermark, low quality, pure decoration, excessive SQL code"
+      },
+      {
+        "slot_id": "sec-02",
+        "target": "section.image",
+        "target_path": "sections[1].image",
+        "required": true,
+        "aspect_ratio": "16:9",
+        "caption": "事务边界包住扣款与入账，并提供提交和回滚出口",
+        "visual_type": "concept_diagram",
+        "purpose": "用边界框解释事务把多条写操作视为一个执行单元，并展示 COMMIT 与 ROLLBACK 两种结果。",
+        "context_summary": "事务边界由开始事务、提交、回滚三个动作控制；扣款和入账被放入同一事务后，要么全部生效，要么全部不生效。",
+        "prompt_en": "Subject: a conceptual transaction boundary enclosing two database write operations, debit from account A and credit to account B. Context: introductory explanation of atomicity and explicit transaction control. Visual form: concept diagram with a dashed container around the two operations, two exits labeled COMMIT and ROLLBACK with simple icons, minimal label placeholders. Style: professional, clear, modern WeChat technology article diagram. Composition: 16:9 centered layout, balanced and easy to scan. Constraints: minimal readable labels only, no dense text, no complex UI, no random logos, no watermark.",
+        "negative_prompt_en": "cluttered small text, unreadable UI, random logos, watermark, low quality, pure decoration, overly detailed database internals"
+      },
+      {
+        "slot_id": "sec-04",
+        "target": "section.image",
+        "target_path": "sections[3].image",
+        "required": true,
+        "aspect_ratio": "16:9",
+        "caption": "正确事务边界与错误事务边界对比",
+        "visual_type": "comparison",
+        "purpose": "对比只包数据库写操作的正确边界与把外部调用、等待用户输入包进来的错误边界，强化事务应短且边界清晰的实践建议。",
+        "context_summary": "正确做法是事务只包住必须一起成功的数据库写操作；错误做法是把外部接口、消息发送或等待用户输入也放进事务，导致事务过长或无法回滚外部效果。",
+        "prompt_en": "Subject: a comparison between a correct short database transaction boundary and an incorrect oversized transaction boundary. Context: common beginner mistakes when using transactions around transfers and external service calls. Visual form: comparison diagram with two panels; left panel encloses only database writes, right panel wrongly includes an external API call, message sending, and waiting for user input, with red warning markers. Style: clean professional educational technology illustration, minimal readable labels and simple placeholders. Composition: 16:9 left-right comparison, clear visual hierarchy. Constraints: no dense text, no complex UI, no random logos, no watermark.",
+        "negative_prompt_en": "cluttered small text, unreadable UI, random logos, watermark, low quality, pure decoration, confusing overlapping boxes"
+      }
+    ],
+    "image_assets": [
+      {
+        "slot_id": "cover",
+        "status": "generated",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_cover/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_cover/download",
+        "wechat_url": null,
+        "media_id": null,
+        "width": 1344,
+        "height": 576,
+        "error_message": null
+      },
+      {
+        "slot_id": "headline",
+        "status": "generated",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_headline/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_headline/download",
+        "wechat_url": null,
+        "media_id": null,
+        "width": 1024,
+        "height": 576,
+        "error_message": null
+      },
+      {
+        "slot_id": "sec-01",
+        "status": "generated",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-01/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_sec-01/download",
+        "wechat_url": null,
+        "media_id": null,
+        "width": 1024,
+        "height": 576,
+        "error_message": null
+      },
+      {
+        "slot_id": "sec-02",
+        "status": "generated",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-02/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_sec-02/download",
+        "wechat_url": null,
+        "media_id": null,
+        "width": 1024,
+        "height": 576,
+        "error_message": null
+      },
+      {
+        "slot_id": "sec-04",
+        "status": "generated",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-04/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_sec-04/download",
+        "wechat_url": null,
+        "media_id": null,
+        "width": 1024,
+        "height": 576,
+        "error_message": null
+      }
+    ],
+    "article_json": {
+      "template": "deep-analysis",
+      "meta": {
+        "title": "从一次转账看懂数据库事务",
+        "digest": "转账扣款成功、入账失败，数据只存了一半怎么办？用这个场景讲清事务的原子性、提交与回滚，以及初学者最容易踩的边界坑。",
+        "subtitle": null,
+        "author": "FutureLearning",
+        "date": null,
+        "cover_image": {
+          "url": "/api/assets/social_task_c9e7eb285f6a_cover/download",
+          "local_path": "/api/assets/social_task_c9e7eb285f6a_cover/download",
+          "caption": "转账事务的原子性主题封面",
+          "prompt": "Subject: an abstract database transaction concept around a bank transfer between account A and account B. Context: introductory article explaining how transactions prevent saving only half of a transfer. Visual form: clean editorial tech cover, two account blocks linked by a transfer arrow, enclosed by a subtle transaction boundary, with commit and rollback paths indicated by simple icons and minimal label placeholders. Style: professional, clear, modern WeChat technology article cover, restrained blue and orange palette. Composition: wide 2.35:1 banner, strong central visual anchor, generous negative space. Constraints: minimal readable labels only, no dense text, no complex UI, no random logos, no watermark."
+        },
+        "thumb_media_id": null,
+        "open_comment": 1
+      },
+      "headline": {
+        "title": "从一次转账看懂数据库事务",
+        "body": [
+          "你可能写过很多条 UPDATE，但很少想过：如果第一条执行完、第二条没执行，数据会变成什么样。转账就是最典型的例子——扣款成功、入账失败，账面总额直接对不上。这篇从故障现场出发，把事务到底承诺了什么、凭什么能反悔，以及什么时候它救不了你，一次讲清楚。"
+        ],
+        "source": null,
+        "image": {
+          "url": "/api/assets/social_task_c9e7eb285f6a_headline/download",
+          "local_path": "/api/assets/social_task_c9e7eb285f6a_headline/download",
+          "caption": "转账正常入账与只成功一半的对比示意",
+          "prompt": "Subject: a side-by-side comparison of a normal bank transfer and a half-completed transfer between account A and account B. Context: introductory database transaction article about avoiding partial data writes. Visual form: comparison diagram, left side shows A minus 100 and B plus 100 with balanced total, right side shows A minus 100 and B unchanged with a red mismatch marker. Style: professional, clean, modern technology article illustration, minimal readable labels and simple numeric placeholders. Composition: 16:9 horizontal layout, clear left-right split, strong visual contrast. Constraints: no dense text, no complex UI, no random logos, no watermark."
+        }
+      },
+      "sections": [
+        {
+          "cn": "扣钱成功了，加钱失败了，数据会怎样",
+          "en": "PART 01",
+          "intro": "先从一个人人都会遇到的场景开始。",
+          "image": {
+            "url": "/api/assets/social_task_c9e7eb285f6a_sec-01/download",
+            "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-01/download",
+            "caption": "转账执行到一半失败时，账面总额出现差额",
+            "prompt": "Subject: a two-step transfer workflow between account A and account B, with failure at the second step. Context: beginners learning why database transactions are needed when a transfer saves only halfway. Visual form: workflow diagram with step 1 'A -100' succeeded and step 2 'B +100' failed, a red failure marker and a highlighted total mismatch. Style: clean professional educational technology diagram, minimal readable labels and simple placeholders. Composition: 16:9 horizontal flow from left to right, prominent failure point. Constraints: avoid dense text, no complex UI, no random logos, no watermark."
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "假设 A 给 B 转 100 元。系统先执行“A 的余额减 100”，再执行“B 的余额加 100”。如果第二步因为网络中断、程序报错或者数据库连接断开没执行，A 确实少了 100 元，B 却没多出来。"
+            },
+            {
+              "type": "paragraph",
+              "text": "这不是某一条 SQL 写错，而是一组有业务含义的写操作被打断了。账面总额少了 100 元，人工排查时也很难判断：该把 A 的钱加回去，还是继续给 B 加钱？"
+            },
+            {
+              "type": "quote",
+              "text": "真正麻烦的不是某条语句失败，而是失败发生在“一半”的位置。",
+              "attribution": null
+            },
+            {
+              "type": "paragraph",
+              "text": "于是问题自然变成：数据库能不能把“扣 A”和“加 B”当成一个不可分割的整体？要么都做，要么都不做。这就是事务要解决的问题。"
+            }
+          ]
+        },
+        {
+          "cn": "事务承诺的到底是什么",
+          "en": "PART 02",
+          "intro": "事务听起来像数据库的高级功能，其实它的承诺非常朴素。",
+          "image": {
+            "url": "/api/assets/social_task_c9e7eb285f6a_sec-02/download",
+            "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-02/download",
+            "caption": "事务边界包住扣款与入账，并提供提交和回滚出口",
+            "prompt": "Subject: a conceptual transaction boundary enclosing two database write operations, debit from account A and credit to account B. Context: introductory explanation of atomicity and explicit transaction control. Visual form: concept diagram with a dashed container around the two operations, two exits labeled COMMIT and ROLLBACK with simple icons, minimal label placeholders. Style: professional, clear, modern WeChat technology article diagram. Composition: 16:9 centered layout, balanced and easy to scan. Constraints: minimal readable labels only, no dense text, no complex UI, no random logos, no watermark."
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "把多条写操作放进一个事务，相当于告诉数据库：这些操作是一个执行单元，要么全部生效，要么全部不生效。转账放进同一个事务后，如果“加 B”失败，前面“扣 A”也不会留下痕迹，总额始终平衡。"
+            },
+            {
+              "type": "paragraph",
+              "text": "事务边界不是自动生效的开关，而是由代码显式控制的三个动作：开始事务、提交、回滚。开始之后，所有写操作都算在这个单元里；提交代表确认生效，回滚代表撤销。"
+            },
+            {
+              "type": "card",
+              "number": "01",
+              "title": "事务的三个关键动作",
+              "body": [
+                "开始事务：标记后续写操作属于同一个单元。",
+                "提交：确认全部成功，让改动正式生效。",
+                "回滚：中途出错时撤销已经做过的改动。"
+              ],
+              "source": null,
+              "style": null
+            },
+            {
+              "type": "paragraph",
+              "text": "ACID 里的原子性说的就是这件事：不可分割。一致性、隔离性、持久性同样重要，但它们不是这篇入门的主线，先不展开，避免被名词淹没。"
+            }
+          ]
+        },
+        {
+          "cn": "数据库凭什么能“反悔”",
+          "en": "PART 03",
+          "intro": "你可能会想：数据都已经写下去了，数据库凭什么能撤回？",
+          "image": {
+            "url": null,
+            "local_path": null,
+            "caption": "事务生命周期：先记录变更，再决定提交或回滚",
+            "prompt": "流程图风格，展示开始事务、执行写操作并记录变更、判断成功或失败、提交或回滚两条分支，用箭头突出回滚撤销的方向。"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "直觉上，数据库不是直接改最终数据，而是先记录“打算怎么改”，等确认所有操作都成功，才让改动真正生效。中途出错时，它沿着记录把已经做的变更撤掉。"
+            },
+            {
+              "type": "card",
+              "number": "02",
+              "title": "事务生命周期（简化版）",
+              "body": [
+                "开启事务，进入同一个执行单元。",
+                "执行写操作，同时记录变更。",
+                "全部成功，提交并让改动生效。",
+                "中途失败，回滚并撤销已记录的变更。"
+              ],
+              "source": null,
+              "style": null
+            },
+            {
+              "type": "paragraph",
+              "text": "这里有一条关键分界线：提交之前，都还有反悔余地；提交之后，改动就正式生效了。再想处理，只能靠备份、补偿或者其他手段，而不是一句 ROLLBACK 能解决。"
+            },
+            {
+              "type": "paragraph",
+              "text": "真实实现会涉及日志、锁和并发控制，不同数据库的细节也不一样。入门阶段先抓住这条主线：先记录，再确认，失败能撤销。"
+            }
+          ]
+        },
+        {
+          "cn": "有了事务，为什么还会出问题",
+          "en": "PART 04",
+          "intro": "事务不是万能药。初学者最容易踩的坑，往往不是不会写，而是边界写错了。",
+          "image": {
+            "url": "/api/assets/social_task_c9e7eb285f6a_sec-04/download",
+            "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-04/download",
+            "caption": "正确事务边界与错误事务边界对比",
+            "prompt": "Subject: a comparison between a correct short database transaction boundary and an incorrect oversized transaction boundary. Context: common beginner mistakes when using transactions around transfers and external service calls. Visual form: comparison diagram with two panels; left panel encloses only database writes, right panel wrongly includes an external API call, message sending, and waiting for user input, with red warning markers. Style: clean professional educational technology illustration, minimal readable labels and simple placeholders. Composition: 16:9 left-right comparison, clear visual hierarchy. Constraints: no dense text, no complex UI, no random logos, no watermark."
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "第一类坑是事务只包住一半。比如只把“扣 A”放进事务，“加 B”在事务外；或者在事务里调用了外部接口、发了消息，这些效果事务管不到。数据库回滚了，外部系统可能已经收到了通知。"
+            },
+            {
+              "type": "paragraph",
+              "text": "第二类坑是事务开得太长。在事务里等用户输入、调用慢接口，会长时间占着资源，影响其他人。事务应该尽量短，只包住必须一起成功的数据库写操作。"
+            },
+            {
+              "type": "paragraph",
+              "text": "第三类坑是把事务当成万能药。它保证的是一组操作的一致性，不负责业务规则一定正确，不负责重复提交，也不负责跨多个独立系统的最终一致。"
+            },
+            {
+              "type": "takeaways",
+              "title": "给初学者的三条实践建议",
+              "items": [
+                "把有业务含义的写操作放进同一个事务。",
+                "事务尽量短，提交前不做和数据库无关的事。",
+                "外部调用、消息发送放在事务提交之后，并考虑失败补偿。"
+              ]
+            }
+          ]
+        }
+      ],
+      "conclusion": "事务不是给代码加一层保险，而是逼你想清楚：哪些操作必须一起成功，哪些失败可以接受。把这条边界画对，比背下 ACID 四个字母更有用。",
+      "cta": null
+    },
+    "validation_report": {
+      "ok": true,
+      "issues": []
+    }
+  },
+  "partial_render_model": {
+    "render_type": "social_post",
+    "content_type": "social_post",
+    "platform": "wechat",
+    "subtype": "wechat_article",
+    "title": "从一次转账看懂数据库事务",
+    "digest": "转账扣款成功、入账失败，数据只存了一半怎么办？用这个场景讲清事务的原子性、提交与回滚，以及初学者最容易踩的边界坑。",
+    "template": "deep-analysis",
+    "html": "\n\n<section style=\"max-width: 100%; margin: 0 auto; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', sans-serif; background: #f7f4ef;\">\n\n<section style=\"background: linear-gradient(135deg, #0f172a 0%, #172554 50%, #1e3a8a 100%); padding: 38px 20px 30px; text-align: center;\">\n<p style=\"font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 7px; text-transform: uppercase; margin: 0 0 8px;\">THE SIGNAL REVIEW</p>\n<p style=\"font-size: 28px; font-weight: 900; color: #ffffff; margin: 0; letter-spacing: 2px;\">深度分析</p>\n<section style=\"width: 40px; height: 2px; background: #e94560; margin: 12px auto;\"></section>\n<p style=\"font-size: 13px; color: rgba(255,255,255,0.7); margin: 0;\">2026 年 12 月 3 日 · 星期四</p>\n<p style=\"font-size: 12px; color: rgba(255,255,255,0.45); margin: 10px 0 0;\">FutureLearning · 长文拆解</p>\n</section>\n\n<section style=\"background: #ffffff; margin: 0; padding: 28px 20px 24px; border-bottom: 3px double #0f172a;\">\n<p style=\"font-size: 10px; color: #e94560; letter-spacing: 5px; text-transform: uppercase; margin: 0 0 10px; font-weight: 700;\">ANALYSIS · 深读</p>\n<p style=\"font-size: 26px; font-weight: 900; color: #0f172a; line-height: 1.35; margin: 0 0 12px;\">从一次转账看懂数据库事务</p>\n<p style=\"font-size: 15px; color: #64748b; line-height: 1.9; margin: 0 0 14px;\"></p>\n<section style=\"width: 100%; height: 1px; background: linear-gradient(to right, #e94560, transparent); margin: 0 0 16px;\"></section>\n<p style=\"font-size: 15px; color: #3f3f3f; line-height: 2; margin: 0 0 8px;\">你可能写过很多条 UPDATE，但很少想过：如果第一条执行完、第二条没执行，数据会变成什么样。转账就是最典型的例子——扣款成功、入账失败，账面总额直接对不上。这篇从故障现场出发，把事务到底承诺了什么、凭什么能反悔，以及什么时候它救不了你，一次讲清楚。</p>\n<p style=\"font-size: 11px; color: #999; margin: 12px 0 0; text-align: right;\"></p>\n</section>\n\n<section style=\"background: #ffffff; padding: 15px 20px; text-align: center;\"><img src=\"/api/assets/social_task_c9e7eb285f6a_headline/download\" style=\"width: 100%; border-radius: 4px; margin: 0;\" /><p style=\"font-size: 11px; color: #999; text-align: center; margin: 5px 0 0; font-style: italic;\">转账正常入账与只成功一半的对比示意 | AI 生成</p></section>\n<section style=\"background: #f8f7f4; padding: 20px 20px 5px;\"><p style=\"font-size: 10px; color: #e94560; letter-spacing: 5px; text-transform: uppercase; margin: 0 0 15px; font-weight: 700;\">PART 01 · 扣钱成功了，加钱失败了，数据会怎样</p></section><section style=\"background: #ffffff; padding: 0 20px 12px;\"><p style=\"font-size: 14px; color: #666; line-height: 1.9; margin: 0;\">先从一个人人都会遇到的场景开始。</p></section><section style=\"background: #ffffff; padding: 15px 20px; text-align: center;\"><img src=\"/api/assets/social_task_c9e7eb285f6a_sec-01/download\" style=\"width: 100%; border-radius: 4px; margin: 0;\" /><p style=\"font-size: 11px; color: #999; text-align: center; margin: 5px 0 0; font-style: italic;\">转账执行到一半失败时，账面总额出现差额 | AI 生成</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">假设 A 给 B 转 100 元。系统先执行“A 的余额减 100”，再执行“B 的余额加 100”。如果第二步因为网络中断、程序报错或者数据库连接断开没执行，A 确实少了 100 元，B 却没多出来。</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">这不是某一条 SQL 写错，而是一组有业务含义的写操作被打断了。账面总额少了 100 元，人工排查时也很难判断：该把 A 的钱加回去，还是继续给 B 加钱？</p></section><section style=\"background: #ffffff; padding: 10px 20px 20px;\"><section style=\"border-left: 3px solid #e94560; padding: 6px 0 6px 14px;\"><p style=\"font-size: 15px; color: #3f3f3f; line-height: 1.9; margin: 0 0 8px;\">真正麻烦的不是某条语句失败，而是失败发生在“一半”的位置。</p><p style=\"font-size: 11px; color: #999; margin: 0;\"></p></section></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">于是问题自然变成：数据库能不能把“扣 A”和“加 B”当成一个不可分割的整体？要么都做，要么都不做。这就是事务要解决的问题。</p></section><section style=\"background: #f8f7f4; padding: 20px 20px 5px;\"><p style=\"font-size: 10px; color: #e94560; letter-spacing: 5px; text-transform: uppercase; margin: 0 0 15px; font-weight: 700;\">PART 02 · 事务承诺的到底是什么</p></section><section style=\"background: #ffffff; padding: 0 20px 12px;\"><p style=\"font-size: 14px; color: #666; line-height: 1.9; margin: 0;\">事务听起来像数据库的高级功能，其实它的承诺非常朴素。</p></section><section style=\"background: #ffffff; padding: 15px 20px; text-align: center;\"><img src=\"/api/assets/social_task_c9e7eb285f6a_sec-02/download\" style=\"width: 100%; border-radius: 4px; margin: 0;\" /><p style=\"font-size: 11px; color: #999; text-align: center; margin: 5px 0 0; font-style: italic;\">事务边界包住扣款与入账，并提供提交和回滚出口 | AI 生成</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">把多条写操作放进一个事务，相当于告诉数据库：这些操作是一个执行单元，要么全部生效，要么全部不生效。转账放进同一个事务后，如果“加 B”失败，前面“扣 A”也不会留下痕迹，总额始终平衡。</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">事务边界不是自动生效的开关，而是由代码显式控制的三个动作：开始事务、提交、回滚。开始之后，所有写操作都算在这个单元里；提交代表确认生效，回滚代表撤销。</p></section><section style=\"background: #ffffff; margin: 0 0 1px; padding: 20px;\"><section style=\"display: flex; align-items: flex-start;\"><section style=\"min-width: 36px; width: 36px; height: 36px; background: #1a1a2e; color: #fff; font-size: 14px; font-weight: 900; line-height: 36px; text-align: center; border-radius: 4px; margin-right: 14px; flex-shrink: 0;\">01</section><section style=\"flex: 1;\"><p style=\"font-size: 17px; font-weight: 800; color: #1a1a2e; margin: 0 0 8px; line-height: 1.4;\">事务的三个关键动作</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">开始事务：标记后续写操作属于同一个单元。</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">提交：确认全部成功，让改动正式生效。</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">回滚：中途出错时撤销已经做过的改动。</p><p style=\"font-size: 11px; color: #bbb; margin: 8px 0 0;\"></p></section></section></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">ACID 里的原子性说的就是这件事：不可分割。一致性、隔离性、持久性同样重要，但它们不是这篇入门的主线，先不展开，避免被名词淹没。</p></section><section style=\"background: #f8f7f4; padding: 20px 20px 5px;\"><p style=\"font-size: 10px; color: #e94560; letter-spacing: 5px; text-transform: uppercase; margin: 0 0 15px; font-weight: 700;\">PART 03 · 数据库凭什么能“反悔”</p></section><section style=\"background: #ffffff; padding: 0 20px 12px;\"><p style=\"font-size: 14px; color: #666; line-height: 1.9; margin: 0;\">你可能会想：数据都已经写下去了，数据库凭什么能撤回？</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">直觉上，数据库不是直接改最终数据，而是先记录“打算怎么改”，等确认所有操作都成功，才让改动真正生效。中途出错时，它沿着记录把已经做的变更撤掉。</p></section><section style=\"background: #ffffff; margin: 0 0 1px; padding: 20px;\"><section style=\"display: flex; align-items: flex-start;\"><section style=\"min-width: 36px; width: 36px; height: 36px; background: #1a1a2e; color: #fff; font-size: 14px; font-weight: 900; line-height: 36px; text-align: center; border-radius: 4px; margin-right: 14px; flex-shrink: 0;\">02</section><section style=\"flex: 1;\"><p style=\"font-size: 17px; font-weight: 800; color: #1a1a2e; margin: 0 0 8px; line-height: 1.4;\">事务生命周期（简化版）</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">开启事务，进入同一个执行单元。</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">执行写操作，同时记录变更。</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">全部成功，提交并让改动生效。</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">中途失败，回滚并撤销已记录的变更。</p><p style=\"font-size: 11px; color: #bbb; margin: 8px 0 0;\"></p></section></section></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">这里有一条关键分界线：提交之前，都还有反悔余地；提交之后，改动就正式生效了。再想处理，只能靠备份、补偿或者其他手段，而不是一句 ROLLBACK 能解决。</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">真实实现会涉及日志、锁和并发控制，不同数据库的细节也不一样。入门阶段先抓住这条主线：先记录，再确认，失败能撤销。</p></section><section style=\"background: #f8f7f4; padding: 20px 20px 5px;\"><p style=\"font-size: 10px; color: #e94560; letter-spacing: 5px; text-transform: uppercase; margin: 0 0 15px; font-weight: 700;\">PART 04 · 有了事务，为什么还会出问题</p></section><section style=\"background: #ffffff; padding: 0 20px 12px;\"><p style=\"font-size: 14px; color: #666; line-height: 1.9; margin: 0;\">事务不是万能药。初学者最容易踩的坑，往往不是不会写，而是边界写错了。</p></section><section style=\"background: #ffffff; padding: 15px 20px; text-align: center;\"><img src=\"/api/assets/social_task_c9e7eb285f6a_sec-04/download\" style=\"width: 100%; border-radius: 4px; margin: 0;\" /><p style=\"font-size: 11px; color: #999; text-align: center; margin: 5px 0 0; font-style: italic;\">正确事务边界与错误事务边界对比 | AI 生成</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">第一类坑是事务只包住一半。比如只把“扣 A”放进事务，“加 B”在事务外；或者在事务里调用了外部接口、发了消息，这些效果事务管不到。数据库回滚了，外部系统可能已经收到了通知。</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">第二类坑是事务开得太长。在事务里等用户输入、调用慢接口，会长时间占着资源，影响其他人。事务应该尽量短，只包住必须一起成功的数据库写操作。</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">第三类坑是把事务当成万能药。它保证的是一组操作的一致性，不负责业务规则一定正确，不负责重复提交，也不负责跨多个独立系统的最终一致。</p></section><section style=\"background: #ffffff; padding: 20px;\"><section style=\"background: #f8f7f4; border: 1px solid rgba(233,69,96,0.12); border-radius: 8px; padding: 18px 18px 10px;\"><p style=\"font-size: 16px; font-weight: 800; color: #1a1a2e; margin: 0 0 12px;\">给初学者的三条实践建议</p><ul style=\"margin: 0; padding-left: 20px; color: #555; font-size: 14px; line-height: 1.9;\"><li style=\"margin: 0 0 8px;\">把有业务含义的写操作放进同一个事务。</li><li style=\"margin: 0 0 8px;\">事务尽量短，提交前不做和数据库无关的事。</li><li style=\"margin: 0 0 8px;\">外部调用、消息发送放在事务提交之后，并考虑失败补偿。</li></ul></section></section>\n\n<section style=\"background: #ffffff; padding: 22px 20px 12px;\">\n<section style=\"background: #f7f4ef; border-radius: 8px; padding: 18px; border: 1px solid rgba(15,23,42,0.08);\">\n<p style=\"font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 8px;\">结论</p>\n<p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0;\">事务不是给代码加一层保险，而是逼你想清楚：哪些操作必须一起成功，哪些失败可以接受。把这条边界画对，比背下 ACID 四个字母更有用。</p>\n</section>\n</section>\n\n<section style=\"background: #ffffff; padding: 0 20px 28px;\">\n<p style=\"font-size: 14px; color: #3f3f3f; line-height: 1.9; margin: 0;\">你最关注哪一点？欢迎留言讨论。</p>\n</section>\n\n<section style=\"background: #0f172a; padding: 25px 20px; text-align: center;\">\n<section style=\"width: 30px; height: 2px; background: #e94560; margin: 0 auto 12px;\"></section>\n<p style=\"font-size: 12px; color: rgba(255,255,255,0.5); margin: 0 0 5px; letter-spacing: 1px;\">THE SIGNAL REVIEW · 深度分析</p>\n<p style=\"font-size: 11px; color: rgba(255,255,255,0.3); margin: 0 0 5px;\">单一主题 · 深入拆解 · 观点提炼</p>\n<p style=\"font-size: 11px; color: rgba(255,255,255,0.25); margin: 0;\">by FutureLearning · 2026.12.03</p>\n</section>\n\n</section>\n",
+    "article_json": {
+      "template": "deep-analysis",
+      "meta": {
+        "title": "从一次转账看懂数据库事务",
+        "digest": "转账扣款成功、入账失败，数据只存了一半怎么办？用这个场景讲清事务的原子性、提交与回滚，以及初学者最容易踩的边界坑。",
+        "subtitle": null,
+        "author": "FutureLearning",
+        "date": null,
+        "cover_image": {
+          "url": "/api/assets/social_task_c9e7eb285f6a_cover/download",
+          "local_path": "/api/assets/social_task_c9e7eb285f6a_cover/download",
+          "caption": "转账事务的原子性主题封面",
+          "prompt": "Subject: an abstract database transaction concept around a bank transfer between account A and account B. Context: introductory article explaining how transactions prevent saving only half of a transfer. Visual form: clean editorial tech cover, two account blocks linked by a transfer arrow, enclosed by a subtle transaction boundary, with commit and rollback paths indicated by simple icons and minimal label placeholders. Style: professional, clear, modern WeChat technology article cover, restrained blue and orange palette. Composition: wide 2.35:1 banner, strong central visual anchor, generous negative space. Constraints: minimal readable labels only, no dense text, no complex UI, no random logos, no watermark."
+        },
+        "thumb_media_id": null,
+        "open_comment": 1
+      },
+      "headline": {
+        "title": "从一次转账看懂数据库事务",
+        "body": [
+          "你可能写过很多条 UPDATE，但很少想过：如果第一条执行完、第二条没执行，数据会变成什么样。转账就是最典型的例子——扣款成功、入账失败，账面总额直接对不上。这篇从故障现场出发，把事务到底承诺了什么、凭什么能反悔，以及什么时候它救不了你，一次讲清楚。"
+        ],
+        "source": null,
+        "image": {
+          "url": "/api/assets/social_task_c9e7eb285f6a_headline/download",
+          "local_path": "/api/assets/social_task_c9e7eb285f6a_headline/download",
+          "caption": "转账正常入账与只成功一半的对比示意",
+          "prompt": "Subject: a side-by-side comparison of a normal bank transfer and a half-completed transfer between account A and account B. Context: introductory database transaction article about avoiding partial data writes. Visual form: comparison diagram, left side shows A minus 100 and B plus 100 with balanced total, right side shows A minus 100 and B unchanged with a red mismatch marker. Style: professional, clean, modern technology article illustration, minimal readable labels and simple numeric placeholders. Composition: 16:9 horizontal layout, clear left-right split, strong visual contrast. Constraints: no dense text, no complex UI, no random logos, no watermark."
+        }
+      },
+      "sections": [
+        {
+          "cn": "扣钱成功了，加钱失败了，数据会怎样",
+          "en": "PART 01",
+          "intro": "先从一个人人都会遇到的场景开始。",
+          "image": {
+            "url": "/api/assets/social_task_c9e7eb285f6a_sec-01/download",
+            "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-01/download",
+            "caption": "转账执行到一半失败时，账面总额出现差额",
+            "prompt": "Subject: a two-step transfer workflow between account A and account B, with failure at the second step. Context: beginners learning why database transactions are needed when a transfer saves only halfway. Visual form: workflow diagram with step 1 'A -100' succeeded and step 2 'B +100' failed, a red failure marker and a highlighted total mismatch. Style: clean professional educational technology diagram, minimal readable labels and simple placeholders. Composition: 16:9 horizontal flow from left to right, prominent failure point. Constraints: avoid dense text, no complex UI, no random logos, no watermark."
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "假设 A 给 B 转 100 元。系统先执行“A 的余额减 100”，再执行“B 的余额加 100”。如果第二步因为网络中断、程序报错或者数据库连接断开没执行，A 确实少了 100 元，B 却没多出来。"
+            },
+            {
+              "type": "paragraph",
+              "text": "这不是某一条 SQL 写错，而是一组有业务含义的写操作被打断了。账面总额少了 100 元，人工排查时也很难判断：该把 A 的钱加回去，还是继续给 B 加钱？"
+            },
+            {
+              "type": "quote",
+              "text": "真正麻烦的不是某条语句失败，而是失败发生在“一半”的位置。",
+              "attribution": null
+            },
+            {
+              "type": "paragraph",
+              "text": "于是问题自然变成：数据库能不能把“扣 A”和“加 B”当成一个不可分割的整体？要么都做，要么都不做。这就是事务要解决的问题。"
+            }
+          ]
+        },
+        {
+          "cn": "事务承诺的到底是什么",
+          "en": "PART 02",
+          "intro": "事务听起来像数据库的高级功能，其实它的承诺非常朴素。",
+          "image": {
+            "url": "/api/assets/social_task_c9e7eb285f6a_sec-02/download",
+            "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-02/download",
+            "caption": "事务边界包住扣款与入账，并提供提交和回滚出口",
+            "prompt": "Subject: a conceptual transaction boundary enclosing two database write operations, debit from account A and credit to account B. Context: introductory explanation of atomicity and explicit transaction control. Visual form: concept diagram with a dashed container around the two operations, two exits labeled COMMIT and ROLLBACK with simple icons, minimal label placeholders. Style: professional, clear, modern WeChat technology article diagram. Composition: 16:9 centered layout, balanced and easy to scan. Constraints: minimal readable labels only, no dense text, no complex UI, no random logos, no watermark."
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "把多条写操作放进一个事务，相当于告诉数据库：这些操作是一个执行单元，要么全部生效，要么全部不生效。转账放进同一个事务后，如果“加 B”失败，前面“扣 A”也不会留下痕迹，总额始终平衡。"
+            },
+            {
+              "type": "paragraph",
+              "text": "事务边界不是自动生效的开关，而是由代码显式控制的三个动作：开始事务、提交、回滚。开始之后，所有写操作都算在这个单元里；提交代表确认生效，回滚代表撤销。"
+            },
+            {
+              "type": "card",
+              "number": "01",
+              "title": "事务的三个关键动作",
+              "body": [
+                "开始事务：标记后续写操作属于同一个单元。",
+                "提交：确认全部成功，让改动正式生效。",
+                "回滚：中途出错时撤销已经做过的改动。"
+              ],
+              "source": null,
+              "style": null
+            },
+            {
+              "type": "paragraph",
+              "text": "ACID 里的原子性说的就是这件事：不可分割。一致性、隔离性、持久性同样重要，但它们不是这篇入门的主线，先不展开，避免被名词淹没。"
+            }
+          ]
+        },
+        {
+          "cn": "数据库凭什么能“反悔”",
+          "en": "PART 03",
+          "intro": "你可能会想：数据都已经写下去了，数据库凭什么能撤回？",
+          "image": {
+            "url": null,
+            "local_path": null,
+            "caption": "事务生命周期：先记录变更，再决定提交或回滚",
+            "prompt": "流程图风格，展示开始事务、执行写操作并记录变更、判断成功或失败、提交或回滚两条分支，用箭头突出回滚撤销的方向。"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "直觉上，数据库不是直接改最终数据，而是先记录“打算怎么改”，等确认所有操作都成功，才让改动真正生效。中途出错时，它沿着记录把已经做的变更撤掉。"
+            },
+            {
+              "type": "card",
+              "number": "02",
+              "title": "事务生命周期（简化版）",
+              "body": [
+                "开启事务，进入同一个执行单元。",
+                "执行写操作，同时记录变更。",
+                "全部成功，提交并让改动生效。",
+                "中途失败，回滚并撤销已记录的变更。"
+              ],
+              "source": null,
+              "style": null
+            },
+            {
+              "type": "paragraph",
+              "text": "这里有一条关键分界线：提交之前，都还有反悔余地；提交之后，改动就正式生效了。再想处理，只能靠备份、补偿或者其他手段，而不是一句 ROLLBACK 能解决。"
+            },
+            {
+              "type": "paragraph",
+              "text": "真实实现会涉及日志、锁和并发控制，不同数据库的细节也不一样。入门阶段先抓住这条主线：先记录，再确认，失败能撤销。"
+            }
+          ]
+        },
+        {
+          "cn": "有了事务，为什么还会出问题",
+          "en": "PART 04",
+          "intro": "事务不是万能药。初学者最容易踩的坑，往往不是不会写，而是边界写错了。",
+          "image": {
+            "url": "/api/assets/social_task_c9e7eb285f6a_sec-04/download",
+            "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-04/download",
+            "caption": "正确事务边界与错误事务边界对比",
+            "prompt": "Subject: a comparison between a correct short database transaction boundary and an incorrect oversized transaction boundary. Context: common beginner mistakes when using transactions around transfers and external service calls. Visual form: comparison diagram with two panels; left panel encloses only database writes, right panel wrongly includes an external API call, message sending, and waiting for user input, with red warning markers. Style: clean professional educational technology illustration, minimal readable labels and simple placeholders. Composition: 16:9 left-right comparison, clear visual hierarchy. Constraints: no dense text, no complex UI, no random logos, no watermark."
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "第一类坑是事务只包住一半。比如只把“扣 A”放进事务，“加 B”在事务外；或者在事务里调用了外部接口、发了消息，这些效果事务管不到。数据库回滚了，外部系统可能已经收到了通知。"
+            },
+            {
+              "type": "paragraph",
+              "text": "第二类坑是事务开得太长。在事务里等用户输入、调用慢接口，会长时间占着资源，影响其他人。事务应该尽量短，只包住必须一起成功的数据库写操作。"
+            },
+            {
+              "type": "paragraph",
+              "text": "第三类坑是把事务当成万能药。它保证的是一组操作的一致性，不负责业务规则一定正确，不负责重复提交，也不负责跨多个独立系统的最终一致。"
+            },
+            {
+              "type": "takeaways",
+              "title": "给初学者的三条实践建议",
+              "items": [
+                "把有业务含义的写操作放进同一个事务。",
+                "事务尽量短，提交前不做和数据库无关的事。",
+                "外部调用、消息发送放在事务提交之后，并考虑失败补偿。"
+              ]
+            }
+          ]
+        }
+      ],
+      "conclusion": "事务不是给代码加一层保险，而是逼你想清楚：哪些操作必须一起成功，哪些失败可以接受。把这条边界画对，比背下 ACID 四个字母更有用。",
+      "cta": null
+    },
+    "preview_assets": [
+      {
+        "slot_id": "cover",
+        "caption": "转账事务的原子性主题封面",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_cover/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_cover/download",
+        "wechat_url": null
+      },
+      {
+        "slot_id": "headline",
+        "caption": "转账正常入账与只成功一半的对比示意",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_headline/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_headline/download",
+        "wechat_url": null
+      },
+      {
+        "slot_id": "sec-01",
+        "caption": "转账执行到一半失败时，账面总额出现差额",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-01/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_sec-01/download",
+        "wechat_url": null
+      },
+      {
+        "slot_id": "sec-02",
+        "caption": "事务边界包住扣款与入账，并提供提交和回滚出口",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-02/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_sec-02/download",
+        "wechat_url": null
+      },
+      {
+        "slot_id": "sec-04",
+        "caption": "正确事务边界与错误事务边界对比",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-04/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_sec-04/download",
+        "wechat_url": null
+      }
+    ],
+    "export_files": [
+      {
+        "file_type": "json",
+        "path": "E:\\AI Works\\content-generator-agent\\.worktrees\\quality-upgrade\\.quality-verification\\storage\\content-generation\\social_task_c9e7eb285f6a\\wechat\\article.json",
+        "url": null,
+        "label": "Article JSON"
+      },
+      {
+        "file_type": "html",
+        "path": "E:\\AI Works\\content-generator-agent\\.worktrees\\quality-upgrade\\.quality-verification\\storage\\content-generation\\social_task_c9e7eb285f6a\\wechat\\article.html",
+        "url": null,
+        "label": "HTML"
+      }
+    ],
+    "warnings": [
+      "WARNING: meta.thumb_media_id is missing; draft creation will need upload-image first",
+      "WARNING: content image #1 does not look like WeChat CDN: /api/assets/social_task_c9e7eb285f6a_headline/download",
+      "WARNING: content image #2 does not look like WeChat CDN: /api/assets/social_task_c9e7eb285f6a_sec-01/download",
+      "WARNING: content image #3 does not look like WeChat CDN: /api/assets/social_task_c9e7eb285f6a_sec-02/download",
+      "WARNING: content image #5 does not look like WeChat CDN: /api/assets/social_task_c9e7eb285f6a_sec-04/download"
+    ]
+  },
+  "render_model": {
+    "render_type": "social_post",
+    "content_type": "social_post",
+    "platform": "wechat",
+    "subtype": "wechat_article",
+    "title": "从一次转账看懂数据库事务",
+    "digest": "转账扣款成功、入账失败，数据只存了一半怎么办？用这个场景讲清事务的原子性、提交与回滚，以及初学者最容易踩的边界坑。",
+    "template": "deep-analysis",
+    "html": "\n\n<section style=\"max-width: 100%; margin: 0 auto; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', sans-serif; background: #f7f4ef;\">\n\n<section style=\"background: linear-gradient(135deg, #0f172a 0%, #172554 50%, #1e3a8a 100%); padding: 38px 20px 30px; text-align: center;\">\n<p style=\"font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 7px; text-transform: uppercase; margin: 0 0 8px;\">THE SIGNAL REVIEW</p>\n<p style=\"font-size: 28px; font-weight: 900; color: #ffffff; margin: 0; letter-spacing: 2px;\">深度分析</p>\n<section style=\"width: 40px; height: 2px; background: #e94560; margin: 12px auto;\"></section>\n<p style=\"font-size: 13px; color: rgba(255,255,255,0.7); margin: 0;\">2026 年 12 月 3 日 · 星期四</p>\n<p style=\"font-size: 12px; color: rgba(255,255,255,0.45); margin: 10px 0 0;\">FutureLearning · 长文拆解</p>\n</section>\n\n<section style=\"background: #ffffff; margin: 0; padding: 28px 20px 24px; border-bottom: 3px double #0f172a;\">\n<p style=\"font-size: 10px; color: #e94560; letter-spacing: 5px; text-transform: uppercase; margin: 0 0 10px; font-weight: 700;\">ANALYSIS · 深读</p>\n<p style=\"font-size: 26px; font-weight: 900; color: #0f172a; line-height: 1.35; margin: 0 0 12px;\">从一次转账看懂数据库事务</p>\n<p style=\"font-size: 15px; color: #64748b; line-height: 1.9; margin: 0 0 14px;\"></p>\n<section style=\"width: 100%; height: 1px; background: linear-gradient(to right, #e94560, transparent); margin: 0 0 16px;\"></section>\n<p style=\"font-size: 15px; color: #3f3f3f; line-height: 2; margin: 0 0 8px;\">你可能写过很多条 UPDATE，但很少想过：如果第一条执行完、第二条没执行，数据会变成什么样。转账就是最典型的例子——扣款成功、入账失败，账面总额直接对不上。这篇从故障现场出发，把事务到底承诺了什么、凭什么能反悔，以及什么时候它救不了你，一次讲清楚。</p>\n<p style=\"font-size: 11px; color: #999; margin: 12px 0 0; text-align: right;\"></p>\n</section>\n\n<section style=\"background: #ffffff; padding: 15px 20px; text-align: center;\"><img src=\"/api/assets/social_task_c9e7eb285f6a_headline/download\" style=\"width: 100%; border-radius: 4px; margin: 0;\" /><p style=\"font-size: 11px; color: #999; text-align: center; margin: 5px 0 0; font-style: italic;\">转账正常入账与只成功一半的对比示意 | AI 生成</p></section>\n<section style=\"background: #f8f7f4; padding: 20px 20px 5px;\"><p style=\"font-size: 10px; color: #e94560; letter-spacing: 5px; text-transform: uppercase; margin: 0 0 15px; font-weight: 700;\">PART 01 · 扣钱成功了，加钱失败了，数据会怎样</p></section><section style=\"background: #ffffff; padding: 0 20px 12px;\"><p style=\"font-size: 14px; color: #666; line-height: 1.9; margin: 0;\">先从一个人人都会遇到的场景开始。</p></section><section style=\"background: #ffffff; padding: 15px 20px; text-align: center;\"><img src=\"/api/assets/social_task_c9e7eb285f6a_sec-01/download\" style=\"width: 100%; border-radius: 4px; margin: 0;\" /><p style=\"font-size: 11px; color: #999; text-align: center; margin: 5px 0 0; font-style: italic;\">转账执行到一半失败时，账面总额出现差额 | AI 生成</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">假设 A 给 B 转 100 元。系统先执行“A 的余额减 100”，再执行“B 的余额加 100”。如果第二步因为网络中断、程序报错或者数据库连接断开没执行，A 确实少了 100 元，B 却没多出来。</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">这不是某一条 SQL 写错，而是一组有业务含义的写操作被打断了。账面总额少了 100 元，人工排查时也很难判断：该把 A 的钱加回去，还是继续给 B 加钱？</p></section><section style=\"background: #ffffff; padding: 10px 20px 20px;\"><section style=\"border-left: 3px solid #e94560; padding: 6px 0 6px 14px;\"><p style=\"font-size: 15px; color: #3f3f3f; line-height: 1.9; margin: 0 0 8px;\">真正麻烦的不是某条语句失败，而是失败发生在“一半”的位置。</p><p style=\"font-size: 11px; color: #999; margin: 0;\"></p></section></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">于是问题自然变成：数据库能不能把“扣 A”和“加 B”当成一个不可分割的整体？要么都做，要么都不做。这就是事务要解决的问题。</p></section><section style=\"background: #f8f7f4; padding: 20px 20px 5px;\"><p style=\"font-size: 10px; color: #e94560; letter-spacing: 5px; text-transform: uppercase; margin: 0 0 15px; font-weight: 700;\">PART 02 · 事务承诺的到底是什么</p></section><section style=\"background: #ffffff; padding: 0 20px 12px;\"><p style=\"font-size: 14px; color: #666; line-height: 1.9; margin: 0;\">事务听起来像数据库的高级功能，其实它的承诺非常朴素。</p></section><section style=\"background: #ffffff; padding: 15px 20px; text-align: center;\"><img src=\"/api/assets/social_task_c9e7eb285f6a_sec-02/download\" style=\"width: 100%; border-radius: 4px; margin: 0;\" /><p style=\"font-size: 11px; color: #999; text-align: center; margin: 5px 0 0; font-style: italic;\">事务边界包住扣款与入账，并提供提交和回滚出口 | AI 生成</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">把多条写操作放进一个事务，相当于告诉数据库：这些操作是一个执行单元，要么全部生效，要么全部不生效。转账放进同一个事务后，如果“加 B”失败，前面“扣 A”也不会留下痕迹，总额始终平衡。</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">事务边界不是自动生效的开关，而是由代码显式控制的三个动作：开始事务、提交、回滚。开始之后，所有写操作都算在这个单元里；提交代表确认生效，回滚代表撤销。</p></section><section style=\"background: #ffffff; margin: 0 0 1px; padding: 20px;\"><section style=\"display: flex; align-items: flex-start;\"><section style=\"min-width: 36px; width: 36px; height: 36px; background: #1a1a2e; color: #fff; font-size: 14px; font-weight: 900; line-height: 36px; text-align: center; border-radius: 4px; margin-right: 14px; flex-shrink: 0;\">01</section><section style=\"flex: 1;\"><p style=\"font-size: 17px; font-weight: 800; color: #1a1a2e; margin: 0 0 8px; line-height: 1.4;\">事务的三个关键动作</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">开始事务：标记后续写操作属于同一个单元。</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">提交：确认全部成功，让改动正式生效。</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">回滚：中途出错时撤销已经做过的改动。</p><p style=\"font-size: 11px; color: #bbb; margin: 8px 0 0;\"></p></section></section></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">ACID 里的原子性说的就是这件事：不可分割。一致性、隔离性、持久性同样重要，但它们不是这篇入门的主线，先不展开，避免被名词淹没。</p></section><section style=\"background: #f8f7f4; padding: 20px 20px 5px;\"><p style=\"font-size: 10px; color: #e94560; letter-spacing: 5px; text-transform: uppercase; margin: 0 0 15px; font-weight: 700;\">PART 03 · 数据库凭什么能“反悔”</p></section><section style=\"background: #ffffff; padding: 0 20px 12px;\"><p style=\"font-size: 14px; color: #666; line-height: 1.9; margin: 0;\">你可能会想：数据都已经写下去了，数据库凭什么能撤回？</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">直觉上，数据库不是直接改最终数据，而是先记录“打算怎么改”，等确认所有操作都成功，才让改动真正生效。中途出错时，它沿着记录把已经做的变更撤掉。</p></section><section style=\"background: #ffffff; margin: 0 0 1px; padding: 20px;\"><section style=\"display: flex; align-items: flex-start;\"><section style=\"min-width: 36px; width: 36px; height: 36px; background: #1a1a2e; color: #fff; font-size: 14px; font-weight: 900; line-height: 36px; text-align: center; border-radius: 4px; margin-right: 14px; flex-shrink: 0;\">02</section><section style=\"flex: 1;\"><p style=\"font-size: 17px; font-weight: 800; color: #1a1a2e; margin: 0 0 8px; line-height: 1.4;\">事务生命周期（简化版）</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">开启事务，进入同一个执行单元。</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">执行写操作，同时记录变更。</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">全部成功，提交并让改动生效。</p><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 8px;\">中途失败，回滚并撤销已记录的变更。</p><p style=\"font-size: 11px; color: #bbb; margin: 8px 0 0;\"></p></section></section></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">这里有一条关键分界线：提交之前，都还有反悔余地；提交之后，改动就正式生效了。再想处理，只能靠备份、补偿或者其他手段，而不是一句 ROLLBACK 能解决。</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">真实实现会涉及日志、锁和并发控制，不同数据库的细节也不一样。入门阶段先抓住这条主线：先记录，再确认，失败能撤销。</p></section><section style=\"background: #f8f7f4; padding: 20px 20px 5px;\"><p style=\"font-size: 10px; color: #e94560; letter-spacing: 5px; text-transform: uppercase; margin: 0 0 15px; font-weight: 700;\">PART 04 · 有了事务，为什么还会出问题</p></section><section style=\"background: #ffffff; padding: 0 20px 12px;\"><p style=\"font-size: 14px; color: #666; line-height: 1.9; margin: 0;\">事务不是万能药。初学者最容易踩的坑，往往不是不会写，而是边界写错了。</p></section><section style=\"background: #ffffff; padding: 15px 20px; text-align: center;\"><img src=\"/api/assets/social_task_c9e7eb285f6a_sec-04/download\" style=\"width: 100%; border-radius: 4px; margin: 0;\" /><p style=\"font-size: 11px; color: #999; text-align: center; margin: 5px 0 0; font-style: italic;\">正确事务边界与错误事务边界对比 | AI 生成</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">第一类坑是事务只包住一半。比如只把“扣 A”放进事务，“加 B”在事务外；或者在事务里调用了外部接口、发了消息，这些效果事务管不到。数据库回滚了，外部系统可能已经收到了通知。</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">第二类坑是事务开得太长。在事务里等用户输入、调用慢接口，会长时间占着资源，影响其他人。事务应该尽量短，只包住必须一起成功的数据库写操作。</p></section><section style=\"background: #ffffff; padding: 0 20px 8px;\"><p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0 0 12px;\">第三类坑是把事务当成万能药。它保证的是一组操作的一致性，不负责业务规则一定正确，不负责重复提交，也不负责跨多个独立系统的最终一致。</p></section><section style=\"background: #ffffff; padding: 20px;\"><section style=\"background: #f8f7f4; border: 1px solid rgba(233,69,96,0.12); border-radius: 8px; padding: 18px 18px 10px;\"><p style=\"font-size: 16px; font-weight: 800; color: #1a1a2e; margin: 0 0 12px;\">给初学者的三条实践建议</p><ul style=\"margin: 0; padding-left: 20px; color: #555; font-size: 14px; line-height: 1.9;\"><li style=\"margin: 0 0 8px;\">把有业务含义的写操作放进同一个事务。</li><li style=\"margin: 0 0 8px;\">事务尽量短，提交前不做和数据库无关的事。</li><li style=\"margin: 0 0 8px;\">外部调用、消息发送放在事务提交之后，并考虑失败补偿。</li></ul></section></section>\n\n<section style=\"background: #ffffff; padding: 22px 20px 12px;\">\n<section style=\"background: #f7f4ef; border-radius: 8px; padding: 18px; border: 1px solid rgba(15,23,42,0.08);\">\n<p style=\"font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 8px;\">结论</p>\n<p style=\"font-size: 14px; color: #555; line-height: 1.9; margin: 0;\">事务不是给代码加一层保险，而是逼你想清楚：哪些操作必须一起成功，哪些失败可以接受。把这条边界画对，比背下 ACID 四个字母更有用。</p>\n</section>\n</section>\n\n<section style=\"background: #ffffff; padding: 0 20px 28px;\">\n<p style=\"font-size: 14px; color: #3f3f3f; line-height: 1.9; margin: 0;\">你最关注哪一点？欢迎留言讨论。</p>\n</section>\n\n<section style=\"background: #0f172a; padding: 25px 20px; text-align: center;\">\n<section style=\"width: 30px; height: 2px; background: #e94560; margin: 0 auto 12px;\"></section>\n<p style=\"font-size: 12px; color: rgba(255,255,255,0.5); margin: 0 0 5px; letter-spacing: 1px;\">THE SIGNAL REVIEW · 深度分析</p>\n<p style=\"font-size: 11px; color: rgba(255,255,255,0.3); margin: 0 0 5px;\">单一主题 · 深入拆解 · 观点提炼</p>\n<p style=\"font-size: 11px; color: rgba(255,255,255,0.25); margin: 0;\">by FutureLearning · 2026.12.03</p>\n</section>\n\n</section>\n",
+    "article_json": {
+      "template": "deep-analysis",
+      "meta": {
+        "title": "从一次转账看懂数据库事务",
+        "digest": "转账扣款成功、入账失败，数据只存了一半怎么办？用这个场景讲清事务的原子性、提交与回滚，以及初学者最容易踩的边界坑。",
+        "subtitle": null,
+        "author": "FutureLearning",
+        "date": null,
+        "cover_image": {
+          "url": "/api/assets/social_task_c9e7eb285f6a_cover/download",
+          "local_path": "/api/assets/social_task_c9e7eb285f6a_cover/download",
+          "caption": "转账事务的原子性主题封面",
+          "prompt": "Subject: an abstract database transaction concept around a bank transfer between account A and account B. Context: introductory article explaining how transactions prevent saving only half of a transfer. Visual form: clean editorial tech cover, two account blocks linked by a transfer arrow, enclosed by a subtle transaction boundary, with commit and rollback paths indicated by simple icons and minimal label placeholders. Style: professional, clear, modern WeChat technology article cover, restrained blue and orange palette. Composition: wide 2.35:1 banner, strong central visual anchor, generous negative space. Constraints: minimal readable labels only, no dense text, no complex UI, no random logos, no watermark."
+        },
+        "thumb_media_id": null,
+        "open_comment": 1
+      },
+      "headline": {
+        "title": "从一次转账看懂数据库事务",
+        "body": [
+          "你可能写过很多条 UPDATE，但很少想过：如果第一条执行完、第二条没执行，数据会变成什么样。转账就是最典型的例子——扣款成功、入账失败，账面总额直接对不上。这篇从故障现场出发，把事务到底承诺了什么、凭什么能反悔，以及什么时候它救不了你，一次讲清楚。"
+        ],
+        "source": null,
+        "image": {
+          "url": "/api/assets/social_task_c9e7eb285f6a_headline/download",
+          "local_path": "/api/assets/social_task_c9e7eb285f6a_headline/download",
+          "caption": "转账正常入账与只成功一半的对比示意",
+          "prompt": "Subject: a side-by-side comparison of a normal bank transfer and a half-completed transfer between account A and account B. Context: introductory database transaction article about avoiding partial data writes. Visual form: comparison diagram, left side shows A minus 100 and B plus 100 with balanced total, right side shows A minus 100 and B unchanged with a red mismatch marker. Style: professional, clean, modern technology article illustration, minimal readable labels and simple numeric placeholders. Composition: 16:9 horizontal layout, clear left-right split, strong visual contrast. Constraints: no dense text, no complex UI, no random logos, no watermark."
+        }
+      },
+      "sections": [
+        {
+          "cn": "扣钱成功了，加钱失败了，数据会怎样",
+          "en": "PART 01",
+          "intro": "先从一个人人都会遇到的场景开始。",
+          "image": {
+            "url": "/api/assets/social_task_c9e7eb285f6a_sec-01/download",
+            "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-01/download",
+            "caption": "转账执行到一半失败时，账面总额出现差额",
+            "prompt": "Subject: a two-step transfer workflow between account A and account B, with failure at the second step. Context: beginners learning why database transactions are needed when a transfer saves only halfway. Visual form: workflow diagram with step 1 'A -100' succeeded and step 2 'B +100' failed, a red failure marker and a highlighted total mismatch. Style: clean professional educational technology diagram, minimal readable labels and simple placeholders. Composition: 16:9 horizontal flow from left to right, prominent failure point. Constraints: avoid dense text, no complex UI, no random logos, no watermark."
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "假设 A 给 B 转 100 元。系统先执行“A 的余额减 100”，再执行“B 的余额加 100”。如果第二步因为网络中断、程序报错或者数据库连接断开没执行，A 确实少了 100 元，B 却没多出来。"
+            },
+            {
+              "type": "paragraph",
+              "text": "这不是某一条 SQL 写错，而是一组有业务含义的写操作被打断了。账面总额少了 100 元，人工排查时也很难判断：该把 A 的钱加回去，还是继续给 B 加钱？"
+            },
+            {
+              "type": "quote",
+              "text": "真正麻烦的不是某条语句失败，而是失败发生在“一半”的位置。",
+              "attribution": null
+            },
+            {
+              "type": "paragraph",
+              "text": "于是问题自然变成：数据库能不能把“扣 A”和“加 B”当成一个不可分割的整体？要么都做，要么都不做。这就是事务要解决的问题。"
+            }
+          ]
+        },
+        {
+          "cn": "事务承诺的到底是什么",
+          "en": "PART 02",
+          "intro": "事务听起来像数据库的高级功能，其实它的承诺非常朴素。",
+          "image": {
+            "url": "/api/assets/social_task_c9e7eb285f6a_sec-02/download",
+            "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-02/download",
+            "caption": "事务边界包住扣款与入账，并提供提交和回滚出口",
+            "prompt": "Subject: a conceptual transaction boundary enclosing two database write operations, debit from account A and credit to account B. Context: introductory explanation of atomicity and explicit transaction control. Visual form: concept diagram with a dashed container around the two operations, two exits labeled COMMIT and ROLLBACK with simple icons, minimal label placeholders. Style: professional, clear, modern WeChat technology article diagram. Composition: 16:9 centered layout, balanced and easy to scan. Constraints: minimal readable labels only, no dense text, no complex UI, no random logos, no watermark."
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "把多条写操作放进一个事务，相当于告诉数据库：这些操作是一个执行单元，要么全部生效，要么全部不生效。转账放进同一个事务后，如果“加 B”失败，前面“扣 A”也不会留下痕迹，总额始终平衡。"
+            },
+            {
+              "type": "paragraph",
+              "text": "事务边界不是自动生效的开关，而是由代码显式控制的三个动作：开始事务、提交、回滚。开始之后，所有写操作都算在这个单元里；提交代表确认生效，回滚代表撤销。"
+            },
+            {
+              "type": "card",
+              "number": "01",
+              "title": "事务的三个关键动作",
+              "body": [
+                "开始事务：标记后续写操作属于同一个单元。",
+                "提交：确认全部成功，让改动正式生效。",
+                "回滚：中途出错时撤销已经做过的改动。"
+              ],
+              "source": null,
+              "style": null
+            },
+            {
+              "type": "paragraph",
+              "text": "ACID 里的原子性说的就是这件事：不可分割。一致性、隔离性、持久性同样重要，但它们不是这篇入门的主线，先不展开，避免被名词淹没。"
+            }
+          ]
+        },
+        {
+          "cn": "数据库凭什么能“反悔”",
+          "en": "PART 03",
+          "intro": "你可能会想：数据都已经写下去了，数据库凭什么能撤回？",
+          "image": {
+            "url": null,
+            "local_path": null,
+            "caption": "事务生命周期：先记录变更，再决定提交或回滚",
+            "prompt": "流程图风格，展示开始事务、执行写操作并记录变更、判断成功或失败、提交或回滚两条分支，用箭头突出回滚撤销的方向。"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "直觉上，数据库不是直接改最终数据，而是先记录“打算怎么改”，等确认所有操作都成功，才让改动真正生效。中途出错时，它沿着记录把已经做的变更撤掉。"
+            },
+            {
+              "type": "card",
+              "number": "02",
+              "title": "事务生命周期（简化版）",
+              "body": [
+                "开启事务，进入同一个执行单元。",
+                "执行写操作，同时记录变更。",
+                "全部成功，提交并让改动生效。",
+                "中途失败，回滚并撤销已记录的变更。"
+              ],
+              "source": null,
+              "style": null
+            },
+            {
+              "type": "paragraph",
+              "text": "这里有一条关键分界线：提交之前，都还有反悔余地；提交之后，改动就正式生效了。再想处理，只能靠备份、补偿或者其他手段，而不是一句 ROLLBACK 能解决。"
+            },
+            {
+              "type": "paragraph",
+              "text": "真实实现会涉及日志、锁和并发控制，不同数据库的细节也不一样。入门阶段先抓住这条主线：先记录，再确认，失败能撤销。"
+            }
+          ]
+        },
+        {
+          "cn": "有了事务，为什么还会出问题",
+          "en": "PART 04",
+          "intro": "事务不是万能药。初学者最容易踩的坑，往往不是不会写，而是边界写错了。",
+          "image": {
+            "url": "/api/assets/social_task_c9e7eb285f6a_sec-04/download",
+            "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-04/download",
+            "caption": "正确事务边界与错误事务边界对比",
+            "prompt": "Subject: a comparison between a correct short database transaction boundary and an incorrect oversized transaction boundary. Context: common beginner mistakes when using transactions around transfers and external service calls. Visual form: comparison diagram with two panels; left panel encloses only database writes, right panel wrongly includes an external API call, message sending, and waiting for user input, with red warning markers. Style: clean professional educational technology illustration, minimal readable labels and simple placeholders. Composition: 16:9 left-right comparison, clear visual hierarchy. Constraints: no dense text, no complex UI, no random logos, no watermark."
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "第一类坑是事务只包住一半。比如只把“扣 A”放进事务，“加 B”在事务外；或者在事务里调用了外部接口、发了消息，这些效果事务管不到。数据库回滚了，外部系统可能已经收到了通知。"
+            },
+            {
+              "type": "paragraph",
+              "text": "第二类坑是事务开得太长。在事务里等用户输入、调用慢接口，会长时间占着资源，影响其他人。事务应该尽量短，只包住必须一起成功的数据库写操作。"
+            },
+            {
+              "type": "paragraph",
+              "text": "第三类坑是把事务当成万能药。它保证的是一组操作的一致性，不负责业务规则一定正确，不负责重复提交，也不负责跨多个独立系统的最终一致。"
+            },
+            {
+              "type": "takeaways",
+              "title": "给初学者的三条实践建议",
+              "items": [
+                "把有业务含义的写操作放进同一个事务。",
+                "事务尽量短，提交前不做和数据库无关的事。",
+                "外部调用、消息发送放在事务提交之后，并考虑失败补偿。"
+              ]
+            }
+          ]
+        }
+      ],
+      "conclusion": "事务不是给代码加一层保险，而是逼你想清楚：哪些操作必须一起成功，哪些失败可以接受。把这条边界画对，比背下 ACID 四个字母更有用。",
+      "cta": null
+    },
+    "preview_assets": [
+      {
+        "slot_id": "cover",
+        "caption": "转账事务的原子性主题封面",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_cover/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_cover/download",
+        "wechat_url": null
+      },
+      {
+        "slot_id": "headline",
+        "caption": "转账正常入账与只成功一半的对比示意",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_headline/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_headline/download",
+        "wechat_url": null
+      },
+      {
+        "slot_id": "sec-01",
+        "caption": "转账执行到一半失败时，账面总额出现差额",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-01/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_sec-01/download",
+        "wechat_url": null
+      },
+      {
+        "slot_id": "sec-02",
+        "caption": "事务边界包住扣款与入账，并提供提交和回滚出口",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-02/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_sec-02/download",
+        "wechat_url": null
+      },
+      {
+        "slot_id": "sec-04",
+        "caption": "正确事务边界与错误事务边界对比",
+        "local_path": "/api/assets/social_task_c9e7eb285f6a_sec-04/download",
+        "public_url": "/api/assets/social_task_c9e7eb285f6a_sec-04/download",
+        "wechat_url": null
+      }
+    ],
+    "export_files": [
+      {
+        "file_type": "json",
+        "path": "E:\\AI Works\\content-generator-agent\\.worktrees\\quality-upgrade\\.quality-verification\\storage\\content-generation\\social_task_c9e7eb285f6a\\wechat\\article.json",
+        "url": null,
+        "label": "Article JSON"
+      },
+      {
+        "file_type": "html",
+        "path": "E:\\AI Works\\content-generator-agent\\.worktrees\\quality-upgrade\\.quality-verification\\storage\\content-generation\\social_task_c9e7eb285f6a\\wechat\\article.html",
+        "url": null,
+        "label": "HTML"
+      }
+    ],
+    "warnings": [
+      "WARNING: meta.thumb_media_id is missing; draft creation will need upload-image first",
+      "WARNING: content image #1 does not look like WeChat CDN: /api/assets/social_task_c9e7eb285f6a_headline/download",
+      "WARNING: content image #2 does not look like WeChat CDN: /api/assets/social_task_c9e7eb285f6a_sec-01/download",
+      "WARNING: content image #3 does not look like WeChat CDN: /api/assets/social_task_c9e7eb285f6a_sec-02/download",
+      "WARNING: content image #5 does not look like WeChat CDN: /api/assets/social_task_c9e7eb285f6a_sec-04/download"
+    ]
+  },
+  "outline_validation_report": null,
+  "content_validation_report": {
+    "issues": []
+  },
+  "retry_counts": {},
+  "task_errors": [],
+  "status": "completed",
+  "current_node": "finalize_task",
+  "progress": {
+    "stage": "completed",
+    "percent": 100,
+    "execution_attempt": 1,
+    "current_node": "finalize_task",
+    "total_units": null,
+    "completed_units": null,
+    "failed_units": null,
+    "active_unit_ids": [],
+    "target_units": 0,
+    "processed_target_units": 0,
+    "resource_summary": {},
+    "total_resources": 5,
+    "completed_resources": 5
+  },
+  "stream_events": [
+    {
+      "event_id": "event_1ac66a0c523d",
+      "task_id": "task_c9e7eb285f6a",
+      "type": "task_started",
+      "unit_id": null,
+      "payload": {
+        "topic": "数据库事务入门"
+      },
+      "created_at": "2026-12-03T09:51:23.902153+00:00"
+    },
+    {
+      "event_id": "event_1f83a97cf8e7",
+      "task_id": "task_c9e7eb285f6a",
+      "type": "direct_spec_ready",
+      "unit_id": null,
+      "payload": {
+        "title": "从一次转账看懂数据库事务",
+        "image_slots": 5
+      },
+      "created_at": "2026-12-03T09:53:07.810294+00:00"
+    },
+    {
+      "event_id": "event_b6916e46ad14",
+      "task_id": "task_c9e7eb285f6a",
+      "type": "direct_render_ready",
+      "unit_id": null,
+      "payload": {
+        "title": "从一次转账看懂数据库事务",
+        "template": "deep-analysis"
+      },
+      "created_at": "2026-12-03T09:53:08.200136+00:00"
+    },
+    {
+      "event_id": "event_e0746417c687",
+      "task_id": "task_c9e7eb285f6a",
+      "type": "task_completed",
+      "unit_id": null,
+      "payload": {
+        "status": "completed",
+        "errors": []
+      },
+      "created_at": "2026-12-03T09:53:08.251008+00:00"
+    }
+  ],
+  "logs": [],
+  "metrics": [
+    {
+      "task_id": "task_c9e7eb285f6a",
+      "node": "finalize_task",
+      "unit_id": null,
+      "provider": null,
+      "model": null,
+      "duration_ms": 38,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "retry_count": 0,
+      "fallback_used": false,
+      "fallback_reason": null,
+      "error_type": null,
+      "metadata": {
+        "status": "completed",
+        "stream_index": 7
+      }
+    }
+  ]
+}

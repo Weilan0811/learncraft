@@ -1,0 +1,1927 @@
+{
+  "request_id": "task_81479e876a2b",
+  "context": {
+    "request": {
+      "content_type": "slide_deck",
+      "topic": "数据库事务入门",
+      "user_prompt": "为初学者讲解事务如何避免保存一半的数据，给出一个转账例子。按该内容类型生成完整内容。篇幅简洁，讲义分为四个章节，幻灯片和互动讲义只需一页或一章；播客控制在一分钟以内。",
+      "system_prompt": null,
+      "knowledge_base_ids": [],
+      "attachments": [],
+      "kb_mode": "platform",
+      "generation_options": {
+        "language": "zh-CN",
+        "audience": null,
+        "difficulty": "introductory",
+        "style": "educational",
+        "duration_minutes": null,
+        "section_count": 1,
+        "slide_count": 1,
+        "max_section_count": 8,
+        "max_slide_count": 1,
+        "output_depth": "brief",
+        "image_style": null,
+        "citation_policy": "light",
+        "allow_fallback": false,
+        "slide_theme": null,
+        "speaker_notes": true,
+        "pdf_options": {}
+      },
+      "generation_options_fields_set": [
+        "allow_fallback",
+        "max_slide_count",
+        "output_depth",
+        "section_count",
+        "slide_count"
+      ]
+    },
+    "normalized_request": {
+      "content_type": "slide_deck",
+      "topic": "数据库事务入门",
+      "user_prompt": "为初学者讲解事务如何避免保存一半的数据，给出一个转账例子。按该内容类型生成完整内容。篇幅简洁，讲义分为四个章节，幻灯片和互动讲义只需一页或一章；播客控制在一分钟以内。",
+      "language": "zh-CN",
+      "audience": null,
+      "difficulty": "introductory",
+      "style": "educational",
+      "duration_minutes": null,
+      "section_count": 1,
+      "slide_count": 1,
+      "max_section_count": 8,
+      "max_slide_count": 1,
+      "output_depth": "brief",
+      "include_images": true,
+      "include_charts": false,
+      "include_mindmap": false,
+      "image_style": null,
+      "citation_policy": "light",
+      "allow_fallback": false,
+      "slide_theme": null,
+      "speaker_notes": true
+    },
+    "outline": {
+      "id": "outline_db_transaction_intro",
+      "content_type": "slide_deck",
+      "title": "数据库事务入门：转账为何不会只保存一半",
+      "audience": "初学者",
+      "learning_objectives": [
+        "用转账例子解释数据库事务的原子性",
+        "说明事务如何避免只保存一半的数据",
+        "区分提交与回滚在事务中的作用"
+      ],
+      "units": [
+        {
+          "id": "slide_1",
+          "order": 1,
+          "unit_type": "slide",
+          "title": "数据库事务入门：转账为何不会只保存一半",
+          "goal": "让初学者理解事务原子性，并会用转账例子说明如何避免部分写入。",
+          "core_message": "事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。",
+          "key_points": [
+            "转账包含扣款与入账两个步骤",
+            "事务保证两步要么都成功要么都失败",
+            "中途失败时回滚，恢复转账前状态",
+            "提交后才把完整结果写入数据库"
+          ],
+          "visual_strategy": "image_text",
+          "module_type": "concept_example",
+          "retrieval_queries": [
+            "数据库事务 原子性 转账例子 扣款 入账 回滚 初学者",
+            "数据库事务 提交 回滚 避免部分写入 示例"
+          ],
+          "source_chunk_ids": []
+        }
+      ],
+      "sections": [],
+      "metadata": {
+        "max_slide_count": 1,
+        "output_depth": "brief",
+        "citation_policy": "light",
+        "generation": {
+          "seconds": 8.400045300004422,
+          "model_calls": [
+            {
+              "task_id": "task_81479e876a2b",
+              "node": "plan_outline",
+              "unit_id": null,
+              "provider": "Deepseek",
+              "model": "deepseek-v4-flash",
+              "duration_ms": null,
+              "prompt_tokens": 1660,
+              "completion_tokens": 1700,
+              "total_tokens": 3360,
+              "retry_count": 0,
+              "fallback_used": false,
+              "fallback_reason": null,
+              "error_type": null,
+              "metadata": {
+                "service": "llm",
+                "usage": {
+                  "prompt_tokens": 1660,
+                  "completion_tokens": 1700,
+                  "total_tokens": 3360,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 1326
+                  },
+                  "prompt_cache_hit_tokens": 0,
+                  "prompt_cache_miss_tokens": 1660
+                }
+              }
+            }
+          ]
+        },
+        "planner_source": "llm"
+      }
+    },
+    "planning_query_plan": {},
+    "planning_chunks": [],
+    "planning_retrieval_record": {
+      "queries": [],
+      "results": [],
+      "status": {
+        "state": "disabled",
+        "chunk_count": 0,
+        "message": "知识库检索当前已关闭，未使用知识库资料。"
+      },
+      "query_planning": {},
+      "context": []
+    },
+    "retrieval_status": {
+      "state": "disabled",
+      "chunk_count": 0,
+      "message": "知识库检索当前已关闭，未使用知识库资料。"
+    },
+    "style_guide": {
+      "theme": {
+        "themeColors": [
+          "#0B4F7A",
+          "#2563EB",
+          "#0F766E"
+        ],
+        "fontName": "Arial"
+      }
+    }
+  },
+  "operation": "unit_retry",
+  "execution_attempt": 2,
+  "target_unit_ids": [
+    "slide_1"
+  ],
+  "target_resource_id": null,
+  "unit_states": {
+    "slide_1": {
+      "unit_id": "slide_1",
+      "order": 1,
+      "status": "completed",
+      "attempt": 2,
+      "completed_stage": "publish",
+      "next_stage": null,
+      "retrieval_context": [],
+      "retrieval_record": {
+        "queries": [
+          "数据库事务 原子性 转账例子 扣款 入账 回滚 初学者",
+          "数据库事务 提交 回滚 避免部分写入 示例"
+        ],
+        "results": [],
+        "status": {
+          "state": "disabled",
+          "chunk_count": 0,
+          "message": "知识库检索当前已关闭，未使用知识库资料。"
+        },
+        "used_planning_context": false,
+        "context": [],
+        "model_calls": [
+          {
+            "task_id": "task_81479e876a2b",
+            "node": "spec",
+            "unit_id": "slide_1",
+            "provider": "Deepseek",
+            "model": "deepseek-v4-flash",
+            "duration_ms": null,
+            "prompt_tokens": 3601,
+            "completion_tokens": 2455,
+            "total_tokens": 6056,
+            "retry_count": 0,
+            "fallback_used": false,
+            "fallback_reason": null,
+            "error_type": null,
+            "metadata": {
+              "service": "llm",
+              "usage": {
+                "prompt_tokens": 3601,
+                "completion_tokens": 2455,
+                "total_tokens": 6056,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1554
+                },
+                "prompt_cache_hit_tokens": 0,
+                "prompt_cache_miss_tokens": 3601
+              }
+            }
+          },
+          {
+            "task_id": "task_81479e876a2b",
+            "node": "spec",
+            "unit_id": "slide_1",
+            "provider": "Deepseek",
+            "model": "deepseek-v4-flash",
+            "duration_ms": null,
+            "prompt_tokens": 2720,
+            "completion_tokens": 1097,
+            "total_tokens": 3817,
+            "retry_count": 0,
+            "fallback_used": false,
+            "fallback_reason": null,
+            "error_type": null,
+            "metadata": {
+              "service": "llm",
+              "usage": {
+                "prompt_tokens": 2720,
+                "completion_tokens": 1097,
+                "total_tokens": 3817,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 196
+                },
+                "prompt_cache_hit_tokens": 0,
+                "prompt_cache_miss_tokens": 2720
+              }
+            }
+          },
+          {
+            "task_id": "task_81479e876a2b",
+            "node": "spec",
+            "unit_id": "slide_1",
+            "provider": "Deepseek",
+            "model": "deepseek-v4-flash",
+            "duration_ms": null,
+            "prompt_tokens": 3713,
+            "completion_tokens": 3243,
+            "total_tokens": 6956,
+            "retry_count": 0,
+            "fallback_used": false,
+            "fallback_reason": null,
+            "error_type": null,
+            "metadata": {
+              "service": "llm",
+              "usage": {
+                "prompt_tokens": 3713,
+                "completion_tokens": 3243,
+                "total_tokens": 6956,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 2563
+                },
+                "prompt_cache_hit_tokens": 0,
+                "prompt_cache_miss_tokens": 3713
+              }
+            }
+          }
+        ]
+      },
+      "unit_spec": {
+        "id": "slide_slide_1",
+        "outline_unit_id": "slide_1",
+        "order": 1,
+        "title": "数据库事务：转账不会只存一半",
+        "core_message": "事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。",
+        "layout": "image_text",
+        "design_intent": "采用左侧两张信息卡片、右侧单场景辅助插画、底部一句总结的图文布局，用转账例子降低理解门槛，突出事务原子性。",
+        "theme_variant": null,
+        "layout_hints": {
+          "supported_renderer": "scenekit.slide/v1",
+          "density": "balanced",
+          "primary_visual": "visual_image"
+        },
+        "elements": [
+          {
+            "id": "title",
+            "type": "text",
+            "content": "数据库事务：转账不会只存一半",
+            "element_id": null,
+            "metadata": {
+              "role": "title"
+            }
+          },
+          {
+            "id": "lead_card",
+            "type": "text",
+            "content": "转账分两步：付款账户扣款，收款账户入账。两步必须一起完成。",
+            "element_id": null,
+            "metadata": {
+              "role": "lead_card",
+              "display_label": "核心解释",
+              "content_format": "paragraph"
+            }
+          },
+          {
+            "id": "support_card",
+            "type": "text",
+            "content": "• 中途失败时，已做的修改会回滚\n• 两步都成功，事务才能提交\n• 提交后完整结果才写入数据库\n• 不会出现只扣款或只入账的状态",
+            "element_id": null,
+            "metadata": {
+              "role": "support_card",
+              "display_label": "关键要点",
+              "content_format": "bullets"
+            }
+          },
+          {
+            "id": "summary_text",
+            "type": "text",
+            "content": "判断事务是否可靠，先看失败时能否回滚。",
+            "element_id": null,
+            "metadata": {
+              "role": "summary_text"
+            }
+          },
+          {
+            "id": "visual_ref",
+            "type": "element_ref",
+            "content": null,
+            "element_id": "visual_image",
+            "metadata": {
+              "role": "visual",
+              "placement": "primary"
+            }
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "visual_image",
+            "type": "image",
+            "title": "转账事务示意",
+            "purpose": "用付款账户扣款与收款账户入账的双步骤场景，帮助初学者理解事务原子性。",
+            "instruction": "绘制一张局部教学插画：画面主体是同一笔转账的两端，左侧付款账户与右侧收款账户由一条完整闭合的锁链连接，锁链象征扣款与入账被绑定为一个不可分割的整体；采用清爽教学插画和简洁概念图风格，强调“同时成功或同时失败”的整体性；图片放在页面右侧中等尺寸区域，只呈现一个清晰场景，不包含标题栏、页眉、页脚、幻灯片边框、讲义卡片、流程图、信息图、密集箭头、多面板、小字、文字标签或完整 PPT 页面。",
+            "style": "清爽教学插画，简洁概念图",
+            "aspect_ratio": "4:3",
+            "source_unit_id": "slide_slide_1",
+            "source_outline_unit_id": "slide_1",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "speaker_notes": "先让学生设想：转账时系统在扣款后突然崩溃，会发生什么？由此引出事务。事务把扣款和入账包成一个整体：中途失败就回滚，恢复转账前状态；两步都成功后提交，完整结果才写入数据库。可追问：如果只扣款不入账，用户会有什么损失？最后强调，原子性先保证结果不残缺，再考虑性能与隔离级别。",
+        "source_chunk_ids": []
+      },
+      "spec_validation_report": {
+        "issues": []
+      },
+      "element_requests": {
+        "visual_image": {
+          "element_id": "visual_image",
+          "type": "image",
+          "title": "转账事务示意",
+          "purpose": "用付款账户扣款与收款账户入账的双步骤场景，帮助初学者理解事务原子性。",
+          "instruction": "绘制一张局部教学插画：画面主体是同一笔转账的两端，左侧付款账户与右侧收款账户由一条完整闭合的锁链连接，锁链象征扣款与入账被绑定为一个不可分割的整体；采用清爽教学插画和简洁概念图风格，强调“同时成功或同时失败”的整体性；图片放在页面右侧中等尺寸区域，只呈现一个清晰场景，不包含标题栏、页眉、页脚、幻灯片边框、讲义卡片、流程图、信息图、密集箭头、多面板、小字、文字标签或完整 PPT 页面。",
+          "source_content_type": "slide_deck",
+          "source_unit_id": "slide_slide_1",
+          "source_outline_unit_id": "slide_1",
+          "source_chunk_ids": [],
+          "context": {
+            "unit_title": "数据库事务入门：转账为何不会只保存一半",
+            "core_message": "事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。",
+            "key_points": [
+              "转账包含扣款与入账两个步骤",
+              "事务保证两步要么都成功要么都失败",
+              "中途失败时回滚，恢复转账前状态",
+              "提交后才把完整结果写入数据库"
+            ],
+            "layout": "image_text"
+          },
+          "constraints": {
+            "language": "zh-CN",
+            "style": "清爽教学插画，简洁概念图",
+            "aspect_ratio": "4:3"
+          },
+          "render_hints": {
+            "usage": "unit_content"
+          },
+          "priority": "high",
+          "retry_policy": {
+            "max_retries": 2,
+            "fallback_strategy": "placeholder_asset"
+          }
+        }
+      },
+      "elements": {
+        "visual_image": {
+          "id": "visual_image",
+          "type": "image",
+          "title": "转账事务示意",
+          "status": "completed",
+          "source_unit_id": "slide_slide_1",
+          "source_outline_unit_id": "slide_1",
+          "source_chunk_ids": [],
+          "metadata": {
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "resolution": "1k",
+            "aspect_ratio": "4:3",
+            "size": "4:3",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 绘制一张局部教学插画：画面主体是同一笔转账的两端，左侧付款账户与右侧收款账户由一条完整闭合的锁链连接，锁链象征扣款与入账被绑定为一个不可分割的整体；采用清爽教学插画和简洁概念图风格，强调“同时成功或同时失败”的整体性；图片放在页面右侧中等尺寸区域，只呈现一个清晰场景，不包含标题栏、页眉、页脚、幻灯片边框、讲义卡片、流程图、信息图、密集箭头、多面板、小字、文字标签或完整 PPT 页面。. unit title: 数据库事务入门：转账为何不会只保存一半 | core message: 事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。 | key points: 转账包含扣款与入账两个步骤; 事务保证两步要么都成功要么都失败; 中途失败时回滚，恢复转账前状态; 提交后才把完整结果写入数据库. style: 清爽教学插画，简洁概念图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3.",
+            "task_id": "task_01M8XN004E84JZNQC980GKJ9VQ",
+            "response_mode": "task",
+            "retry_count": 0,
+            "format": "png",
+            "width": 1024,
+            "height": 576,
+            "description": "绘制一张局部教学插画：画面主体是同一笔转账的两端，左侧付款账户与右侧收款账户由一条完整闭合的锁链连接，锁链象征扣款与入账被绑定为一个不可分割的整体；采用清爽教学插画和简洁概念图风格，强调“同时成功或同时失败”的整体性；图片放在页面右侧中等尺寸区域，只呈现一个清晰场景，不包含标题栏、页眉、页脚、幻灯片边框、讲义卡片、流程图、信息图、密集箭头、多面板、小字、文字标签或完整 PPT 页面。. unit title: 数据库事务入门：转账为何不会只保存一半 | core message: 事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。 | key points: 转账包含扣款与入账两个步骤; 事务保证两步要么都成功要么都失败; 中途失败时回滚，恢复转账前状态; 提交后才把完整结果写入数据库. style: 清爽教学插画，简洁概念图. Make the visual directly support the adjacent teaching text.",
+            "element_request_id": "visual_image"
+          },
+          "generation_info": {
+            "generator": "image_generation_service",
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 绘制一张局部教学插画：画面主体是同一笔转账的两端，左侧付款账户与右侧收款账户由一条完整闭合的锁链连接，锁链象征扣款与入账被绑定为一个不可分割的整体；采用清爽教学插画和简洁概念图风格，强调“同时成功或同时失败”的整体性；图片放在页面右侧中等尺寸区域，只呈现一个清晰场景，不包含标题栏、页眉、页脚、幻灯片边框、讲义卡片、流程图、信息图、密集箭头、多面板、小字、文字标签或完整 PPT 页面。. unit title: 数据库事务入门：转账为何不会只保存一半 | core message: 事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。 | key points: 转账包含扣款与入账两个步骤; 事务保证两步要么都成功要么都失败; 中途失败时回滚，恢复转账前状态; 提交后才把完整结果写入数据库. style: 清爽教学插画，简洁概念图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3."
+          },
+          "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 绘制一张局部教学插画：画面主体是同一笔转账的两端，左侧付款账户与右侧收款账户由一条完整闭合的锁链连接，锁链象征扣款与入账被绑定为一个不可分割的整体；采用清爽教学插画和简洁概念图风格，强调“同时成功或同时失败”的整体性；图片放在页面右侧中等尺寸区域，只呈现一个清晰场景，不包含标题栏、页眉、页脚、幻灯片边框、讲义卡片、流程图、信息图、密集箭头、多面板、小字、文字标签或完整 PPT 页面。. unit title: 数据库事务入门：转账为何不会只保存一半 | core message: 事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。 | key points: 转账包含扣款与入账两个步骤; 事务保证两步要么都成功要么都失败; 中途失败时回滚，恢复转账前状态; 提交后才把完整结果写入数据库. style: 清爽教学插画，简洁概念图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3.",
+          "asset_url": "/api/assets/visual_image_a2/download",
+          "alt_text": "转账事务示意",
+          "width": 1024,
+          "height": 576,
+          "format": "png",
+          "model": "gpt-image-2",
+          "retry_count": 0
+        }
+      },
+      "element_status": {
+        "visual_image": {
+          "element_id": "visual_image",
+          "type": "image",
+          "status": "completed",
+          "retry_count": 0,
+          "error": null
+        }
+      },
+      "unit_validation_report": {
+        "issues": []
+      },
+      "render_snapshot": {
+        "unit_id": "slide_1",
+        "order": 1,
+        "content_type": "slide_deck",
+        "status": "rendered",
+        "render_fragment": {
+          "version": "scenekit.slide/v1",
+          "page": {
+            "id": "slide_slide_1",
+            "title": "数据库事务：转账不会只存一半",
+            "width": 960,
+            "height": 540,
+            "background": {
+              "type": "solid",
+              "color": "#FFFFFF",
+              "image": null,
+              "gradient": null
+            },
+            "theme": {
+              "backgroundColor": "#FFFFFF",
+              "themeColors": [
+                "#0B4F7A",
+                "#2563EB",
+                "#0F766E"
+              ],
+              "fontColor": "#111827",
+              "fontName": "Arial"
+            },
+            "elements": [
+              {
+                "id": "slide_slide_1_title",
+                "type": "text",
+                "left": 64.0,
+                "top": 44.0,
+                "width": 780.0,
+                "height": 66.0,
+                "rotate": 0.0,
+                "name": "Title",
+                "content": "<p>数据库事务：转账不会只存一半</p>",
+                "defaultFontName": "Arial",
+                "defaultColor": "#0F172A",
+                "fontSize": 34,
+                "bold": true,
+                "italic": null,
+                "underline": null,
+                "align": null,
+                "verticalAlign": null,
+                "fill": "transparent",
+                "opacity": 1.0,
+                "lineHeight": 1.15,
+                "radius": null,
+                "outline": null,
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_accent_line",
+                "type": "line",
+                "left": 64.0,
+                "top": 124.0,
+                "width": 86.0,
+                "height": 2.0,
+                "rotate": 0.0,
+                "name": "Divider",
+                "start": [
+                  0.0,
+                  0.0
+                ],
+                "end": [
+                  86.0,
+                  0.0
+                ],
+                "color": "#0B4F7A",
+                "style": "solid",
+                "strokeWidth": 4
+              },
+              {
+                "id": "slide_slide_1_divider",
+                "type": "line",
+                "left": 150.0,
+                "top": 126.0,
+                "width": 736.0,
+                "height": 2.0,
+                "rotate": 0.0,
+                "name": "Divider",
+                "start": [
+                  0.0,
+                  0.0
+                ],
+                "end": [
+                  736.0,
+                  0.0
+                ],
+                "color": "#CBD5E1",
+                "style": "solid",
+                "strokeWidth": 1
+              },
+              {
+                "id": "slide_slide_1_lead_card_shape",
+                "type": "shape",
+                "left": 64.0,
+                "top": 156.0,
+                "width": 420.0,
+                "height": 110.0,
+                "rotate": 0.0,
+                "name": "Shape",
+                "shape": "roundRect",
+                "fill": "#EFF6FF",
+                "opacity": 1.0,
+                "radius": 16,
+                "outline": {
+                  "width": 1,
+                  "color": "#DDE7F0",
+                  "style": "solid"
+                },
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_lead_card_accent",
+                "type": "shape",
+                "left": 64.0,
+                "top": 156.0,
+                "width": 7.0,
+                "height": 110.0,
+                "rotate": 0.0,
+                "name": "Shape",
+                "shape": "roundRect",
+                "fill": "#0B4F7A",
+                "opacity": 1.0,
+                "radius": 8,
+                "outline": null,
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_lead_card_text",
+                "type": "text",
+                "left": 86.0,
+                "top": 180.0,
+                "width": 376.0,
+                "height": 76.0,
+                "rotate": 0.0,
+                "name": "Card text",
+                "content": "<p>转账分两步：付款账户扣款，收款账户入账。两步必须一起完成。</p>",
+                "defaultFontName": "Arial",
+                "defaultColor": "#1F2937",
+                "fontSize": 17,
+                "bold": null,
+                "italic": null,
+                "underline": null,
+                "align": null,
+                "verticalAlign": null,
+                "fill": "transparent",
+                "opacity": 1.0,
+                "lineHeight": 1.32,
+                "radius": null,
+                "outline": null,
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_support_card_shape",
+                "type": "shape",
+                "left": 64.0,
+                "top": 282.0,
+                "width": 440.0,
+                "height": 132.0,
+                "rotate": 0.0,
+                "name": "Shape",
+                "shape": "roundRect",
+                "fill": "#FFFFFF",
+                "opacity": 1.0,
+                "radius": 16,
+                "outline": {
+                  "width": 1,
+                  "color": "#DDE7F0",
+                  "style": "solid"
+                },
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_support_card_accent",
+                "type": "shape",
+                "left": 64.0,
+                "top": 282.0,
+                "width": 7.0,
+                "height": 132.0,
+                "rotate": 0.0,
+                "name": "Shape",
+                "shape": "roundRect",
+                "fill": "#0F766E",
+                "opacity": 1.0,
+                "radius": 8,
+                "outline": null,
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_support_card_text",
+                "type": "text",
+                "left": 86.0,
+                "top": 306.0,
+                "width": 396.0,
+                "height": 98.0,
+                "rotate": 0.0,
+                "name": "Card text",
+                "content": "<p>• 中途失败时，已做的修改会回滚</p><p>• 两步都成功，事务才能提交</p><p>• 提交后完整结果才写入数据库</p><p>• 不会出现只扣款或只入账的状态</p>",
+                "defaultFontName": "Arial",
+                "defaultColor": "#1F2937",
+                "fontSize": 16,
+                "bold": null,
+                "italic": null,
+                "underline": null,
+                "align": null,
+                "verticalAlign": null,
+                "fill": "transparent",
+                "opacity": 1.0,
+                "lineHeight": 1.32,
+                "radius": null,
+                "outline": null,
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_visual_panel",
+                "type": "shape",
+                "left": 552.0,
+                "top": 156.0,
+                "width": 344.0,
+                "height": 258.0,
+                "rotate": 0.0,
+                "name": "Shape",
+                "shape": "roundRect",
+                "fill": "#F1F5F9",
+                "opacity": 1.0,
+                "radius": 18,
+                "outline": {
+                  "width": 1,
+                  "color": "#E2E8F0",
+                  "style": "solid"
+                },
+                "shadow": null
+              },
+              {
+                "id": "visual_image",
+                "type": "image",
+                "left": 572.0,
+                "top": 178.0,
+                "width": 304.0,
+                "height": 214.0,
+                "rotate": 0.0,
+                "name": "转账事务示意",
+                "src": "/api/assets/visual_image_a2/download",
+                "fixedRatio": true,
+                "radius": 14,
+                "opacity": null,
+                "shadow": {
+                  "x": 0,
+                  "y": 14,
+                  "blur": 26,
+                  "color": "rgba(15, 23, 42, 0.16)"
+                }
+              },
+              {
+                "id": "slide_slide_1_summary_text",
+                "type": "text",
+                "left": 64.0,
+                "top": 456.0,
+                "width": 832.0,
+                "height": 26.0,
+                "rotate": 0.0,
+                "name": "Summary",
+                "content": "<p>判断事务是否可靠，先看失败时能否回滚。</p>",
+                "defaultFontName": "Arial",
+                "defaultColor": "#0B4F7A",
+                "fontSize": 16,
+                "bold": true,
+                "italic": null,
+                "underline": null,
+                "align": "center",
+                "verticalAlign": "middle",
+                "fill": "transparent",
+                "opacity": 1.0,
+                "lineHeight": 1.35,
+                "radius": null,
+                "outline": null,
+                "shadow": null
+              }
+            ],
+            "speakerNotes": "先让学生设想：转账时系统在扣款后突然崩溃，会发生什么？由此引出事务。事务把扣款和入账包成一个整体：中途失败就回滚，恢复转账前状态；两步都成功后提交，完整结果才写入数据库。可追问：如果只扣款不入账，用户会有什么损失？最后强调，原子性先保证结果不残缺，再考虑性能与隔离级别。"
+          }
+        },
+        "updated_at": "2026-12-03T09:50:49.074131+00:00",
+        "errors": []
+      },
+      "render_validation_report": {
+        "issues": []
+      },
+      "retry_counts": {},
+      "errors": []
+    }
+  },
+  "published_units": {
+    "slide_1": {
+      "unit_id": "slide_1",
+      "order": 1,
+      "published_attempt": 2,
+      "unit_spec": {
+        "id": "slide_slide_1",
+        "outline_unit_id": "slide_1",
+        "order": 1,
+        "title": "数据库事务：转账不会只存一半",
+        "core_message": "事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。",
+        "layout": "image_text",
+        "design_intent": "采用左侧两张信息卡片、右侧单场景辅助插画、底部一句总结的图文布局，用转账例子降低理解门槛，突出事务原子性。",
+        "theme_variant": null,
+        "layout_hints": {
+          "supported_renderer": "scenekit.slide/v1",
+          "density": "balanced",
+          "primary_visual": "visual_image"
+        },
+        "elements": [
+          {
+            "id": "title",
+            "type": "text",
+            "content": "数据库事务：转账不会只存一半",
+            "element_id": null,
+            "metadata": {
+              "role": "title"
+            }
+          },
+          {
+            "id": "lead_card",
+            "type": "text",
+            "content": "转账分两步：付款账户扣款，收款账户入账。两步必须一起完成。",
+            "element_id": null,
+            "metadata": {
+              "role": "lead_card",
+              "display_label": "核心解释",
+              "content_format": "paragraph"
+            }
+          },
+          {
+            "id": "support_card",
+            "type": "text",
+            "content": "• 中途失败时，已做的修改会回滚\n• 两步都成功，事务才能提交\n• 提交后完整结果才写入数据库\n• 不会出现只扣款或只入账的状态",
+            "element_id": null,
+            "metadata": {
+              "role": "support_card",
+              "display_label": "关键要点",
+              "content_format": "bullets"
+            }
+          },
+          {
+            "id": "summary_text",
+            "type": "text",
+            "content": "判断事务是否可靠，先看失败时能否回滚。",
+            "element_id": null,
+            "metadata": {
+              "role": "summary_text"
+            }
+          },
+          {
+            "id": "visual_ref",
+            "type": "element_ref",
+            "content": null,
+            "element_id": "visual_image",
+            "metadata": {
+              "role": "visual",
+              "placement": "primary"
+            }
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "visual_image",
+            "type": "image",
+            "title": "转账事务示意",
+            "purpose": "用付款账户扣款与收款账户入账的双步骤场景，帮助初学者理解事务原子性。",
+            "instruction": "绘制一张局部教学插画：画面主体是同一笔转账的两端，左侧付款账户与右侧收款账户由一条完整闭合的锁链连接，锁链象征扣款与入账被绑定为一个不可分割的整体；采用清爽教学插画和简洁概念图风格，强调“同时成功或同时失败”的整体性；图片放在页面右侧中等尺寸区域，只呈现一个清晰场景，不包含标题栏、页眉、页脚、幻灯片边框、讲义卡片、流程图、信息图、密集箭头、多面板、小字、文字标签或完整 PPT 页面。",
+            "style": "清爽教学插画，简洁概念图",
+            "aspect_ratio": "4:3",
+            "source_unit_id": "slide_slide_1",
+            "source_outline_unit_id": "slide_1",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "speaker_notes": "先让学生设想：转账时系统在扣款后突然崩溃，会发生什么？由此引出事务。事务把扣款和入账包成一个整体：中途失败就回滚，恢复转账前状态；两步都成功后提交，完整结果才写入数据库。可追问：如果只扣款不入账，用户会有什么损失？最后强调，原子性先保证结果不残缺，再考虑性能与隔离级别。",
+        "source_chunk_ids": []
+      },
+      "elements": {
+        "visual_image": {
+          "id": "visual_image",
+          "type": "image",
+          "title": "转账事务示意",
+          "status": "completed",
+          "source_unit_id": "slide_slide_1",
+          "source_outline_unit_id": "slide_1",
+          "source_chunk_ids": [],
+          "metadata": {
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "resolution": "1k",
+            "aspect_ratio": "4:3",
+            "size": "4:3",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 绘制一张局部教学插画：画面主体是同一笔转账的两端，左侧付款账户与右侧收款账户由一条完整闭合的锁链连接，锁链象征扣款与入账被绑定为一个不可分割的整体；采用清爽教学插画和简洁概念图风格，强调“同时成功或同时失败”的整体性；图片放在页面右侧中等尺寸区域，只呈现一个清晰场景，不包含标题栏、页眉、页脚、幻灯片边框、讲义卡片、流程图、信息图、密集箭头、多面板、小字、文字标签或完整 PPT 页面。. unit title: 数据库事务入门：转账为何不会只保存一半 | core message: 事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。 | key points: 转账包含扣款与入账两个步骤; 事务保证两步要么都成功要么都失败; 中途失败时回滚，恢复转账前状态; 提交后才把完整结果写入数据库. style: 清爽教学插画，简洁概念图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3.",
+            "task_id": "task_01M8XN004E84JZNQC980GKJ9VQ",
+            "response_mode": "task",
+            "retry_count": 0,
+            "format": "png",
+            "width": 1024,
+            "height": 576,
+            "description": "绘制一张局部教学插画：画面主体是同一笔转账的两端，左侧付款账户与右侧收款账户由一条完整闭合的锁链连接，锁链象征扣款与入账被绑定为一个不可分割的整体；采用清爽教学插画和简洁概念图风格，强调“同时成功或同时失败”的整体性；图片放在页面右侧中等尺寸区域，只呈现一个清晰场景，不包含标题栏、页眉、页脚、幻灯片边框、讲义卡片、流程图、信息图、密集箭头、多面板、小字、文字标签或完整 PPT 页面。. unit title: 数据库事务入门：转账为何不会只保存一半 | core message: 事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。 | key points: 转账包含扣款与入账两个步骤; 事务保证两步要么都成功要么都失败; 中途失败时回滚，恢复转账前状态; 提交后才把完整结果写入数据库. style: 清爽教学插画，简洁概念图. Make the visual directly support the adjacent teaching text.",
+            "element_request_id": "visual_image"
+          },
+          "generation_info": {
+            "generator": "image_generation_service",
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 绘制一张局部教学插画：画面主体是同一笔转账的两端，左侧付款账户与右侧收款账户由一条完整闭合的锁链连接，锁链象征扣款与入账被绑定为一个不可分割的整体；采用清爽教学插画和简洁概念图风格，强调“同时成功或同时失败”的整体性；图片放在页面右侧中等尺寸区域，只呈现一个清晰场景，不包含标题栏、页眉、页脚、幻灯片边框、讲义卡片、流程图、信息图、密集箭头、多面板、小字、文字标签或完整 PPT 页面。. unit title: 数据库事务入门：转账为何不会只保存一半 | core message: 事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。 | key points: 转账包含扣款与入账两个步骤; 事务保证两步要么都成功要么都失败; 中途失败时回滚，恢复转账前状态; 提交后才把完整结果写入数据库. style: 清爽教学插画，简洁概念图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3."
+          },
+          "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 绘制一张局部教学插画：画面主体是同一笔转账的两端，左侧付款账户与右侧收款账户由一条完整闭合的锁链连接，锁链象征扣款与入账被绑定为一个不可分割的整体；采用清爽教学插画和简洁概念图风格，强调“同时成功或同时失败”的整体性；图片放在页面右侧中等尺寸区域，只呈现一个清晰场景，不包含标题栏、页眉、页脚、幻灯片边框、讲义卡片、流程图、信息图、密集箭头、多面板、小字、文字标签或完整 PPT 页面。. unit title: 数据库事务入门：转账为何不会只保存一半 | core message: 事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。 | key points: 转账包含扣款与入账两个步骤; 事务保证两步要么都成功要么都失败; 中途失败时回滚，恢复转账前状态; 提交后才把完整结果写入数据库. style: 清爽教学插画，简洁概念图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3.",
+          "asset_url": "/api/assets/visual_image_a2/download",
+          "alt_text": "转账事务示意",
+          "width": 1024,
+          "height": 576,
+          "format": "png",
+          "model": "gpt-image-2",
+          "retry_count": 0
+        }
+      },
+      "render_snapshot": {
+        "unit_id": "slide_1",
+        "order": 1,
+        "content_type": "slide_deck",
+        "status": "rendered",
+        "render_fragment": {
+          "version": "scenekit.slide/v1",
+          "page": {
+            "id": "slide_slide_1",
+            "title": "数据库事务：转账不会只存一半",
+            "width": 960,
+            "height": 540,
+            "background": {
+              "type": "solid",
+              "color": "#FFFFFF",
+              "image": null,
+              "gradient": null
+            },
+            "theme": {
+              "backgroundColor": "#FFFFFF",
+              "themeColors": [
+                "#0B4F7A",
+                "#2563EB",
+                "#0F766E"
+              ],
+              "fontColor": "#111827",
+              "fontName": "Arial"
+            },
+            "elements": [
+              {
+                "id": "slide_slide_1_title",
+                "type": "text",
+                "left": 64.0,
+                "top": 44.0,
+                "width": 780.0,
+                "height": 66.0,
+                "rotate": 0.0,
+                "name": "Title",
+                "content": "<p>数据库事务：转账不会只存一半</p>",
+                "defaultFontName": "Arial",
+                "defaultColor": "#0F172A",
+                "fontSize": 34,
+                "bold": true,
+                "italic": null,
+                "underline": null,
+                "align": null,
+                "verticalAlign": null,
+                "fill": "transparent",
+                "opacity": 1.0,
+                "lineHeight": 1.15,
+                "radius": null,
+                "outline": null,
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_accent_line",
+                "type": "line",
+                "left": 64.0,
+                "top": 124.0,
+                "width": 86.0,
+                "height": 2.0,
+                "rotate": 0.0,
+                "name": "Divider",
+                "start": [
+                  0.0,
+                  0.0
+                ],
+                "end": [
+                  86.0,
+                  0.0
+                ],
+                "color": "#0B4F7A",
+                "style": "solid",
+                "strokeWidth": 4
+              },
+              {
+                "id": "slide_slide_1_divider",
+                "type": "line",
+                "left": 150.0,
+                "top": 126.0,
+                "width": 736.0,
+                "height": 2.0,
+                "rotate": 0.0,
+                "name": "Divider",
+                "start": [
+                  0.0,
+                  0.0
+                ],
+                "end": [
+                  736.0,
+                  0.0
+                ],
+                "color": "#CBD5E1",
+                "style": "solid",
+                "strokeWidth": 1
+              },
+              {
+                "id": "slide_slide_1_lead_card_shape",
+                "type": "shape",
+                "left": 64.0,
+                "top": 156.0,
+                "width": 420.0,
+                "height": 110.0,
+                "rotate": 0.0,
+                "name": "Shape",
+                "shape": "roundRect",
+                "fill": "#EFF6FF",
+                "opacity": 1.0,
+                "radius": 16,
+                "outline": {
+                  "width": 1,
+                  "color": "#DDE7F0",
+                  "style": "solid"
+                },
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_lead_card_accent",
+                "type": "shape",
+                "left": 64.0,
+                "top": 156.0,
+                "width": 7.0,
+                "height": 110.0,
+                "rotate": 0.0,
+                "name": "Shape",
+                "shape": "roundRect",
+                "fill": "#0B4F7A",
+                "opacity": 1.0,
+                "radius": 8,
+                "outline": null,
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_lead_card_text",
+                "type": "text",
+                "left": 86.0,
+                "top": 180.0,
+                "width": 376.0,
+                "height": 76.0,
+                "rotate": 0.0,
+                "name": "Card text",
+                "content": "<p>转账分两步：付款账户扣款，收款账户入账。两步必须一起完成。</p>",
+                "defaultFontName": "Arial",
+                "defaultColor": "#1F2937",
+                "fontSize": 17,
+                "bold": null,
+                "italic": null,
+                "underline": null,
+                "align": null,
+                "verticalAlign": null,
+                "fill": "transparent",
+                "opacity": 1.0,
+                "lineHeight": 1.32,
+                "radius": null,
+                "outline": null,
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_support_card_shape",
+                "type": "shape",
+                "left": 64.0,
+                "top": 282.0,
+                "width": 440.0,
+                "height": 132.0,
+                "rotate": 0.0,
+                "name": "Shape",
+                "shape": "roundRect",
+                "fill": "#FFFFFF",
+                "opacity": 1.0,
+                "radius": 16,
+                "outline": {
+                  "width": 1,
+                  "color": "#DDE7F0",
+                  "style": "solid"
+                },
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_support_card_accent",
+                "type": "shape",
+                "left": 64.0,
+                "top": 282.0,
+                "width": 7.0,
+                "height": 132.0,
+                "rotate": 0.0,
+                "name": "Shape",
+                "shape": "roundRect",
+                "fill": "#0F766E",
+                "opacity": 1.0,
+                "radius": 8,
+                "outline": null,
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_support_card_text",
+                "type": "text",
+                "left": 86.0,
+                "top": 306.0,
+                "width": 396.0,
+                "height": 98.0,
+                "rotate": 0.0,
+                "name": "Card text",
+                "content": "<p>• 中途失败时，已做的修改会回滚</p><p>• 两步都成功，事务才能提交</p><p>• 提交后完整结果才写入数据库</p><p>• 不会出现只扣款或只入账的状态</p>",
+                "defaultFontName": "Arial",
+                "defaultColor": "#1F2937",
+                "fontSize": 16,
+                "bold": null,
+                "italic": null,
+                "underline": null,
+                "align": null,
+                "verticalAlign": null,
+                "fill": "transparent",
+                "opacity": 1.0,
+                "lineHeight": 1.32,
+                "radius": null,
+                "outline": null,
+                "shadow": null
+              },
+              {
+                "id": "slide_slide_1_visual_panel",
+                "type": "shape",
+                "left": 552.0,
+                "top": 156.0,
+                "width": 344.0,
+                "height": 258.0,
+                "rotate": 0.0,
+                "name": "Shape",
+                "shape": "roundRect",
+                "fill": "#F1F5F9",
+                "opacity": 1.0,
+                "radius": 18,
+                "outline": {
+                  "width": 1,
+                  "color": "#E2E8F0",
+                  "style": "solid"
+                },
+                "shadow": null
+              },
+              {
+                "id": "visual_image",
+                "type": "image",
+                "left": 572.0,
+                "top": 178.0,
+                "width": 304.0,
+                "height": 214.0,
+                "rotate": 0.0,
+                "name": "转账事务示意",
+                "src": "/api/assets/visual_image_a2/download",
+                "fixedRatio": true,
+                "radius": 14,
+                "opacity": null,
+                "shadow": {
+                  "x": 0,
+                  "y": 14,
+                  "blur": 26,
+                  "color": "rgba(15, 23, 42, 0.16)"
+                }
+              },
+              {
+                "id": "slide_slide_1_summary_text",
+                "type": "text",
+                "left": 64.0,
+                "top": 456.0,
+                "width": 832.0,
+                "height": 26.0,
+                "rotate": 0.0,
+                "name": "Summary",
+                "content": "<p>判断事务是否可靠，先看失败时能否回滚。</p>",
+                "defaultFontName": "Arial",
+                "defaultColor": "#0B4F7A",
+                "fontSize": 16,
+                "bold": true,
+                "italic": null,
+                "underline": null,
+                "align": "center",
+                "verticalAlign": "middle",
+                "fill": "transparent",
+                "opacity": 1.0,
+                "lineHeight": 1.35,
+                "radius": null,
+                "outline": null,
+                "shadow": null
+              }
+            ],
+            "speakerNotes": "先让学生设想：转账时系统在扣款后突然崩溃，会发生什么？由此引出事务。事务把扣款和入账包成一个整体：中途失败就回滚，恢复转账前状态；两步都成功后提交，完整结果才写入数据库。可追问：如果只扣款不入账，用户会有什么损失？最后强调，原子性先保证结果不残缺，再考虑性能与隔离级别。"
+          }
+        },
+        "updated_at": "2026-12-03T09:50:49.074131+00:00",
+        "errors": []
+      }
+    }
+  },
+  "content_spec": {
+    "id": "deck_task_81479e876a2b",
+    "type": "slide_deck",
+    "version": "content.spec/v1",
+    "title": "数据库事务入门：转账为何不会只保存一半",
+    "metadata": {
+      "language": "zh-CN",
+      "outline_id": "outline_db_transaction_intro",
+      "theme": {
+        "themeColors": [
+          "#0B4F7A",
+          "#2563EB",
+          "#0F766E"
+        ],
+        "fontName": "Arial"
+      }
+    },
+    "slides": [
+      {
+        "id": "slide_slide_1",
+        "outline_unit_id": "slide_1",
+        "order": 1,
+        "title": "数据库事务：转账不会只存一半",
+        "core_message": "事务把转账的扣款和入账作为一个整体：要么全部成功，要么全部回滚，不会只保存一半。",
+        "layout": "image_text",
+        "design_intent": "采用左侧两张信息卡片、右侧单场景辅助插画、底部一句总结的图文布局，用转账例子降低理解门槛，突出事务原子性。",
+        "theme_variant": null,
+        "layout_hints": {
+          "supported_renderer": "scenekit.slide/v1",
+          "density": "balanced",
+          "primary_visual": "visual_image"
+        },
+        "elements": [
+          {
+            "id": "title",
+            "type": "text",
+            "content": "数据库事务：转账不会只存一半",
+            "element_id": null,
+            "metadata": {
+              "role": "title"
+            }
+          },
+          {
+            "id": "lead_card",
+            "type": "text",
+            "content": "转账分两步：付款账户扣款，收款账户入账。两步必须一起完成。",
+            "element_id": null,
+            "metadata": {
+              "role": "lead_card",
+              "display_label": "核心解释",
+              "content_format": "paragraph"
+            }
+          },
+          {
+            "id": "support_card",
+            "type": "text",
+            "content": "• 中途失败时，已做的修改会回滚\n• 两步都成功，事务才能提交\n• 提交后完整结果才写入数据库\n• 不会出现只扣款或只入账的状态",
+            "element_id": null,
+            "metadata": {
+              "role": "support_card",
+              "display_label": "关键要点",
+              "content_format": "bullets"
+            }
+          },
+          {
+            "id": "summary_text",
+            "type": "text",
+            "content": "判断事务是否可靠，先看失败时能否回滚。",
+            "element_id": null,
+            "metadata": {
+              "role": "summary_text"
+            }
+          },
+          {
+            "id": "visual_ref",
+            "type": "element_ref",
+            "content": null,
+            "element_id": "visual_image",
+            "metadata": {
+              "role": "visual",
+              "placement": "primary"
+            }
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "visual_image",
+            "type": "image",
+            "title": "转账事务示意",
+            "purpose": "用付款账户扣款与收款账户入账的双步骤场景，帮助初学者理解事务原子性。",
+            "instruction": "绘制一张局部教学插画：画面主体是同一笔转账的两端，左侧付款账户与右侧收款账户由一条完整闭合的锁链连接，锁链象征扣款与入账被绑定为一个不可分割的整体；采用清爽教学插画和简洁概念图风格，强调“同时成功或同时失败”的整体性；图片放在页面右侧中等尺寸区域，只呈现一个清晰场景，不包含标题栏、页眉、页脚、幻灯片边框、讲义卡片、流程图、信息图、密集箭头、多面板、小字、文字标签或完整 PPT 页面。",
+            "style": "清爽教学插画，简洁概念图",
+            "aspect_ratio": "4:3",
+            "source_unit_id": "slide_slide_1",
+            "source_outline_unit_id": "slide_1",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "speaker_notes": "先让学生设想：转账时系统在扣款后突然崩溃，会发生什么？由此引出事务。事务把扣款和入账包成一个整体：中途失败就回滚，恢复转账前状态；两步都成功后提交，完整结果才写入数据库。可追问：如果只扣款不入账，用户会有什么损失？最后强调，原子性先保证结果不残缺，再考虑性能与隔离级别。",
+        "source_chunk_ids": []
+      }
+    ]
+  },
+  "partial_render_model": {
+    "render_type": "slide_deck",
+    "title": "数据库事务入门：转账为何不会只保存一半",
+    "pages": [
+      {
+        "version": "scenekit.slide/v1",
+        "page": {
+          "id": "slide_slide_1",
+          "title": "数据库事务：转账不会只存一半",
+          "width": 960,
+          "height": 540,
+          "background": {
+            "type": "solid",
+            "color": "#FFFFFF",
+            "image": null,
+            "gradient": null
+          },
+          "theme": {
+            "backgroundColor": "#FFFFFF",
+            "themeColors": [
+              "#0B4F7A",
+              "#2563EB",
+              "#0F766E"
+            ],
+            "fontColor": "#111827",
+            "fontName": "Arial"
+          },
+          "elements": [
+            {
+              "id": "slide_slide_1_title",
+              "type": "text",
+              "left": 64.0,
+              "top": 44.0,
+              "width": 780.0,
+              "height": 66.0,
+              "rotate": 0.0,
+              "name": "Title",
+              "content": "<p>数据库事务：转账不会只存一半</p>",
+              "defaultFontName": "Arial",
+              "defaultColor": "#0F172A",
+              "fontSize": 34,
+              "bold": true,
+              "italic": null,
+              "underline": null,
+              "align": null,
+              "verticalAlign": null,
+              "fill": "transparent",
+              "opacity": 1.0,
+              "lineHeight": 1.15,
+              "radius": null,
+              "outline": null,
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_accent_line",
+              "type": "line",
+              "left": 64.0,
+              "top": 124.0,
+              "width": 86.0,
+              "height": 2.0,
+              "rotate": 0.0,
+              "name": "Divider",
+              "start": [
+                0.0,
+                0.0
+              ],
+              "end": [
+                86.0,
+                0.0
+              ],
+              "color": "#0B4F7A",
+              "style": "solid",
+              "strokeWidth": 4
+            },
+            {
+              "id": "slide_slide_1_divider",
+              "type": "line",
+              "left": 150.0,
+              "top": 126.0,
+              "width": 736.0,
+              "height": 2.0,
+              "rotate": 0.0,
+              "name": "Divider",
+              "start": [
+                0.0,
+                0.0
+              ],
+              "end": [
+                736.0,
+                0.0
+              ],
+              "color": "#CBD5E1",
+              "style": "solid",
+              "strokeWidth": 1
+            },
+            {
+              "id": "slide_slide_1_lead_card_shape",
+              "type": "shape",
+              "left": 64.0,
+              "top": 156.0,
+              "width": 420.0,
+              "height": 110.0,
+              "rotate": 0.0,
+              "name": "Shape",
+              "shape": "roundRect",
+              "fill": "#EFF6FF",
+              "opacity": 1.0,
+              "radius": 16,
+              "outline": {
+                "width": 1,
+                "color": "#DDE7F0",
+                "style": "solid"
+              },
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_lead_card_accent",
+              "type": "shape",
+              "left": 64.0,
+              "top": 156.0,
+              "width": 7.0,
+              "height": 110.0,
+              "rotate": 0.0,
+              "name": "Shape",
+              "shape": "roundRect",
+              "fill": "#0B4F7A",
+              "opacity": 1.0,
+              "radius": 8,
+              "outline": null,
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_lead_card_text",
+              "type": "text",
+              "left": 86.0,
+              "top": 180.0,
+              "width": 376.0,
+              "height": 76.0,
+              "rotate": 0.0,
+              "name": "Card text",
+              "content": "<p>转账分两步：付款账户扣款，收款账户入账。两步必须一起完成。</p>",
+              "defaultFontName": "Arial",
+              "defaultColor": "#1F2937",
+              "fontSize": 17,
+              "bold": null,
+              "italic": null,
+              "underline": null,
+              "align": null,
+              "verticalAlign": null,
+              "fill": "transparent",
+              "opacity": 1.0,
+              "lineHeight": 1.32,
+              "radius": null,
+              "outline": null,
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_support_card_shape",
+              "type": "shape",
+              "left": 64.0,
+              "top": 282.0,
+              "width": 440.0,
+              "height": 132.0,
+              "rotate": 0.0,
+              "name": "Shape",
+              "shape": "roundRect",
+              "fill": "#FFFFFF",
+              "opacity": 1.0,
+              "radius": 16,
+              "outline": {
+                "width": 1,
+                "color": "#DDE7F0",
+                "style": "solid"
+              },
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_support_card_accent",
+              "type": "shape",
+              "left": 64.0,
+              "top": 282.0,
+              "width": 7.0,
+              "height": 132.0,
+              "rotate": 0.0,
+              "name": "Shape",
+              "shape": "roundRect",
+              "fill": "#0F766E",
+              "opacity": 1.0,
+              "radius": 8,
+              "outline": null,
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_support_card_text",
+              "type": "text",
+              "left": 86.0,
+              "top": 306.0,
+              "width": 396.0,
+              "height": 98.0,
+              "rotate": 0.0,
+              "name": "Card text",
+              "content": "<p>• 中途失败时，已做的修改会回滚</p><p>• 两步都成功，事务才能提交</p><p>• 提交后完整结果才写入数据库</p><p>• 不会出现只扣款或只入账的状态</p>",
+              "defaultFontName": "Arial",
+              "defaultColor": "#1F2937",
+              "fontSize": 16,
+              "bold": null,
+              "italic": null,
+              "underline": null,
+              "align": null,
+              "verticalAlign": null,
+              "fill": "transparent",
+              "opacity": 1.0,
+              "lineHeight": 1.32,
+              "radius": null,
+              "outline": null,
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_visual_panel",
+              "type": "shape",
+              "left": 552.0,
+              "top": 156.0,
+              "width": 344.0,
+              "height": 258.0,
+              "rotate": 0.0,
+              "name": "Shape",
+              "shape": "roundRect",
+              "fill": "#F1F5F9",
+              "opacity": 1.0,
+              "radius": 18,
+              "outline": {
+                "width": 1,
+                "color": "#E2E8F0",
+                "style": "solid"
+              },
+              "shadow": null
+            },
+            {
+              "id": "visual_image",
+              "type": "image",
+              "left": 572.0,
+              "top": 178.0,
+              "width": 304.0,
+              "height": 214.0,
+              "rotate": 0.0,
+              "name": "转账事务示意",
+              "src": "/api/assets/visual_image_a2/download",
+              "fixedRatio": true,
+              "radius": 14,
+              "opacity": null,
+              "shadow": {
+                "x": 0,
+                "y": 14,
+                "blur": 26,
+                "color": "rgba(15, 23, 42, 0.16)"
+              }
+            },
+            {
+              "id": "slide_slide_1_summary_text",
+              "type": "text",
+              "left": 64.0,
+              "top": 456.0,
+              "width": 832.0,
+              "height": 26.0,
+              "rotate": 0.0,
+              "name": "Summary",
+              "content": "<p>判断事务是否可靠，先看失败时能否回滚。</p>",
+              "defaultFontName": "Arial",
+              "defaultColor": "#0B4F7A",
+              "fontSize": 16,
+              "bold": true,
+              "italic": null,
+              "underline": null,
+              "align": "center",
+              "verticalAlign": "middle",
+              "fill": "transparent",
+              "opacity": 1.0,
+              "lineHeight": 1.35,
+              "radius": null,
+              "outline": null,
+              "shadow": null
+            }
+          ],
+          "speakerNotes": "先让学生设想：转账时系统在扣款后突然崩溃，会发生什么？由此引出事务。事务把扣款和入账包成一个整体：中途失败就回滚，恢复转账前状态；两步都成功后提交，完整结果才写入数据库。可追问：如果只扣款不入账，用户会有什么损失？最后强调，原子性先保证结果不残缺，再考虑性能与隔离级别。"
+        }
+      }
+    ]
+  },
+  "render_model": {
+    "render_type": "slide_deck",
+    "title": "数据库事务入门：转账为何不会只保存一半",
+    "pages": [
+      {
+        "version": "scenekit.slide/v1",
+        "page": {
+          "id": "slide_slide_1",
+          "title": "数据库事务：转账不会只存一半",
+          "width": 960,
+          "height": 540,
+          "background": {
+            "type": "solid",
+            "color": "#FFFFFF",
+            "image": null,
+            "gradient": null
+          },
+          "theme": {
+            "backgroundColor": "#FFFFFF",
+            "themeColors": [
+              "#0B4F7A",
+              "#2563EB",
+              "#0F766E"
+            ],
+            "fontColor": "#111827",
+            "fontName": "Arial"
+          },
+          "elements": [
+            {
+              "id": "slide_slide_1_title",
+              "type": "text",
+              "left": 64.0,
+              "top": 44.0,
+              "width": 780.0,
+              "height": 66.0,
+              "rotate": 0.0,
+              "name": "Title",
+              "content": "<p>数据库事务：转账不会只存一半</p>",
+              "defaultFontName": "Arial",
+              "defaultColor": "#0F172A",
+              "fontSize": 34,
+              "bold": true,
+              "italic": null,
+              "underline": null,
+              "align": null,
+              "verticalAlign": null,
+              "fill": "transparent",
+              "opacity": 1.0,
+              "lineHeight": 1.15,
+              "radius": null,
+              "outline": null,
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_accent_line",
+              "type": "line",
+              "left": 64.0,
+              "top": 124.0,
+              "width": 86.0,
+              "height": 2.0,
+              "rotate": 0.0,
+              "name": "Divider",
+              "start": [
+                0.0,
+                0.0
+              ],
+              "end": [
+                86.0,
+                0.0
+              ],
+              "color": "#0B4F7A",
+              "style": "solid",
+              "strokeWidth": 4
+            },
+            {
+              "id": "slide_slide_1_divider",
+              "type": "line",
+              "left": 150.0,
+              "top": 126.0,
+              "width": 736.0,
+              "height": 2.0,
+              "rotate": 0.0,
+              "name": "Divider",
+              "start": [
+                0.0,
+                0.0
+              ],
+              "end": [
+                736.0,
+                0.0
+              ],
+              "color": "#CBD5E1",
+              "style": "solid",
+              "strokeWidth": 1
+            },
+            {
+              "id": "slide_slide_1_lead_card_shape",
+              "type": "shape",
+              "left": 64.0,
+              "top": 156.0,
+              "width": 420.0,
+              "height": 110.0,
+              "rotate": 0.0,
+              "name": "Shape",
+              "shape": "roundRect",
+              "fill": "#EFF6FF",
+              "opacity": 1.0,
+              "radius": 16,
+              "outline": {
+                "width": 1,
+                "color": "#DDE7F0",
+                "style": "solid"
+              },
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_lead_card_accent",
+              "type": "shape",
+              "left": 64.0,
+              "top": 156.0,
+              "width": 7.0,
+              "height": 110.0,
+              "rotate": 0.0,
+              "name": "Shape",
+              "shape": "roundRect",
+              "fill": "#0B4F7A",
+              "opacity": 1.0,
+              "radius": 8,
+              "outline": null,
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_lead_card_text",
+              "type": "text",
+              "left": 86.0,
+              "top": 180.0,
+              "width": 376.0,
+              "height": 76.0,
+              "rotate": 0.0,
+              "name": "Card text",
+              "content": "<p>转账分两步：付款账户扣款，收款账户入账。两步必须一起完成。</p>",
+              "defaultFontName": "Arial",
+              "defaultColor": "#1F2937",
+              "fontSize": 17,
+              "bold": null,
+              "italic": null,
+              "underline": null,
+              "align": null,
+              "verticalAlign": null,
+              "fill": "transparent",
+              "opacity": 1.0,
+              "lineHeight": 1.32,
+              "radius": null,
+              "outline": null,
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_support_card_shape",
+              "type": "shape",
+              "left": 64.0,
+              "top": 282.0,
+              "width": 440.0,
+              "height": 132.0,
+              "rotate": 0.0,
+              "name": "Shape",
+              "shape": "roundRect",
+              "fill": "#FFFFFF",
+              "opacity": 1.0,
+              "radius": 16,
+              "outline": {
+                "width": 1,
+                "color": "#DDE7F0",
+                "style": "solid"
+              },
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_support_card_accent",
+              "type": "shape",
+              "left": 64.0,
+              "top": 282.0,
+              "width": 7.0,
+              "height": 132.0,
+              "rotate": 0.0,
+              "name": "Shape",
+              "shape": "roundRect",
+              "fill": "#0F766E",
+              "opacity": 1.0,
+              "radius": 8,
+              "outline": null,
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_support_card_text",
+              "type": "text",
+              "left": 86.0,
+              "top": 306.0,
+              "width": 396.0,
+              "height": 98.0,
+              "rotate": 0.0,
+              "name": "Card text",
+              "content": "<p>• 中途失败时，已做的修改会回滚</p><p>• 两步都成功，事务才能提交</p><p>• 提交后完整结果才写入数据库</p><p>• 不会出现只扣款或只入账的状态</p>",
+              "defaultFontName": "Arial",
+              "defaultColor": "#1F2937",
+              "fontSize": 16,
+              "bold": null,
+              "italic": null,
+              "underline": null,
+              "align": null,
+              "verticalAlign": null,
+              "fill": "transparent",
+              "opacity": 1.0,
+              "lineHeight": 1.32,
+              "radius": null,
+              "outline": null,
+              "shadow": null
+            },
+            {
+              "id": "slide_slide_1_visual_panel",
+              "type": "shape",
+              "left": 552.0,
+              "top": 156.0,
+              "width": 344.0,
+              "height": 258.0,
+              "rotate": 0.0,
+              "name": "Shape",
+              "shape": "roundRect",
+              "fill": "#F1F5F9",
+              "opacity": 1.0,
+              "radius": 18,
+              "outline": {
+                "width": 1,
+                "color": "#E2E8F0",
+                "style": "solid"
+              },
+              "shadow": null
+            },
+            {
+              "id": "visual_image",
+              "type": "image",
+              "left": 572.0,
+              "top": 178.0,
+              "width": 304.0,
+              "height": 214.0,
+              "rotate": 0.0,
+              "name": "转账事务示意",
+              "src": "/api/assets/visual_image_a2/download",
+              "fixedRatio": true,
+              "radius": 14,
+              "opacity": null,
+              "shadow": {
+                "x": 0,
+                "y": 14,
+                "blur": 26,
+                "color": "rgba(15, 23, 42, 0.16)"
+              }
+            },
+            {
+              "id": "slide_slide_1_summary_text",
+              "type": "text",
+              "left": 64.0,
+              "top": 456.0,
+              "width": 832.0,
+              "height": 26.0,
+              "rotate": 0.0,
+              "name": "Summary",
+              "content": "<p>判断事务是否可靠，先看失败时能否回滚。</p>",
+              "defaultFontName": "Arial",
+              "defaultColor": "#0B4F7A",
+              "fontSize": 16,
+              "bold": true,
+              "italic": null,
+              "underline": null,
+              "align": "center",
+              "verticalAlign": "middle",
+              "fill": "transparent",
+              "opacity": 1.0,
+              "lineHeight": 1.35,
+              "radius": null,
+              "outline": null,
+              "shadow": null
+            }
+          ],
+          "speakerNotes": "先让学生设想：转账时系统在扣款后突然崩溃，会发生什么？由此引出事务。事务把扣款和入账包成一个整体：中途失败就回滚，恢复转账前状态；两步都成功后提交，完整结果才写入数据库。可追问：如果只扣款不入账，用户会有什么损失？最后强调，原子性先保证结果不残缺，再考虑性能与隔离级别。"
+        }
+      }
+    ]
+  },
+  "outline_validation_report": {
+    "issues": []
+  },
+  "content_validation_report": {
+    "issues": []
+  },
+  "retry_counts": {},
+  "task_errors": [],
+  "status": "completed",
+  "current_node": "finalize_task",
+  "progress": {
+    "stage": "completed",
+    "percent": 100,
+    "execution_attempt": 2,
+    "current_node": "finalize_task",
+    "total_units": 1,
+    "completed_units": 1,
+    "failed_units": 0,
+    "active_unit_ids": [],
+    "target_units": 1,
+    "processed_target_units": 1,
+    "resource_summary": {},
+    "total_resources": null,
+    "completed_resources": null
+  },
+  "stream_events": [
+    {
+      "event_id": "event_812e7ef82288",
+      "task_id": "task_81479e876a2b",
+      "type": "unit_started",
+      "unit_id": "slide_1",
+      "payload": {},
+      "created_at": "2026-12-03T09:50:10.332434+00:00"
+    },
+    {
+      "event_id": "event_9bc70d9a5f7e",
+      "task_id": "task_81479e876a2b",
+      "type": "unit_render_ready",
+      "unit_id": "slide_1",
+      "payload": {
+        "status": "completed",
+        "order": 1,
+        "errors": []
+      },
+      "created_at": "2026-12-03T09:50:49.129916+00:00"
+    },
+    {
+      "event_id": "event_78f2015340b9",
+      "task_id": "task_81479e876a2b",
+      "type": "task_completed",
+      "unit_id": null,
+      "payload": {
+        "status": "completed",
+        "errors": []
+      },
+      "created_at": "2026-12-03T09:50:49.182193+00:00"
+    }
+  ],
+  "logs": [],
+  "metrics": []
+}

@@ -1,0 +1,1699 @@
+{
+  "request_id": "task_52776e400311",
+  "context": {
+    "request": {
+      "content_type": "interactive_html",
+      "topic": "数据库事务入门",
+      "user_prompt": "为初学者讲解事务如何避免保存一半的数据，给出一个转账例子。按该内容类型生成完整内容。篇幅简洁，讲义分为四个章节，幻灯片和互动讲义只需一页或一章；播客控制在一分钟以内。",
+      "system_prompt": null,
+      "knowledge_base_ids": [],
+      "attachments": [],
+      "kb_mode": "platform",
+      "generation_options": {
+        "language": "zh-CN",
+        "audience": null,
+        "difficulty": "introductory",
+        "style": "educational",
+        "duration_minutes": null,
+        "section_count": 1,
+        "slide_count": 1,
+        "max_section_count": 8,
+        "max_slide_count": 12,
+        "output_depth": "brief",
+        "image_style": null,
+        "citation_policy": "light",
+        "allow_fallback": false,
+        "slide_theme": null,
+        "speaker_notes": true,
+        "pdf_options": {}
+      },
+      "generation_options_fields_set": [
+        "allow_fallback",
+        "output_depth",
+        "section_count",
+        "slide_count"
+      ]
+    },
+    "normalized_request": {
+      "content_type": "interactive_html",
+      "topic": "数据库事务入门",
+      "user_prompt": "为初学者讲解事务如何避免保存一半的数据，给出一个转账例子。按该内容类型生成完整内容。篇幅简洁，讲义分为四个章节，幻灯片和互动讲义只需一页或一章；播客控制在一分钟以内。",
+      "language": "zh-CN",
+      "audience": null,
+      "difficulty": "introductory",
+      "style": "educational",
+      "duration_minutes": null,
+      "section_count": 1,
+      "slide_count": 1,
+      "max_section_count": 8,
+      "max_slide_count": 12,
+      "output_depth": "brief",
+      "include_images": false,
+      "include_charts": false,
+      "include_mindmap": false,
+      "image_style": null,
+      "citation_policy": "light",
+      "allow_fallback": false,
+      "slide_theme": null,
+      "speaker_notes": true
+    },
+    "outline": {
+      "id": "db-transaction-intro-interactive",
+      "content_type": "interactive_html",
+      "title": "数据库事务入门：避免只保存一半的数据",
+      "audience": "数据库初学者，具备基本 SQL 概念但尚未系统学习事务",
+      "learning_objectives": [
+        "用通俗语言说明事务是什么，以及它解决的“部分写入”问题",
+        "通过转账示例解释原子性在事务中的作用",
+        "说明提交和回滚如何决定数据是否被完整保存",
+        "理解为什么多步数据修改应放入同一个事务"
+      ],
+      "units": [
+        {
+          "id": "unit-1",
+          "order": 1,
+          "unit_type": "interactive_section",
+          "title": "一次转账，为什么需要事务？",
+          "goal": "通过转账示例理解事务如何保证多步写入要么全部成功、要么全部撤销，从而避免只保存一半的数据。",
+          "core_message": "事务把多条数据库操作当作一个不可分割的整体：全部成功才提交，任一失败则回滚。",
+          "key_points": [
+            "转账通常包含扣款和入账两个必须一起完成的步骤",
+            "没有事务时，中途失败可能导致一方已扣款而另一方未入账",
+            "事务的提交与回滚分别代表保存全部改动或撤销全部改动",
+            "原子性是事务避免“保存一半”的核心保证"
+          ],
+          "visual_strategy": null,
+          "module_type": null,
+          "retrieval_queries": [
+            "数据库事务基础概念 原子性 提交 回滚 初学者解释",
+            "银行转账 数据库事务 示例 扣款 入账 部分写入 失败回滚",
+            "SQL 事务 BEGIN COMMIT ROLLBACK 转账示例"
+          ],
+          "source_chunk_ids": []
+        }
+      ],
+      "sections": [],
+      "metadata": {
+        "difficulty": "introductory",
+        "language": "zh-CN",
+        "output_depth": "brief",
+        "generation": {
+          "seconds": 5.347594900013064,
+          "model_calls": [
+            {
+              "task_id": "task_52776e400311",
+              "node": "plan_outline",
+              "unit_id": null,
+              "provider": "Deepseek",
+              "model": "deepseek-v4-flash",
+              "duration_ms": null,
+              "prompt_tokens": 1602,
+              "completion_tokens": 1056,
+              "total_tokens": 2658,
+              "retry_count": 0,
+              "fallback_used": false,
+              "fallback_reason": null,
+              "error_type": null,
+              "metadata": {
+                "service": "llm",
+                "usage": {
+                  "prompt_tokens": 1602,
+                  "completion_tokens": 1056,
+                  "total_tokens": 2658,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 717
+                  },
+                  "prompt_cache_hit_tokens": 0,
+                  "prompt_cache_miss_tokens": 1602
+                }
+              }
+            }
+          ]
+        },
+        "planner_source": "llm"
+      }
+    },
+    "planning_query_plan": {},
+    "planning_chunks": [],
+    "planning_retrieval_record": {
+      "queries": [],
+      "results": [],
+      "status": {
+        "state": "disabled",
+        "chunk_count": 0,
+        "message": "知识库检索当前已关闭，未使用知识库资料。"
+      },
+      "query_planning": {},
+      "context": []
+    },
+    "retrieval_status": {
+      "state": "disabled",
+      "chunk_count": 0,
+      "message": "知识库检索当前已关闭，未使用知识库资料。"
+    },
+    "style_guide": {
+      "style_id": "warm_tutor_card_v1",
+      "layout_mode": "vertical_lesson_with_tutor",
+      "visual_keywords": [
+        "温和",
+        "卡片式",
+        "流程清晰",
+        "轻量动画"
+      ],
+      "color_tokens": {
+        "background": "#f7f4ef",
+        "surface": "#ffffff",
+        "primary": "#5b6cff",
+        "accent": "#ffb86b",
+        "text": "#1f2937"
+      },
+      "typography": {},
+      "component_motifs": [
+        "rounded cards",
+        "soft shadow",
+        "dotted connector",
+        "teacher speech bubble",
+        "step badges"
+      ],
+      "interaction_style": {},
+      "animation_style": {},
+      "spacing_density": "medium",
+      "avoid": [
+        "dense tables",
+        "tiny text",
+        "large empty space",
+        "unbalanced two-column layout",
+        "unscoped css"
+      ]
+    }
+  },
+  "operation": "initial_generation",
+  "execution_attempt": 1,
+  "target_unit_ids": [
+    "unit-1"
+  ],
+  "target_resource_id": null,
+  "unit_states": {
+    "unit-1": {
+      "unit_id": "unit-1",
+      "order": 1,
+      "status": "completed",
+      "attempt": 1,
+      "completed_stage": "publish",
+      "next_stage": null,
+      "retrieval_context": [],
+      "retrieval_record": {
+        "queries": [
+          "数据库事务基础概念 原子性 提交 回滚 初学者解释",
+          "银行转账 数据库事务 示例 扣款 入账 部分写入 失败回滚",
+          "SQL 事务 BEGIN COMMIT ROLLBACK 转账示例"
+        ],
+        "results": [],
+        "status": {
+          "state": "disabled",
+          "chunk_count": 0,
+          "message": "知识库检索当前已关闭，未使用知识库资料。"
+        },
+        "used_planning_context": false,
+        "context": [],
+        "model_calls": [
+          {
+            "task_id": "task_52776e400311",
+            "node": "spec",
+            "unit_id": "unit-1",
+            "provider": "Deepseek",
+            "model": "deepseek-v4-flash",
+            "duration_ms": null,
+            "prompt_tokens": 3231,
+            "completion_tokens": 2106,
+            "total_tokens": 5337,
+            "retry_count": 0,
+            "fallback_used": false,
+            "fallback_reason": null,
+            "error_type": null,
+            "metadata": {
+              "service": "llm",
+              "usage": {
+                "prompt_tokens": 3231,
+                "completion_tokens": 2106,
+                "total_tokens": 5337,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "prompt_cache_hit_tokens": 0,
+                "prompt_cache_miss_tokens": 3231
+              }
+            }
+          },
+          {
+            "task_id": "task_52776e400311",
+            "node": "render",
+            "unit_id": "unit-1",
+            "provider": "Deepseek",
+            "model": "deepseek-v4-flash",
+            "duration_ms": null,
+            "prompt_tokens": 2762,
+            "completion_tokens": 6419,
+            "total_tokens": 9181,
+            "retry_count": 0,
+            "fallback_used": false,
+            "fallback_reason": null,
+            "error_type": null,
+            "metadata": {
+              "service": "llm",
+              "usage": {
+                "prompt_tokens": 2762,
+                "completion_tokens": 6419,
+                "total_tokens": 9181,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "prompt_cache_hit_tokens": 0,
+                "prompt_cache_miss_tokens": 2762
+              }
+            }
+          }
+        ]
+      },
+      "unit_spec": {
+        "section_id": "unit-1",
+        "title": "一次转账，为什么需要事务？",
+        "learning_goal": "通过转账示例理解事务如何保证多步写入要么全部成功、要么全部撤销，从而避免只保存一半的数据。",
+        "narrative_goal": "跟随一笔 100 元转账从“拆成两步写入”到“中途失败”再到“用事务包成一个整体”，亲身体会原子性为什么不可或缺。",
+        "teaching_flow": [
+          {
+            "block_id": "unit-1_intro",
+            "block_type": "intro",
+            "title": "从一笔 100 元转账说起",
+            "teaching_role": "set_context",
+            "content_goal": "用日常转账场景把学生带入数据库写入问题：一次转账在数据库里并不是一条操作，而是两条。",
+            "must_cover": [
+              "转账在数据库里拆成两步：A 账户余额减 100、B 账户余额加 100",
+              "这两步在逻辑上必须一起发生，缺一不可",
+              "本单元要回答的问题：如果第二步失败了会怎样"
+            ],
+            "suggested_expression": "左右两个账户卡片，中间一条箭头表示 100 元从 A 流向 B，箭头下方标注两条 SQL 更新语句",
+            "interaction_id": null,
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_no_tx",
+            "block_type": "animated_flow",
+            "title": "没有事务：扣款成功、入账失败的中间态",
+            "teaching_role": "show_process",
+            "content_goal": "逐步演示没有事务保护时，第一步提交后第二步失败，数据库停留在“只保存了一半”的坏状态。",
+            "must_cover": [
+              "步骤 1：A 账户 -100 执行成功并已写入数据库",
+              "步骤 2：B 账户 +100 执行时发生错误（如程序崩溃、断电、约束冲突）",
+              "结果：A 少了 100 元，B 没多 100 元，总金额凭空少了 100 元",
+              "这种状态对业务来说是不可接受的，且很难靠人工发现和修复"
+            ],
+            "suggested_expression": "三步动画推进，最后停在两账户余额不平衡的高亮对比面板上，并显示“总额 900 ≠ 1000”的红色提示",
+            "interaction_id": null,
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_tx_concept",
+            "block_type": "concept_explanation",
+            "title": "事务：把多条操作打包成一个整体",
+            "teaching_role": "explain_core",
+            "content_goal": "给出事务的定义，并讲清提交与回滚这两个动作分别代表什么。",
+            "must_cover": [
+              "事务是一组数据库操作的逻辑单元，对外表现为“全做或全不做”",
+              "COMMIT（提交）：确认这一组改动全部生效并永久保存",
+              "ROLLBACK（回滚）：撤销这一组里已经做过的所有改动，回到事务开始前的状态",
+              "原子性：事务要么完整成功，要么完全不发生，不存在中间态"
+            ],
+            "suggested_expression": "用“打包盒”比喻：两条更新语句被装进同一个盒子，盒子只有“整体签收”和“整体退回”两种结局",
+            "interaction_id": null,
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_tx_flow",
+            "block_type": "stepper",
+            "title": "加上事务后，同样的失败发生了什么",
+            "teaching_role": "show_process",
+            "content_goal": "对照前面的失败场景，逐步展示 BEGIN / 扣款 / 入账 / COMMIT 的流程，以及失败时 ROLLBACK 如何把 A 的扣款抹掉。",
+            "must_cover": [
+              "BEGIN 开启事务，之后的改动进入“未提交”状态",
+              "A 账户 -100 执行成功，但尚未最终生效",
+              "B 账户 +100 失败，流程跳到 ROLLBACK",
+              "回滚后 A 账户的 -100 被撤销，两个账户都回到转账前的余额",
+              "总额仍然是 1000，数据保持一致"
+            ],
+            "suggested_expression": "可点击的分步流程条，成功路径和失败路径在“入账”这一步分叉，失败分支终点显示余额复原",
+            "interaction_id": "unit-1_quiz",
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_check",
+            "block_type": "single_choice",
+            "title": "判断：回滚之后 A 账户的余额是多少",
+            "teaching_role": "diagnose_understanding",
+            "content_goal": "检验学生是否真正理解回滚是撤销改动，而不是“只撤销失败的那一步”。",
+            "must_cover": [
+              "回滚撤销的是整个事务内的全部改动",
+              "事务开始前的余额状态才是回滚后的结果"
+            ],
+            "suggested_expression": "单选题卡片，答错时给出针对性的本地反馈",
+            "interaction_id": "unit-1_quiz",
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_reflect",
+            "block_type": "scenario_discussion",
+            "title": "如果转账要跨两个不同的数据库",
+            "teaching_role": "prompt_reflection",
+            "content_goal": "把原子性的理解迁移到稍复杂的真实场景，让学生说出事务边界应该划在哪里。",
+            "must_cover": [
+              "事务边界应覆盖所有必须一起成功的写入",
+              "一个事务内的操作越多，失败时回滚的范围越大",
+              "即使是跨库场景，核心诉求仍是“不能只保存一半”"
+            ],
+            "suggested_expression": "情景卡片 + 开放输入框，提交后展示参考要点供自我对照",
+            "interaction_id": "unit-1_discuss",
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_summary",
+            "block_type": "summary",
+            "title": "一句话记住事务",
+            "teaching_role": "wrap_up",
+            "content_goal": "收束全篇，把转账例子压缩成事务的核心承诺。",
+            "must_cover": [
+              "事务把多条操作当作一个不可分割的整体",
+              "全部成功才提交，任一失败则回滚",
+              "原子性正是用来避免“保存一半的数据”"
+            ],
+            "suggested_expression": "三行要点卡片，最后一行用加粗对比展示“有事务 / 无事务”的结局差异",
+            "interaction_id": null,
+            "source_refs": []
+          }
+        ],
+        "interaction_specs": [
+          {
+            "interaction_id": "unit-1_quiz",
+            "block_id": "unit-1_check",
+            "type": "single_choice",
+            "event_type": "single_choice_answered",
+            "target_concepts": [
+              "事务",
+              "回滚",
+              "原子性"
+            ],
+            "prompt": "A 账户原有 600 元，B 账户原有 400 元。一次 100 元转账中，A 扣款成功、B 入账失败，随后执行了 ROLLBACK。此时 A 账户的余额是多少？",
+            "options": [
+              {
+                "id": "a",
+                "text": "500 元，因为扣款已经执行过，回滚只影响失败的那一步",
+                "is_correct": false,
+                "feedback": "回滚不是只撤销失败的那一步，而是撤销整个事务内已经做过的全部改动，A 的扣款也会被抹掉。"
+              },
+              {
+                "id": "b",
+                "text": "600 元，因为回滚把事务内 A 的扣款也撤销了",
+                "is_correct": true,
+                "feedback": "正确。回滚让数据库回到事务开始前的状态，A 的 -100 被撤销，两个账户都复原，总额仍是 1000。"
+              },
+              {
+                "id": "c",
+                "text": "600 元，因为失败的转账本来就不会写入数据库",
+                "is_correct": false,
+                "feedback": "余额确实回到了 600，但原因是回滚撤销了已执行的扣款，而不是“什么都没写过”——第一步已经写进数据库了。"
+              },
+              {
+                "id": "d",
+                "text": "无法确定，取决于数据库重启后的恢复结果",
+                "is_correct": false,
+                "feedback": "在事务语义下结果是确定的：ROLLBACK 后事务内的改动全部撤销，余额回到 600。"
+              }
+            ],
+            "feedback_policy": "local_and_submit",
+            "placeholder": null,
+            "reference_points": [],
+            "min_length": null,
+            "scenario": {},
+            "visual_variant": "checkpoint",
+            "allow_adaptive_followup": true
+          },
+          {
+            "interaction_id": "unit-1_discuss",
+            "block_id": "unit-1_reflect",
+            "type": "scenario_discussion",
+            "event_type": "scenario_discussion_submitted",
+            "target_concepts": [
+              "事务边界",
+              "原子性",
+              "回滚"
+            ],
+            "prompt": "请说说你会把事务的开始和结束放在哪里，并解释为什么这样划分能避免“只保存一半”。",
+            "options": [],
+            "feedback_policy": "local_and_submit",
+            "placeholder": "例如：我会在读取订单后 BEGIN，把扣库存、扣余额、写订单记录都放进同一个事务，最后 COMMIT；因为这三步任意一步失败都必须全部撤销……",
+            "reference_points": [
+              "事务边界要覆盖所有必须一起成功的写入操作",
+              "任一写入失败时应执行 ROLLBACK，撤销本次全部改动",
+              "判断标准是：如果只完成一部分，业务数据是否会出现不一致",
+              "跨库或跨服务时，同样要保证不留下只完成一半的中间状态"
+            ],
+            "min_length": 40,
+            "scenario": {
+              "background": "转账发生在同一个数据库里，用事务很好解决。现在假设订单系统要同时做三件事：把商品库存减 1、把用户余额减掉订单金额、写入一条订单记录。其中库存和余额分别存放在两个不同的数据库中。",
+              "task": "请说明你会把事务的边界划在哪里（哪些操作放进同一个事务），以及如果第三步写订单记录失败，你希望系统处于什么状态，为什么。"
+            },
+            "visual_variant": "scenario_decision",
+            "allow_adaptive_followup": true
+          }
+        ],
+        "concepts": [
+          {
+            "concept_id": "transaction",
+            "name": "事务",
+            "description": "一组被当作单一逻辑单元执行的数据库操作，对外表现为全做或全不做。"
+          },
+          {
+            "concept_id": "commit",
+            "name": "提交（COMMIT）",
+            "description": "确认事务内的全部改动生效并永久保存下来。"
+          },
+          {
+            "concept_id": "rollback",
+            "name": "回滚（ROLLBACK）",
+            "description": "撤销事务内已经执行的全部改动，使数据库回到事务开始前的状态。"
+          },
+          {
+            "concept_id": "atomicity",
+            "name": "原子性",
+            "description": "事务要么完整成功、要么完全不发生，不会留下只写了一半的数据。"
+          },
+          {
+            "concept_id": "partial_write",
+            "name": "部分写入",
+            "description": "多步操作中只有一部分成功落库，导致数据处于不一致的中间状态。"
+          }
+        ],
+        "citations": []
+      },
+      "spec_validation_report": {
+        "issues": []
+      },
+      "element_requests": {},
+      "elements": {},
+      "element_status": {},
+      "unit_validation_report": {
+        "issues": []
+      },
+      "render_snapshot": {
+        "unit_id": "unit-1",
+        "order": 1,
+        "content_type": "interactive_html",
+        "status": "rendered",
+        "render_fragment": {
+          "section_id": "unit-1",
+          "title": "一次转账，为什么需要事务？",
+          "learning_goal": "通过转账示例理解事务如何保证多步写入要么全部成功、要么全部撤销，从而避免只保存一半的数据。",
+          "style_scope_id": "ih-scope-unit-1",
+          "html_fragment": "<section id=\"unit-1\" class=\"ih-unit ih-scope-unit-1\" data-section-id=\"unit-1\">\n<article data-block-id=\"unit-1_intro\" data-block-type=\"intro\" class=\"ih-card ih-intro\"><p class=\"ih-eyebrow\">场景导入</p><h3>从一笔 100 元转账说起</h3><p>你在手机银行点下“确认转账”，100 元从账户 A 转到账户 B。在界面上这是一次点击，但在数据库内部，它并不是“一条操作”，而是两条各自独立的更新。</p><div class=\"ih-transfer-board\"><div class=\"ih-account ih-account-a\"><span class=\"ih-account-tag\">账户 A（转出）</span><strong class=\"ih-amount\">1000.00</strong><span class=\"ih-account-note\">转账后应为 900.00</span></div><div class=\"ih-arrow-col\"><span class=\"ih-arrow-label\">-100 元 →</span><span class=\"ih-arrow-line\"></span><code class=\"ih-sql\">UPDATE account SET balance = balance - 100 WHERE id = 'A';</code><code class=\"ih-sql\">UPDATE account SET balance = balance + 100 WHERE id = 'B';</code></div><div class=\"ih-account ih-account-b\"><span class=\"ih-account-tag\">账户 B（转入）</span><strong class=\"ih-amount\">0.00</strong><span class=\"ih-account-note\">转账后应为 100.00</span></div></div><p>这两步在业务逻辑上必须一起发生：A 少了钱，B 就得同时多出这笔钱，缺一不可。可数据库看到的只是两条互不知情的语句。所以本单元要回答的核心问题是：如果第二步失败了，会怎样？</p></article>\n<article data-block-id=\"unit-1_no_tx\" data-block-type=\"animated_flow\" class=\"ih-card ih-no-tx\"><p class=\"ih-eyebrow\">失败现场</p><h3>没有事务：扣款成功、入账失败的中间态</h3><p>先不加任何保护，只看这两条语句依次执行会出什么事。</p><div class=\"ih-flow-board\"><div class=\"ih-step ih-step-ok\"><span class=\"ih-step-badge\">1</span><div class=\"ih-step-body\"><h4>A 账户 -100：执行成功并已写入</h4><p>数据库已经确认这次更新，A 的余额从 1000 变成 900，这个改动真实落盘了。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-fail\"><span class=\"ih-step-badge\">2</span><div class=\"ih-step-body\"><h4>B 账户 +100：执行时发生错误</h4><p>程序崩溃、服务器断电、或触发了某个约束冲突——总之这条语句没有生效。B 的余额仍然是 0。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-bad-result\"><span class=\"ih-step-badge\">!</span><div class=\"ih-step-body\"><h4>结果：数据库停在“只保存了一半”的状态</h4><p>A 凭空少了 100 元，B 并没有多出这 100 元，整个系统的总金额少了 100 元。这就是部分写入。</p></div></div></div><div class=\"ih-imbalance\"><div class=\"ih-imbalance-cell\"><span>账户 A</span><strong>900</strong></div><div class=\"ih-imbalance-cell\"><span>账户 B</span><strong>0</strong></div><div class=\"ih-imbalance-cell ih-imbalance-total\"><span>总额</span><strong>900 ≠ 1000</strong></div></div><div class=\"ih-callout ih-callout-warn\"><p>为什么这种状态不可接受？没有任何一条日志会主动喊“出错了”，钱就这样悄悄消失。等到对账时才发现差额，而那时你已经无法判断是哪一笔转账、在哪一步失败的——人工几乎不可能还原并修复。</p></div></article>\n<article data-block-id=\"unit-1_tx_concept\" data-block-type=\"concept_explanation\" class=\"ih-card ih-concept\"><p class=\"ih-eyebrow\">核心概念</p><h3>事务：把多条操作打包成一个整体</h3><p>事务（Transaction）是一组数据库操作的逻辑单元，对外表现为“全做或全不做”。你可以把它想象成一个打包盒：两条更新语句被装进同一个盒子，盒子只有两种结局——整体签收，或者整体退回。绝不允许“签收一半”。</p><div class=\"ih-pack-box\"><div class=\"ih-pack-item\">A 账户 -100</div><div class=\"ih-pack-item\">B 账户 +100</div><div class=\"ih-pack-seal\">同一个事务</div></div><div class=\"ih-concept-grid\"><div class=\"ih-concept-card\"><h4>COMMIT（提交）</h4><p>确认事务内的全部改动生效，并永久保存下来。盒子被整体签收，两条更新一起成为事实。</p></div><div class=\"ih-concept-card\"><h4>ROLLBACK（回滚）</h4><p>撤销事务里已经做过的所有改动，让数据库回到事务开始前的状态。盒子被整体退回，什么都没留下。</p></div><div class=\"ih-concept-card ih-concept-card-key\"><h4>原子性（Atomicity）</h4><p>事务要么完整成功，要么完全不发生，不存在“写了一半”的中间态。这正是转账最需要的那条承诺。</p></div></div><p>注意关键一点：回滚之所以能“抹掉”已经执行过的语句，是因为事务内的改动在提交之前只是未提交状态，数据库保留了撤销它们的余地。</p></article>\n<article data-block-id=\"unit-1_tx_flow\" data-block-type=\"stepper\" class=\"ih-card ih-tx-flow\"><p class=\"ih-eyebrow\">对照演示</p><h3>加上事务后，同样的失败发生了什么</h3><p>现在把这两条语句用事务包起来，再让第二步失败一次。请看流程怎么走。</p><div class=\"ih-flow-board ih-flow-tx\"><div class=\"ih-step ih-step-neutral\"><span class=\"ih-step-badge\">1</span><div class=\"ih-step-body\"><h4>BEGIN：开启事务</h4><p>从这里开始，之后的所有改动进入“未提交”状态——数据库记着它们，但还不算最终生效。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-ok\"><span class=\"ih-step-badge\">2</span><div class=\"ih-step-body\"><h4>A 账户 -100：执行成功，但尚未最终生效</h4><p>余额暂时显示为 900，可这个数字还挂在一个未提交的事务里，随时可以被撤销。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-fork\"><span class=\"ih-fork-label\">在“入账”这一步，路径分叉</span><div class=\"ih-fork-paths\"><div class=\"ih-fork-path ih-path-fail\"><h4>失败分支（本场景）</h4><p>B 账户 +100 报错，流程立即跳到 ROLLBACK，也就是第 3 步。</p></div><div class=\"ih-fork-path ih-path-ok\"><h4>成功分支</h4><p>若两条更新都顺利执行，则走到 COMMIT，整体签收，永久生效。</p></div></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-rollback\"><span class=\"ih-step-badge\">3</span><div class=\"ih-step-body\"><h4>ROLLBACK：撤销已做过的改动</h4><p>第 2 步里 A 账户的 -100 被一笔抹掉。两个账户都回到了转账开始前的余额，好像这次转账从未发生过。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-final\"><span class=\"ih-step-badge\">✓</span><div class=\"ih-step-body\"><h4>结果：总额仍然是 1000，数据保持一致</h4><p>钱没有凭空消失，也没有凭空产生。业务方收到失败提示，用户看到的是一次“没转成功”的转账。</p></div></div></div><div class=\"ih-imbalance ih-imbalance-good\"><div class=\"ih-imbalance-cell\"><span>账户 A</span><strong>1000</strong></div><div class=\"ih-imbalance-cell\"><span>账户 B</span><strong>0</strong></div><div class=\"ih-imbalance-cell ih-imbalance-total\"><span>总额</span><strong>1000 = 1000</strong></div></div><div class=\"ih-callout\"><p>对比记住这件事：同样的失败，没有事务会留下 900 的坏账，有事务则干净地回到原点。差别不在“是否失败”，而在失败之后能不能彻底收回。</p></div></article>\n<article class=\"ih-block ih-interaction ih-quiz ih-quiz--single ih-variant-checkpoint\" data-block-id=\"unit-1_check\" data-block-type=\"single_choice\">\n  <div class=\"ih-block-header\"><div><div class=\"ih-block-kicker\">单选题</div><h3>判断：回滚之后 A 账户的余额是多少</h3></div></div>\n  <p class=\"ih-question\">A 账户原有 600 元，B 账户原有 400 元。一次 100 元转账中，A 扣款成功、B 入账失败，随后执行了 ROLLBACK。此时 A 账户的余额是多少？</p>\n  <div class=\"ih-options\" role=\"group\" aria-label=\"单选题选项\">\n    <button type=\"button\" class=\"ih-option\" data-option-label=\"A\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"a\" data-correct=\"false\" data-feedback=\"回滚不是只撤销失败的那一步，而是撤销整个事务内已经做过的全部改动，A 的扣款也会被抹掉。\">500 元，因为扣款已经执行过，回滚只影响失败的那一步</button>\n<button type=\"button\" class=\"ih-option\" data-option-label=\"B\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"b\" data-correct=\"true\" data-feedback=\"正确。回滚让数据库回到事务开始前的状态，A 的 -100 被撤销，两个账户都复原，总额仍是 1000。\">600 元，因为回滚把事务内 A 的扣款也撤销了</button>\n<button type=\"button\" class=\"ih-option\" data-option-label=\"C\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"c\" data-correct=\"false\" data-feedback=\"余额确实回到了 600，但原因是回滚撤销了已执行的扣款，而不是“什么都没写过”——第一步已经写进数据库了。\">600 元，因为失败的转账本来就不会写入数据库</button>\n<button type=\"button\" class=\"ih-option\" data-option-label=\"D\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"d\" data-correct=\"false\" data-feedback=\"在事务语义下结果是确定的：ROLLBACK 后事务内的改动全部撤销，余额回到 600。\">无法确定，取决于数据库重启后的恢复结果</button>\n  </div>\n  <div class=\"ih-feedback\" data-ih-feedback-for=\"unit-1_quiz\" aria-live=\"polite\"></div>\n</article>\n<article class=\"ih-block ih-interaction ih-scenario ih-variant-scenario_decision\" data-block-id=\"unit-1_reflect\" data-block-type=\"scenario_discussion\">\n  <div class=\"ih-block-header\"><div><div class=\"ih-block-kicker\">情景讨论</div><h3>如果转账要跨两个不同的数据库</h3></div></div>\n  <div class=\"scenario-box\">\n    <div class=\"scenario-card\">\n      <div class=\"tag\">场景任务</div>\n      <p>转账发生在同一个数据库里，用事务很好解决。现在假设订单系统要同时做三件事：把商品库存减 1、把用户余额减掉订单金额、写入一条订单记录。其中库存和余额分别存放在两个不同的数据库中。</p>\n      <p>请说明你会把事务的边界划在哪里（哪些操作放进同一个事务），以及如果第三步写订单记录失败，你希望系统处于什么状态，为什么。</p>\n    </div>\n    <div class=\"scenario-response\">\n      <p class=\"ih-question\">请说说你会把事务的开始和结束放在哪里，并解释为什么这样划分能避免“只保存一半”。</p>\n      <textarea class=\"ih-textarea\" data-ih-input-for=\"unit-1_discuss\" placeholder=\"例如：我会在读取订单后 BEGIN，把扣库存、扣余额、写订单记录都放进同一个事务，最后 COMMIT；因为这三步任意一步失败都必须全部撤销……\"></textarea>\n      <div class=\"ih-actions\">\n        <button type=\"button\" class=\"ih-submit secondary\" data-ih-action=\"scenario-discussion-submit\" data-interaction-id=\"unit-1_discuss\" data-min-length=\"40\" data-reference-points=\"事务边界要覆盖所有必须一起成功的写入操作|任一写入失败时应执行 ROLLBACK，撤销本次全部改动|判断标准是：如果只完成一部分，业务数据是否会出现不一致|跨库或跨服务时，同样要保证不留下只完成一半的中间状态\">提交讨论</button>\n      </div>\n      <div class=\"ih-feedback\" data-ih-feedback-for=\"unit-1_discuss\" aria-live=\"polite\"></div>\n    </div>\n  </div>\n</article>\n<article data-block-id=\"unit-1_summary\" data-block-type=\"summary\" class=\"ih-card ih-summary\"><p class=\"ih-eyebrow\">小结</p><h3>一句话记住事务</h3><div class=\"ih-summary-list\"><div class=\"ih-summary-item\"><span class=\"ih-summary-index\">1</span><p>事务把多条操作当作一个不可分割的整体，对外只呈现“全做”或“全不做”。</p></div><div class=\"ih-summary-item\"><span class=\"ih-summary-index\">2</span><p>全部成功才 COMMIT，任一失败就 ROLLBACK——这条规则不因失败原因而改变。</p></div><div class=\"ih-summary-item\"><span class=\"ih-summary-index\">3</span><p>原子性存在的意义，正是为了避免“保存一半的数据”这种既难发现、又难修复的中间态。</p></div></div><div class=\"ih-final-compare\"><div class=\"ih-compare-cell ih-compare-bad\"><span class=\"ih-compare-title\">无事务</span><p>A 少了 100，B 没多 100，总额 900，钱凭空消失。</p></div><div class=\"ih-compare-cell ih-compare-good\"><span class=\"ih-compare-title\">有事务</span><p>回滚抹掉扣款，A、B 都在原位，总额 1000，干净收场。</p></div></div><div class=\"ih-callout ih-callout-key\"><p>下次写两条互相依赖的更新时，先问自己一句：如果第二条失败了，第一条能收回吗？</p></div></article>\n</section>",
+          "css_fragment": ".ih-scope-unit-1{--ih-accent:#5b6cff;--ih-accent-soft:#eef0ff;--ih-warm:#ffb86b;--ih-surface:#ffffff;--ih-bg:#f7f4ef;--ih-text:#1f2937;--ih-muted:#6b7280;--ih-line:#e6e1d8;--ih-danger:#d9534f;--ih-danger-soft:#fdeceb;--ih-good:#2f9e6f;--ih-good-soft:#e9f7f0;--ih-radius:16px;--ih-shadow:0 6px 18px rgba(31,41,55,.07);background:var(--ih-bg);color:var(--ih-text);max-width:920px;margin:0 auto;padding:8px 4px 20px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",\"PingFang SC\",\"Hiragino Sans GB\",\"Microsoft YaHei\",sans-serif;line-height:1.7;overflow-wrap:break-word;word-break:break-word;box-sizing:border-box}.ih-scope-unit-1 *,.ih-scope-unit-1 *::before,.ih-scope-unit-1 *::after{box-sizing:border-box}.ih-scope-unit-1 .ih-card{background:var(--ih-surface);border:1px solid var(--ih-line);border-radius:var(--ih-radius);box-shadow:var(--ih-shadow);padding:22px 22px 20px;margin:0 0 18px}.ih-scope-unit-1 .ih-eyebrow{display:inline-block;margin:0 0 10px;padding:3px 12px;border-radius:999px;background:var(--ih-accent-soft);color:var(--ih-accent);font-size:12px;letter-spacing:.06em;font-weight:600}.ih-scope-unit-1 h3{margin:0 0 12px;font-size:20px;line-height:1.4;letter-spacing:.01em}.ih-scope-unit-1 h4{margin:0 0 6px;font-size:15px;line-height:1.5}.ih-scope-unit-1 p{margin:0 0 10px;font-size:15px;color:#374151}.ih-scope-unit-1 p:last-child{margin-bottom:0}.ih-scope-unit-1 b{color:#111827;font-weight:600}.ih-scope-unit-1 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}.ih-scope-unit-1 .ih-transfer-board{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;margin:16px 0;padding:16px;border-radius:14px;background:linear-gradient(180deg,#fbfaf7,#f4f1ea);border:1px dashed var(--ih-line)}.ih-scope-unit-1 .ih-account{flex:1 1 160px;min-width:150px;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:12px;background:var(--ih-surface);border:1px solid var(--ih-line);box-shadow:0 2px 8px rgba(31,41,55,.05)}.ih-scope-unit-1 .ih-account-tag{font-size:12px;color:var(--ih-muted);letter-spacing:.04em}.ih-scope-unit-1 .ih-amount{font-size:24px;font-weight:700;color:var(--ih-accent);letter-spacing:.02em}.ih-scope-unit-1 .ih-account-note{font-size:12.5px;color:var(--ih-muted)}.ih-scope-unit-1 .ih-arrow-col{flex:1 1 240px;min-width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}.ih-scope-unit-1 .ih-arrow-label{font-size:13px;font-weight:600;color:var(--ih-warm)}.ih-scope-unit-1 .ih-arrow-line{display:block;width:100%;max-width:220px;height:2px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--ih-warm) 0 8px,transparent 8px 14px);animation:ih-pulse-line 2.4s ease-in-out infinite}.ih-scope-unit-1 .ih-sql{display:block;width:100%;max-width:300px;padding:7px 10px;border-radius:8px;background:#1f2937;color:#f3f4f6;line-height:1.5;text-align:left;overflow-wrap:break-word;word-break:break-word;white-space:normal}.ih-scope-unit-1 .ih-flow-board{display:flex;flex-direction:column;gap:0;margin:16px 0;padding:16px;border-radius:14px;background:#fbfaf7;border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-step{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--ih-surface);border:1px solid var(--ih-line);border-left:4px solid var(--ih-line)}.ih-scope-unit-1 .ih-step-body{flex:1 1 auto;min-width:0}.ih-scope-unit-1 .ih-step-body p{font-size:14px;color:#4b5563}.ih-scope-unit-1 .ih-step-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ih-accent-soft);color:var(--ih-accent);font-size:13px;font-weight:700;margin-top:2px}.ih-scope-unit-1 .ih-step-ok{border-left-color:var(--ih-good);background:var(--ih-good-soft)}.ih-scope-unit-1 .ih-step-ok .ih-step-badge{background:#d7f0e3;color:var(--ih-good)}.ih-scope-unit-1 .ih-step-fail{border-left-color:var(--ih-danger);background:var(--ih-danger-soft)}.ih-scope-unit-1 .ih-step-fail .ih-step-badge{background:#f9d9d7;color:var(--ih-danger)}.ih-scope-unit-1 .ih-step-bad-result{border-left-color:var(--ih-danger);background:#fff;box-shadow:0 0 0 1px rgba(217,83,79,.18) inset}.ih-scope-unit-1 .ih-step-bad-result .ih-step-badge{background:var(--ih-danger);color:#fff}.ih-scope-unit-1 .ih-step-rollback{border-left-color:var(--ih-accent);background:var(--ih-accent-soft)}.ih-scope-unit-1 .ih-step-rollback .ih-step-badge{background:var(--ih-accent);color:#fff}.ih-scope-unit-1 .ih-step-final{border-left-color:var(--ih-good);background:var(--ih-good-soft)}.ih-scope-unit-1 .ih-step-final .ih-step-badge{background:var(--ih-good);color:#fff}.ih-scope-unit-1 .ih-connector{width:0;height:16px;margin-left:26px;border-left:2px dotted #c9c2b6}.ih-scope-unit-1 .ih-imbalance{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;padding:14px;border-radius:14px;background:var(--ih-danger-soft);border:1px solid #f3c9c7}.ih-scope-unit-1 .ih-imbalance-cell{flex:1 1 120px;min-width:110px;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--ih-surface);border:1px solid #f3d5d3}.ih-scope-unit-1 .ih-imbalance-cell span{font-size:12px;color:var(--ih-muted)}.ih-scope-unit-1 .ih-imbalance-cell strong{font-size:20px;font-weight:700;color:#374151}.ih-scope-unit-1 .ih-imbalance-total{border-color:var(--ih-danger);background:#fff}.ih-scope-unit-1 .ih-imbalance-total strong{color:var(--ih-danger)}.ih-scope-unit-1 .ih-imbalance-good{background:var(--ih-good-soft);border-color:#c6e8d7}.ih-scope-unit-1 .ih-imbalance-good .ih-imbalance-cell{border-color:#cfeadd}.ih-scope-unit-1 .ih-imbalance-good .ih-imbalance-total{border-color:var(--ih-good)}.ih-scope-unit-1 .ih-imbalance-good .ih-imbalance-total strong{color:var(--ih-good)}.ih-scope-unit-1 .ih-callout{margin:14px 0 0;padding:13px 15px;border-radius:12px;background:var(--ih-accent-soft);border-left:4px solid var(--ih-accent)}.ih-scope-unit-1 .ih-callout p{font-size:14px;color:#3f4657;margin:0}.ih-scope-unit-1 .ih-callout-warn{background:#fff6ec;border-left-color:var(--ih-warm)}.ih-scope-unit-1 .ih-callout-key{background:linear-gradient(90deg,var(--ih-accent-soft),#fdf3e6);border-left-color:var(--ih-accent)}.ih-scope-unit-1 .ih-pack-box{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 20px;padding:18px 16px 16px;border-radius:14px;border:2px dashed var(--ih-accent);background:#fbfbff}.ih-scope-unit-1 .ih-pack-item{flex:1 1 130px;padding:9px 12px;border-radius:9px;background:var(--ih-surface);border:1px solid #dfe3ff;font-size:13.5px;color:#3f4657;text-align:center}.ih-scope-unit-1 .ih-pack-seal{position:absolute;top:-12px;right:12px;padding:2px 10px;border-radius:999px;background:var(--ih-accent);color:#fff;font-size:11.5px;letter-spacing:.05em}.ih-scope-unit-1 .ih-concept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:6px 0 14px}.ih-scope-unit-1 .ih-concept-card{padding:14px;border-radius:12px;background:#fbfaf7;border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-concept-card h4{color:#111827}.ih-scope-unit-1 .ih-concept-card p{font-size:13.5px;color:#4b5563}.ih-scope-unit-1 .ih-concept-card-key{background:var(--ih-accent-soft);border-color:#d5daff}.ih-scope-unit-1 .ih-fork{margin:10px 0;padding:14px;border-radius:12px;background:#fffdf8;border:1px dashed var(--ih-warm)}.ih-scope-unit-1 .ih-fork-label{display:inline-block;margin-bottom:10px;font-size:12.5px;font-weight:600;color:#b3762f}.ih-scope-unit-1 .ih-fork-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.ih-scope-unit-1 .ih-fork-path{padding:11px 13px;border-radius:10px;background:var(--ih-surface);border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-fork-path p{font-size:13px;color:#4b5563;margin:0}.ih-scope-unit-1 .ih-path-fail{border-color:#f3c9c7;background:var(--ih-danger-soft)}.ih-scope-unit-1 .ih-path-fail h4{color:var(--ih-danger)}.ih-scope-unit-1 .ih-path-ok{border-color:#cfeadd;background:var(--ih-good-soft)}.ih-scope-unit-1 .ih-path-ok h4{color:var(--ih-good)}.ih-scope-unit-1 .ih-summary-list{display:flex;flex-direction:column;gap:10px;margin:12px 0 16px}.ih-scope-unit-1 .ih-summary-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#fbfaf7;border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-summary-item p{margin:0;font-size:14.5px}.ih-scope-unit-1 .ih-summary-index{flex:0 0 auto;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--ih-accent);color:#fff;font-size:12.5px;font-weight:700}.ih-scope-unit-1 .ih-final-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:4px 0 14px}.ih-scope-unit-1 .ih-compare-cell{padding:14px;border-radius:12px;border:1px solid var(--ih-line);background:var(--ih-surface)}.ih-scope-unit-1 .ih-compare-cell p{font-size:13.5px;margin:4px 0 0;color:#4b5563}.ih-scope-unit-1 .ih-compare-title{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}.ih-scope-unit-1 .ih-compare-bad{background:var(--ih-danger-soft);border-color:#f3c9c7}.ih-scope-unit-1 .ih-compare-bad .ih-compare-title{background:#f9d9d7;color:var(--ih-danger)}.ih-scope-unit-1 .ih-compare-good{background:var(--ih-good-soft);border-color:#cfeadd}.ih-scope-unit-1 .ih-compare-good .ih-compare-title{background:#d7f0e3;color:var(--ih-good)}@keyframes ih-pulse-line{0%,100%{opacity:.45}50%{opacity:1}}@media (max-width:640px){.ih-scope-unit-1{padding:4px 2px 16px}.ih-scope-unit-1 .ih-card{padding:16px 15px;border-radius:14px}.ih-scope-unit-1 h3{font-size:18px}.ih-scope-unit-1 .ih-transfer-board{padding:12px}.ih-scope-unit-1 .ih-arrow-col{flex:1 1 100%;min-width:0}.ih-scope-unit-1 .ih-step{padding:11px 12px}.ih-scope-unit-1 .ih-amount{font-size:21px}.ih-scope-unit-1 .ih-imbalance-cell strong{font-size:17px}}@media (prefers-reduced-motion:reduce){.ih-scope-unit-1 .ih-arrow-line{animation:none;opacity:.85}}\n\n.ih-scope-unit-1 .ih-options { display: grid; gap: 12px; margin: 16px 0; }\n.ih-scope-unit-1 .ih-option { width: 100%; text-align: left; border: 1px solid rgba(36,48,68,.14); background: #fff; color: var(--ih-text, #243044); border-radius: 16px; padding: 13px 15px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }\n.ih-scope-unit-1 .ih-option::before { content: attr(data-option-label); display: inline-grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 999px; background: rgba(92,109,246,.12); color: var(--ih-accent, #5c6df6); font-weight: 800; }\n.ih-scope-unit-1 .ih-option.is-selected, .ih-scope-unit-1 .ih-option.selected, .ih-scope-unit-1 .ih-option.active { border-color: var(--ih-accent, #5c6df6); background: rgba(92,109,246,.10); }\n.ih-scope-unit-1 .ih-option.is-correct { border-color: rgba(22,163,74,.55); background: rgba(22,163,74,.08); }\n.ih-scope-unit-1 .ih-option.is-wrong { border-color: rgba(220,38,38,.46); background: rgba(220,38,38,.06); }\n.ih-scope-unit-1 .ih-submit { border: 0; border-radius: 999px; padding: 10px 18px; background: var(--ih-accent, #5c6df6); color: #fff; font-weight: 800; cursor: pointer; }\n.ih-scope-unit-1 .ih-submit.secondary { background: #243044; }\n.ih-scope-unit-1 .ih-textarea { width: 100%; min-height: 120px; resize: vertical; border: 1px solid rgba(36,48,68,.14); border-radius: 16px; padding: 14px 16px; background: #fff; color: var(--ih-text, #243044); }\n.ih-scope-unit-1 .ih-feedback { display: none; margin-top: 14px; border-radius: 16px; padding: 14px 16px; background: rgba(255,255,255,.78); border: 1px solid rgba(36,48,68,.12); }\n.ih-scope-unit-1 .ih-feedback.is-visible { display: block; }\n.ih-scope-unit-1 .ih-feedback.success { border-color: rgba(22,163,74,.35); background: rgba(22,163,74,.08); }\n.ih-scope-unit-1 .ih-feedback.warn { border-color: rgba(255,184,107,.55); background: rgba(255,184,107,.12); }\n.ih-scope-unit-1 .scenario-box { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 16px; }\n.ih-scope-unit-1 .scenario-card { border-radius: 18px; padding: 18px; background: #243044; color: #fff; }\n.ih-scope-unit-1 .scenario-card .tag { display: inline-block; background: rgba(255,255,255,.14); border-radius: 999px; padding: 4px 10px; font-size: 12px; margin-bottom: 10px; }\n@media (max-width: 760px) { .ih-scope-unit-1 .scenario-box { grid-template-columns: 1fr; } }",
+          "block_manifest": [
+            {
+              "block_id": "unit-1_intro",
+              "type": "intro",
+              "title": "从一笔 100 元转账说起",
+              "teaching_role": "set_context",
+              "interaction_ids": []
+            },
+            {
+              "block_id": "unit-1_no_tx",
+              "type": "animated_flow",
+              "title": "没有事务：扣款成功、入账失败的中间态",
+              "teaching_role": "show_process",
+              "interaction_ids": []
+            },
+            {
+              "block_id": "unit-1_tx_concept",
+              "type": "concept_explanation",
+              "title": "事务：把多条操作打包成一个整体",
+              "teaching_role": "explain_core",
+              "interaction_ids": []
+            },
+            {
+              "block_id": "unit-1_tx_flow",
+              "type": "stepper",
+              "title": "加上事务后，同样的失败发生了什么",
+              "teaching_role": "show_process",
+              "interaction_ids": []
+            },
+            {
+              "block_id": "unit-1_check",
+              "type": "single_choice",
+              "title": "判断：回滚之后 A 账户的余额是多少",
+              "teaching_role": "diagnose_understanding",
+              "interaction_ids": [
+                "unit-1_quiz"
+              ]
+            },
+            {
+              "block_id": "unit-1_reflect",
+              "type": "scenario_discussion",
+              "title": "如果转账要跨两个不同的数据库",
+              "teaching_role": "prompt_reflection",
+              "interaction_ids": [
+                "unit-1_discuss"
+              ]
+            },
+            {
+              "block_id": "unit-1_summary",
+              "type": "summary",
+              "title": "一句话记住事务",
+              "teaching_role": "wrap_up",
+              "interaction_ids": []
+            }
+          ],
+          "interaction_manifest": [
+            {
+              "interaction_id": "unit-1_quiz",
+              "section_id": "unit-1",
+              "type": "single_choice",
+              "target_concepts": [
+                "事务",
+                "回滚",
+                "原子性"
+              ],
+              "event_type": "single_choice_answered"
+            },
+            {
+              "interaction_id": "unit-1_discuss",
+              "section_id": "unit-1",
+              "type": "scenario_discussion",
+              "target_concepts": [
+                "事务边界",
+                "原子性",
+                "回滚"
+              ],
+              "event_type": "scenario_discussion_submitted"
+            }
+          ],
+          "render_notes": {
+            "layout": "垂直卡片流，转账预览 → 无事务失败 → 事务概念 → 事务流程 → 小结",
+            "excluded_interaction_blocks": [
+              "unit-1_tx_flow 中 interaction_id 对应的互动测验由系统模板生成，讲解块仅保留教学叙述"
+            ],
+            "style_scope": "所有选择器均以 .ih-scope-unit-1 作用域包裹，无全局选择器与外链资源",
+            "missing_blocks": [],
+            "interaction_template_renderer": "p0_four_type"
+          }
+        },
+        "updated_at": "2026-12-03T09:51:23.648203+00:00",
+        "errors": []
+      },
+      "render_validation_report": {
+        "issues": []
+      },
+      "retry_counts": {},
+      "errors": []
+    }
+  },
+  "published_units": {
+    "unit-1": {
+      "unit_id": "unit-1",
+      "order": 1,
+      "published_attempt": 1,
+      "unit_spec": {
+        "section_id": "unit-1",
+        "title": "一次转账，为什么需要事务？",
+        "learning_goal": "通过转账示例理解事务如何保证多步写入要么全部成功、要么全部撤销，从而避免只保存一半的数据。",
+        "narrative_goal": "跟随一笔 100 元转账从“拆成两步写入”到“中途失败”再到“用事务包成一个整体”，亲身体会原子性为什么不可或缺。",
+        "teaching_flow": [
+          {
+            "block_id": "unit-1_intro",
+            "block_type": "intro",
+            "title": "从一笔 100 元转账说起",
+            "teaching_role": "set_context",
+            "content_goal": "用日常转账场景把学生带入数据库写入问题：一次转账在数据库里并不是一条操作，而是两条。",
+            "must_cover": [
+              "转账在数据库里拆成两步：A 账户余额减 100、B 账户余额加 100",
+              "这两步在逻辑上必须一起发生，缺一不可",
+              "本单元要回答的问题：如果第二步失败了会怎样"
+            ],
+            "suggested_expression": "左右两个账户卡片，中间一条箭头表示 100 元从 A 流向 B，箭头下方标注两条 SQL 更新语句",
+            "interaction_id": null,
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_no_tx",
+            "block_type": "animated_flow",
+            "title": "没有事务：扣款成功、入账失败的中间态",
+            "teaching_role": "show_process",
+            "content_goal": "逐步演示没有事务保护时，第一步提交后第二步失败，数据库停留在“只保存了一半”的坏状态。",
+            "must_cover": [
+              "步骤 1：A 账户 -100 执行成功并已写入数据库",
+              "步骤 2：B 账户 +100 执行时发生错误（如程序崩溃、断电、约束冲突）",
+              "结果：A 少了 100 元，B 没多 100 元，总金额凭空少了 100 元",
+              "这种状态对业务来说是不可接受的，且很难靠人工发现和修复"
+            ],
+            "suggested_expression": "三步动画推进，最后停在两账户余额不平衡的高亮对比面板上，并显示“总额 900 ≠ 1000”的红色提示",
+            "interaction_id": null,
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_tx_concept",
+            "block_type": "concept_explanation",
+            "title": "事务：把多条操作打包成一个整体",
+            "teaching_role": "explain_core",
+            "content_goal": "给出事务的定义，并讲清提交与回滚这两个动作分别代表什么。",
+            "must_cover": [
+              "事务是一组数据库操作的逻辑单元，对外表现为“全做或全不做”",
+              "COMMIT（提交）：确认这一组改动全部生效并永久保存",
+              "ROLLBACK（回滚）：撤销这一组里已经做过的所有改动，回到事务开始前的状态",
+              "原子性：事务要么完整成功，要么完全不发生，不存在中间态"
+            ],
+            "suggested_expression": "用“打包盒”比喻：两条更新语句被装进同一个盒子，盒子只有“整体签收”和“整体退回”两种结局",
+            "interaction_id": null,
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_tx_flow",
+            "block_type": "stepper",
+            "title": "加上事务后，同样的失败发生了什么",
+            "teaching_role": "show_process",
+            "content_goal": "对照前面的失败场景，逐步展示 BEGIN / 扣款 / 入账 / COMMIT 的流程，以及失败时 ROLLBACK 如何把 A 的扣款抹掉。",
+            "must_cover": [
+              "BEGIN 开启事务，之后的改动进入“未提交”状态",
+              "A 账户 -100 执行成功，但尚未最终生效",
+              "B 账户 +100 失败，流程跳到 ROLLBACK",
+              "回滚后 A 账户的 -100 被撤销，两个账户都回到转账前的余额",
+              "总额仍然是 1000，数据保持一致"
+            ],
+            "suggested_expression": "可点击的分步流程条，成功路径和失败路径在“入账”这一步分叉，失败分支终点显示余额复原",
+            "interaction_id": "unit-1_quiz",
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_check",
+            "block_type": "single_choice",
+            "title": "判断：回滚之后 A 账户的余额是多少",
+            "teaching_role": "diagnose_understanding",
+            "content_goal": "检验学生是否真正理解回滚是撤销改动，而不是“只撤销失败的那一步”。",
+            "must_cover": [
+              "回滚撤销的是整个事务内的全部改动",
+              "事务开始前的余额状态才是回滚后的结果"
+            ],
+            "suggested_expression": "单选题卡片，答错时给出针对性的本地反馈",
+            "interaction_id": "unit-1_quiz",
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_reflect",
+            "block_type": "scenario_discussion",
+            "title": "如果转账要跨两个不同的数据库",
+            "teaching_role": "prompt_reflection",
+            "content_goal": "把原子性的理解迁移到稍复杂的真实场景，让学生说出事务边界应该划在哪里。",
+            "must_cover": [
+              "事务边界应覆盖所有必须一起成功的写入",
+              "一个事务内的操作越多，失败时回滚的范围越大",
+              "即使是跨库场景，核心诉求仍是“不能只保存一半”"
+            ],
+            "suggested_expression": "情景卡片 + 开放输入框，提交后展示参考要点供自我对照",
+            "interaction_id": "unit-1_discuss",
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_summary",
+            "block_type": "summary",
+            "title": "一句话记住事务",
+            "teaching_role": "wrap_up",
+            "content_goal": "收束全篇，把转账例子压缩成事务的核心承诺。",
+            "must_cover": [
+              "事务把多条操作当作一个不可分割的整体",
+              "全部成功才提交，任一失败则回滚",
+              "原子性正是用来避免“保存一半的数据”"
+            ],
+            "suggested_expression": "三行要点卡片，最后一行用加粗对比展示“有事务 / 无事务”的结局差异",
+            "interaction_id": null,
+            "source_refs": []
+          }
+        ],
+        "interaction_specs": [
+          {
+            "interaction_id": "unit-1_quiz",
+            "block_id": "unit-1_check",
+            "type": "single_choice",
+            "event_type": "single_choice_answered",
+            "target_concepts": [
+              "事务",
+              "回滚",
+              "原子性"
+            ],
+            "prompt": "A 账户原有 600 元，B 账户原有 400 元。一次 100 元转账中，A 扣款成功、B 入账失败，随后执行了 ROLLBACK。此时 A 账户的余额是多少？",
+            "options": [
+              {
+                "id": "a",
+                "text": "500 元，因为扣款已经执行过，回滚只影响失败的那一步",
+                "is_correct": false,
+                "feedback": "回滚不是只撤销失败的那一步，而是撤销整个事务内已经做过的全部改动，A 的扣款也会被抹掉。"
+              },
+              {
+                "id": "b",
+                "text": "600 元，因为回滚把事务内 A 的扣款也撤销了",
+                "is_correct": true,
+                "feedback": "正确。回滚让数据库回到事务开始前的状态，A 的 -100 被撤销，两个账户都复原，总额仍是 1000。"
+              },
+              {
+                "id": "c",
+                "text": "600 元，因为失败的转账本来就不会写入数据库",
+                "is_correct": false,
+                "feedback": "余额确实回到了 600，但原因是回滚撤销了已执行的扣款，而不是“什么都没写过”——第一步已经写进数据库了。"
+              },
+              {
+                "id": "d",
+                "text": "无法确定，取决于数据库重启后的恢复结果",
+                "is_correct": false,
+                "feedback": "在事务语义下结果是确定的：ROLLBACK 后事务内的改动全部撤销，余额回到 600。"
+              }
+            ],
+            "feedback_policy": "local_and_submit",
+            "placeholder": null,
+            "reference_points": [],
+            "min_length": null,
+            "scenario": {},
+            "visual_variant": "checkpoint",
+            "allow_adaptive_followup": true
+          },
+          {
+            "interaction_id": "unit-1_discuss",
+            "block_id": "unit-1_reflect",
+            "type": "scenario_discussion",
+            "event_type": "scenario_discussion_submitted",
+            "target_concepts": [
+              "事务边界",
+              "原子性",
+              "回滚"
+            ],
+            "prompt": "请说说你会把事务的开始和结束放在哪里，并解释为什么这样划分能避免“只保存一半”。",
+            "options": [],
+            "feedback_policy": "local_and_submit",
+            "placeholder": "例如：我会在读取订单后 BEGIN，把扣库存、扣余额、写订单记录都放进同一个事务，最后 COMMIT；因为这三步任意一步失败都必须全部撤销……",
+            "reference_points": [
+              "事务边界要覆盖所有必须一起成功的写入操作",
+              "任一写入失败时应执行 ROLLBACK，撤销本次全部改动",
+              "判断标准是：如果只完成一部分，业务数据是否会出现不一致",
+              "跨库或跨服务时，同样要保证不留下只完成一半的中间状态"
+            ],
+            "min_length": 40,
+            "scenario": {
+              "background": "转账发生在同一个数据库里，用事务很好解决。现在假设订单系统要同时做三件事：把商品库存减 1、把用户余额减掉订单金额、写入一条订单记录。其中库存和余额分别存放在两个不同的数据库中。",
+              "task": "请说明你会把事务的边界划在哪里（哪些操作放进同一个事务），以及如果第三步写订单记录失败，你希望系统处于什么状态，为什么。"
+            },
+            "visual_variant": "scenario_decision",
+            "allow_adaptive_followup": true
+          }
+        ],
+        "concepts": [
+          {
+            "concept_id": "transaction",
+            "name": "事务",
+            "description": "一组被当作单一逻辑单元执行的数据库操作，对外表现为全做或全不做。"
+          },
+          {
+            "concept_id": "commit",
+            "name": "提交（COMMIT）",
+            "description": "确认事务内的全部改动生效并永久保存下来。"
+          },
+          {
+            "concept_id": "rollback",
+            "name": "回滚（ROLLBACK）",
+            "description": "撤销事务内已经执行的全部改动，使数据库回到事务开始前的状态。"
+          },
+          {
+            "concept_id": "atomicity",
+            "name": "原子性",
+            "description": "事务要么完整成功、要么完全不发生，不会留下只写了一半的数据。"
+          },
+          {
+            "concept_id": "partial_write",
+            "name": "部分写入",
+            "description": "多步操作中只有一部分成功落库，导致数据处于不一致的中间状态。"
+          }
+        ],
+        "citations": []
+      },
+      "elements": {},
+      "render_snapshot": {
+        "unit_id": "unit-1",
+        "order": 1,
+        "content_type": "interactive_html",
+        "status": "rendered",
+        "render_fragment": {
+          "section_id": "unit-1",
+          "title": "一次转账，为什么需要事务？",
+          "learning_goal": "通过转账示例理解事务如何保证多步写入要么全部成功、要么全部撤销，从而避免只保存一半的数据。",
+          "style_scope_id": "ih-scope-unit-1",
+          "html_fragment": "<section id=\"unit-1\" class=\"ih-unit ih-scope-unit-1\" data-section-id=\"unit-1\">\n<article data-block-id=\"unit-1_intro\" data-block-type=\"intro\" class=\"ih-card ih-intro\"><p class=\"ih-eyebrow\">场景导入</p><h3>从一笔 100 元转账说起</h3><p>你在手机银行点下“确认转账”，100 元从账户 A 转到账户 B。在界面上这是一次点击，但在数据库内部，它并不是“一条操作”，而是两条各自独立的更新。</p><div class=\"ih-transfer-board\"><div class=\"ih-account ih-account-a\"><span class=\"ih-account-tag\">账户 A（转出）</span><strong class=\"ih-amount\">1000.00</strong><span class=\"ih-account-note\">转账后应为 900.00</span></div><div class=\"ih-arrow-col\"><span class=\"ih-arrow-label\">-100 元 →</span><span class=\"ih-arrow-line\"></span><code class=\"ih-sql\">UPDATE account SET balance = balance - 100 WHERE id = 'A';</code><code class=\"ih-sql\">UPDATE account SET balance = balance + 100 WHERE id = 'B';</code></div><div class=\"ih-account ih-account-b\"><span class=\"ih-account-tag\">账户 B（转入）</span><strong class=\"ih-amount\">0.00</strong><span class=\"ih-account-note\">转账后应为 100.00</span></div></div><p>这两步在业务逻辑上必须一起发生：A 少了钱，B 就得同时多出这笔钱，缺一不可。可数据库看到的只是两条互不知情的语句。所以本单元要回答的核心问题是：如果第二步失败了，会怎样？</p></article>\n<article data-block-id=\"unit-1_no_tx\" data-block-type=\"animated_flow\" class=\"ih-card ih-no-tx\"><p class=\"ih-eyebrow\">失败现场</p><h3>没有事务：扣款成功、入账失败的中间态</h3><p>先不加任何保护，只看这两条语句依次执行会出什么事。</p><div class=\"ih-flow-board\"><div class=\"ih-step ih-step-ok\"><span class=\"ih-step-badge\">1</span><div class=\"ih-step-body\"><h4>A 账户 -100：执行成功并已写入</h4><p>数据库已经确认这次更新，A 的余额从 1000 变成 900，这个改动真实落盘了。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-fail\"><span class=\"ih-step-badge\">2</span><div class=\"ih-step-body\"><h4>B 账户 +100：执行时发生错误</h4><p>程序崩溃、服务器断电、或触发了某个约束冲突——总之这条语句没有生效。B 的余额仍然是 0。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-bad-result\"><span class=\"ih-step-badge\">!</span><div class=\"ih-step-body\"><h4>结果：数据库停在“只保存了一半”的状态</h4><p>A 凭空少了 100 元，B 并没有多出这 100 元，整个系统的总金额少了 100 元。这就是部分写入。</p></div></div></div><div class=\"ih-imbalance\"><div class=\"ih-imbalance-cell\"><span>账户 A</span><strong>900</strong></div><div class=\"ih-imbalance-cell\"><span>账户 B</span><strong>0</strong></div><div class=\"ih-imbalance-cell ih-imbalance-total\"><span>总额</span><strong>900 ≠ 1000</strong></div></div><div class=\"ih-callout ih-callout-warn\"><p>为什么这种状态不可接受？没有任何一条日志会主动喊“出错了”，钱就这样悄悄消失。等到对账时才发现差额，而那时你已经无法判断是哪一笔转账、在哪一步失败的——人工几乎不可能还原并修复。</p></div></article>\n<article data-block-id=\"unit-1_tx_concept\" data-block-type=\"concept_explanation\" class=\"ih-card ih-concept\"><p class=\"ih-eyebrow\">核心概念</p><h3>事务：把多条操作打包成一个整体</h3><p>事务（Transaction）是一组数据库操作的逻辑单元，对外表现为“全做或全不做”。你可以把它想象成一个打包盒：两条更新语句被装进同一个盒子，盒子只有两种结局——整体签收，或者整体退回。绝不允许“签收一半”。</p><div class=\"ih-pack-box\"><div class=\"ih-pack-item\">A 账户 -100</div><div class=\"ih-pack-item\">B 账户 +100</div><div class=\"ih-pack-seal\">同一个事务</div></div><div class=\"ih-concept-grid\"><div class=\"ih-concept-card\"><h4>COMMIT（提交）</h4><p>确认事务内的全部改动生效，并永久保存下来。盒子被整体签收，两条更新一起成为事实。</p></div><div class=\"ih-concept-card\"><h4>ROLLBACK（回滚）</h4><p>撤销事务里已经做过的所有改动，让数据库回到事务开始前的状态。盒子被整体退回，什么都没留下。</p></div><div class=\"ih-concept-card ih-concept-card-key\"><h4>原子性（Atomicity）</h4><p>事务要么完整成功，要么完全不发生，不存在“写了一半”的中间态。这正是转账最需要的那条承诺。</p></div></div><p>注意关键一点：回滚之所以能“抹掉”已经执行过的语句，是因为事务内的改动在提交之前只是未提交状态，数据库保留了撤销它们的余地。</p></article>\n<article data-block-id=\"unit-1_tx_flow\" data-block-type=\"stepper\" class=\"ih-card ih-tx-flow\"><p class=\"ih-eyebrow\">对照演示</p><h3>加上事务后，同样的失败发生了什么</h3><p>现在把这两条语句用事务包起来，再让第二步失败一次。请看流程怎么走。</p><div class=\"ih-flow-board ih-flow-tx\"><div class=\"ih-step ih-step-neutral\"><span class=\"ih-step-badge\">1</span><div class=\"ih-step-body\"><h4>BEGIN：开启事务</h4><p>从这里开始，之后的所有改动进入“未提交”状态——数据库记着它们，但还不算最终生效。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-ok\"><span class=\"ih-step-badge\">2</span><div class=\"ih-step-body\"><h4>A 账户 -100：执行成功，但尚未最终生效</h4><p>余额暂时显示为 900，可这个数字还挂在一个未提交的事务里，随时可以被撤销。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-fork\"><span class=\"ih-fork-label\">在“入账”这一步，路径分叉</span><div class=\"ih-fork-paths\"><div class=\"ih-fork-path ih-path-fail\"><h4>失败分支（本场景）</h4><p>B 账户 +100 报错，流程立即跳到 ROLLBACK，也就是第 3 步。</p></div><div class=\"ih-fork-path ih-path-ok\"><h4>成功分支</h4><p>若两条更新都顺利执行，则走到 COMMIT，整体签收，永久生效。</p></div></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-rollback\"><span class=\"ih-step-badge\">3</span><div class=\"ih-step-body\"><h4>ROLLBACK：撤销已做过的改动</h4><p>第 2 步里 A 账户的 -100 被一笔抹掉。两个账户都回到了转账开始前的余额，好像这次转账从未发生过。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-final\"><span class=\"ih-step-badge\">✓</span><div class=\"ih-step-body\"><h4>结果：总额仍然是 1000，数据保持一致</h4><p>钱没有凭空消失，也没有凭空产生。业务方收到失败提示，用户看到的是一次“没转成功”的转账。</p></div></div></div><div class=\"ih-imbalance ih-imbalance-good\"><div class=\"ih-imbalance-cell\"><span>账户 A</span><strong>1000</strong></div><div class=\"ih-imbalance-cell\"><span>账户 B</span><strong>0</strong></div><div class=\"ih-imbalance-cell ih-imbalance-total\"><span>总额</span><strong>1000 = 1000</strong></div></div><div class=\"ih-callout\"><p>对比记住这件事：同样的失败，没有事务会留下 900 的坏账，有事务则干净地回到原点。差别不在“是否失败”，而在失败之后能不能彻底收回。</p></div></article>\n<article class=\"ih-block ih-interaction ih-quiz ih-quiz--single ih-variant-checkpoint\" data-block-id=\"unit-1_check\" data-block-type=\"single_choice\">\n  <div class=\"ih-block-header\"><div><div class=\"ih-block-kicker\">单选题</div><h3>判断：回滚之后 A 账户的余额是多少</h3></div></div>\n  <p class=\"ih-question\">A 账户原有 600 元，B 账户原有 400 元。一次 100 元转账中，A 扣款成功、B 入账失败，随后执行了 ROLLBACK。此时 A 账户的余额是多少？</p>\n  <div class=\"ih-options\" role=\"group\" aria-label=\"单选题选项\">\n    <button type=\"button\" class=\"ih-option\" data-option-label=\"A\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"a\" data-correct=\"false\" data-feedback=\"回滚不是只撤销失败的那一步，而是撤销整个事务内已经做过的全部改动，A 的扣款也会被抹掉。\">500 元，因为扣款已经执行过，回滚只影响失败的那一步</button>\n<button type=\"button\" class=\"ih-option\" data-option-label=\"B\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"b\" data-correct=\"true\" data-feedback=\"正确。回滚让数据库回到事务开始前的状态，A 的 -100 被撤销，两个账户都复原，总额仍是 1000。\">600 元，因为回滚把事务内 A 的扣款也撤销了</button>\n<button type=\"button\" class=\"ih-option\" data-option-label=\"C\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"c\" data-correct=\"false\" data-feedback=\"余额确实回到了 600，但原因是回滚撤销了已执行的扣款，而不是“什么都没写过”——第一步已经写进数据库了。\">600 元，因为失败的转账本来就不会写入数据库</button>\n<button type=\"button\" class=\"ih-option\" data-option-label=\"D\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"d\" data-correct=\"false\" data-feedback=\"在事务语义下结果是确定的：ROLLBACK 后事务内的改动全部撤销，余额回到 600。\">无法确定，取决于数据库重启后的恢复结果</button>\n  </div>\n  <div class=\"ih-feedback\" data-ih-feedback-for=\"unit-1_quiz\" aria-live=\"polite\"></div>\n</article>\n<article class=\"ih-block ih-interaction ih-scenario ih-variant-scenario_decision\" data-block-id=\"unit-1_reflect\" data-block-type=\"scenario_discussion\">\n  <div class=\"ih-block-header\"><div><div class=\"ih-block-kicker\">情景讨论</div><h3>如果转账要跨两个不同的数据库</h3></div></div>\n  <div class=\"scenario-box\">\n    <div class=\"scenario-card\">\n      <div class=\"tag\">场景任务</div>\n      <p>转账发生在同一个数据库里，用事务很好解决。现在假设订单系统要同时做三件事：把商品库存减 1、把用户余额减掉订单金额、写入一条订单记录。其中库存和余额分别存放在两个不同的数据库中。</p>\n      <p>请说明你会把事务的边界划在哪里（哪些操作放进同一个事务），以及如果第三步写订单记录失败，你希望系统处于什么状态，为什么。</p>\n    </div>\n    <div class=\"scenario-response\">\n      <p class=\"ih-question\">请说说你会把事务的开始和结束放在哪里，并解释为什么这样划分能避免“只保存一半”。</p>\n      <textarea class=\"ih-textarea\" data-ih-input-for=\"unit-1_discuss\" placeholder=\"例如：我会在读取订单后 BEGIN，把扣库存、扣余额、写订单记录都放进同一个事务，最后 COMMIT；因为这三步任意一步失败都必须全部撤销……\"></textarea>\n      <div class=\"ih-actions\">\n        <button type=\"button\" class=\"ih-submit secondary\" data-ih-action=\"scenario-discussion-submit\" data-interaction-id=\"unit-1_discuss\" data-min-length=\"40\" data-reference-points=\"事务边界要覆盖所有必须一起成功的写入操作|任一写入失败时应执行 ROLLBACK，撤销本次全部改动|判断标准是：如果只完成一部分，业务数据是否会出现不一致|跨库或跨服务时，同样要保证不留下只完成一半的中间状态\">提交讨论</button>\n      </div>\n      <div class=\"ih-feedback\" data-ih-feedback-for=\"unit-1_discuss\" aria-live=\"polite\"></div>\n    </div>\n  </div>\n</article>\n<article data-block-id=\"unit-1_summary\" data-block-type=\"summary\" class=\"ih-card ih-summary\"><p class=\"ih-eyebrow\">小结</p><h3>一句话记住事务</h3><div class=\"ih-summary-list\"><div class=\"ih-summary-item\"><span class=\"ih-summary-index\">1</span><p>事务把多条操作当作一个不可分割的整体，对外只呈现“全做”或“全不做”。</p></div><div class=\"ih-summary-item\"><span class=\"ih-summary-index\">2</span><p>全部成功才 COMMIT，任一失败就 ROLLBACK——这条规则不因失败原因而改变。</p></div><div class=\"ih-summary-item\"><span class=\"ih-summary-index\">3</span><p>原子性存在的意义，正是为了避免“保存一半的数据”这种既难发现、又难修复的中间态。</p></div></div><div class=\"ih-final-compare\"><div class=\"ih-compare-cell ih-compare-bad\"><span class=\"ih-compare-title\">无事务</span><p>A 少了 100，B 没多 100，总额 900，钱凭空消失。</p></div><div class=\"ih-compare-cell ih-compare-good\"><span class=\"ih-compare-title\">有事务</span><p>回滚抹掉扣款，A、B 都在原位，总额 1000，干净收场。</p></div></div><div class=\"ih-callout ih-callout-key\"><p>下次写两条互相依赖的更新时，先问自己一句：如果第二条失败了，第一条能收回吗？</p></div></article>\n</section>",
+          "css_fragment": ".ih-scope-unit-1{--ih-accent:#5b6cff;--ih-accent-soft:#eef0ff;--ih-warm:#ffb86b;--ih-surface:#ffffff;--ih-bg:#f7f4ef;--ih-text:#1f2937;--ih-muted:#6b7280;--ih-line:#e6e1d8;--ih-danger:#d9534f;--ih-danger-soft:#fdeceb;--ih-good:#2f9e6f;--ih-good-soft:#e9f7f0;--ih-radius:16px;--ih-shadow:0 6px 18px rgba(31,41,55,.07);background:var(--ih-bg);color:var(--ih-text);max-width:920px;margin:0 auto;padding:8px 4px 20px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",\"PingFang SC\",\"Hiragino Sans GB\",\"Microsoft YaHei\",sans-serif;line-height:1.7;overflow-wrap:break-word;word-break:break-word;box-sizing:border-box}.ih-scope-unit-1 *,.ih-scope-unit-1 *::before,.ih-scope-unit-1 *::after{box-sizing:border-box}.ih-scope-unit-1 .ih-card{background:var(--ih-surface);border:1px solid var(--ih-line);border-radius:var(--ih-radius);box-shadow:var(--ih-shadow);padding:22px 22px 20px;margin:0 0 18px}.ih-scope-unit-1 .ih-eyebrow{display:inline-block;margin:0 0 10px;padding:3px 12px;border-radius:999px;background:var(--ih-accent-soft);color:var(--ih-accent);font-size:12px;letter-spacing:.06em;font-weight:600}.ih-scope-unit-1 h3{margin:0 0 12px;font-size:20px;line-height:1.4;letter-spacing:.01em}.ih-scope-unit-1 h4{margin:0 0 6px;font-size:15px;line-height:1.5}.ih-scope-unit-1 p{margin:0 0 10px;font-size:15px;color:#374151}.ih-scope-unit-1 p:last-child{margin-bottom:0}.ih-scope-unit-1 b{color:#111827;font-weight:600}.ih-scope-unit-1 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}.ih-scope-unit-1 .ih-transfer-board{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;margin:16px 0;padding:16px;border-radius:14px;background:linear-gradient(180deg,#fbfaf7,#f4f1ea);border:1px dashed var(--ih-line)}.ih-scope-unit-1 .ih-account{flex:1 1 160px;min-width:150px;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:12px;background:var(--ih-surface);border:1px solid var(--ih-line);box-shadow:0 2px 8px rgba(31,41,55,.05)}.ih-scope-unit-1 .ih-account-tag{font-size:12px;color:var(--ih-muted);letter-spacing:.04em}.ih-scope-unit-1 .ih-amount{font-size:24px;font-weight:700;color:var(--ih-accent);letter-spacing:.02em}.ih-scope-unit-1 .ih-account-note{font-size:12.5px;color:var(--ih-muted)}.ih-scope-unit-1 .ih-arrow-col{flex:1 1 240px;min-width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}.ih-scope-unit-1 .ih-arrow-label{font-size:13px;font-weight:600;color:var(--ih-warm)}.ih-scope-unit-1 .ih-arrow-line{display:block;width:100%;max-width:220px;height:2px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--ih-warm) 0 8px,transparent 8px 14px);animation:ih-pulse-line 2.4s ease-in-out infinite}.ih-scope-unit-1 .ih-sql{display:block;width:100%;max-width:300px;padding:7px 10px;border-radius:8px;background:#1f2937;color:#f3f4f6;line-height:1.5;text-align:left;overflow-wrap:break-word;word-break:break-word;white-space:normal}.ih-scope-unit-1 .ih-flow-board{display:flex;flex-direction:column;gap:0;margin:16px 0;padding:16px;border-radius:14px;background:#fbfaf7;border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-step{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--ih-surface);border:1px solid var(--ih-line);border-left:4px solid var(--ih-line)}.ih-scope-unit-1 .ih-step-body{flex:1 1 auto;min-width:0}.ih-scope-unit-1 .ih-step-body p{font-size:14px;color:#4b5563}.ih-scope-unit-1 .ih-step-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ih-accent-soft);color:var(--ih-accent);font-size:13px;font-weight:700;margin-top:2px}.ih-scope-unit-1 .ih-step-ok{border-left-color:var(--ih-good);background:var(--ih-good-soft)}.ih-scope-unit-1 .ih-step-ok .ih-step-badge{background:#d7f0e3;color:var(--ih-good)}.ih-scope-unit-1 .ih-step-fail{border-left-color:var(--ih-danger);background:var(--ih-danger-soft)}.ih-scope-unit-1 .ih-step-fail .ih-step-badge{background:#f9d9d7;color:var(--ih-danger)}.ih-scope-unit-1 .ih-step-bad-result{border-left-color:var(--ih-danger);background:#fff;box-shadow:0 0 0 1px rgba(217,83,79,.18) inset}.ih-scope-unit-1 .ih-step-bad-result .ih-step-badge{background:var(--ih-danger);color:#fff}.ih-scope-unit-1 .ih-step-rollback{border-left-color:var(--ih-accent);background:var(--ih-accent-soft)}.ih-scope-unit-1 .ih-step-rollback .ih-step-badge{background:var(--ih-accent);color:#fff}.ih-scope-unit-1 .ih-step-final{border-left-color:var(--ih-good);background:var(--ih-good-soft)}.ih-scope-unit-1 .ih-step-final .ih-step-badge{background:var(--ih-good);color:#fff}.ih-scope-unit-1 .ih-connector{width:0;height:16px;margin-left:26px;border-left:2px dotted #c9c2b6}.ih-scope-unit-1 .ih-imbalance{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;padding:14px;border-radius:14px;background:var(--ih-danger-soft);border:1px solid #f3c9c7}.ih-scope-unit-1 .ih-imbalance-cell{flex:1 1 120px;min-width:110px;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--ih-surface);border:1px solid #f3d5d3}.ih-scope-unit-1 .ih-imbalance-cell span{font-size:12px;color:var(--ih-muted)}.ih-scope-unit-1 .ih-imbalance-cell strong{font-size:20px;font-weight:700;color:#374151}.ih-scope-unit-1 .ih-imbalance-total{border-color:var(--ih-danger);background:#fff}.ih-scope-unit-1 .ih-imbalance-total strong{color:var(--ih-danger)}.ih-scope-unit-1 .ih-imbalance-good{background:var(--ih-good-soft);border-color:#c6e8d7}.ih-scope-unit-1 .ih-imbalance-good .ih-imbalance-cell{border-color:#cfeadd}.ih-scope-unit-1 .ih-imbalance-good .ih-imbalance-total{border-color:var(--ih-good)}.ih-scope-unit-1 .ih-imbalance-good .ih-imbalance-total strong{color:var(--ih-good)}.ih-scope-unit-1 .ih-callout{margin:14px 0 0;padding:13px 15px;border-radius:12px;background:var(--ih-accent-soft);border-left:4px solid var(--ih-accent)}.ih-scope-unit-1 .ih-callout p{font-size:14px;color:#3f4657;margin:0}.ih-scope-unit-1 .ih-callout-warn{background:#fff6ec;border-left-color:var(--ih-warm)}.ih-scope-unit-1 .ih-callout-key{background:linear-gradient(90deg,var(--ih-accent-soft),#fdf3e6);border-left-color:var(--ih-accent)}.ih-scope-unit-1 .ih-pack-box{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 20px;padding:18px 16px 16px;border-radius:14px;border:2px dashed var(--ih-accent);background:#fbfbff}.ih-scope-unit-1 .ih-pack-item{flex:1 1 130px;padding:9px 12px;border-radius:9px;background:var(--ih-surface);border:1px solid #dfe3ff;font-size:13.5px;color:#3f4657;text-align:center}.ih-scope-unit-1 .ih-pack-seal{position:absolute;top:-12px;right:12px;padding:2px 10px;border-radius:999px;background:var(--ih-accent);color:#fff;font-size:11.5px;letter-spacing:.05em}.ih-scope-unit-1 .ih-concept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:6px 0 14px}.ih-scope-unit-1 .ih-concept-card{padding:14px;border-radius:12px;background:#fbfaf7;border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-concept-card h4{color:#111827}.ih-scope-unit-1 .ih-concept-card p{font-size:13.5px;color:#4b5563}.ih-scope-unit-1 .ih-concept-card-key{background:var(--ih-accent-soft);border-color:#d5daff}.ih-scope-unit-1 .ih-fork{margin:10px 0;padding:14px;border-radius:12px;background:#fffdf8;border:1px dashed var(--ih-warm)}.ih-scope-unit-1 .ih-fork-label{display:inline-block;margin-bottom:10px;font-size:12.5px;font-weight:600;color:#b3762f}.ih-scope-unit-1 .ih-fork-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.ih-scope-unit-1 .ih-fork-path{padding:11px 13px;border-radius:10px;background:var(--ih-surface);border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-fork-path p{font-size:13px;color:#4b5563;margin:0}.ih-scope-unit-1 .ih-path-fail{border-color:#f3c9c7;background:var(--ih-danger-soft)}.ih-scope-unit-1 .ih-path-fail h4{color:var(--ih-danger)}.ih-scope-unit-1 .ih-path-ok{border-color:#cfeadd;background:var(--ih-good-soft)}.ih-scope-unit-1 .ih-path-ok h4{color:var(--ih-good)}.ih-scope-unit-1 .ih-summary-list{display:flex;flex-direction:column;gap:10px;margin:12px 0 16px}.ih-scope-unit-1 .ih-summary-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#fbfaf7;border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-summary-item p{margin:0;font-size:14.5px}.ih-scope-unit-1 .ih-summary-index{flex:0 0 auto;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--ih-accent);color:#fff;font-size:12.5px;font-weight:700}.ih-scope-unit-1 .ih-final-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:4px 0 14px}.ih-scope-unit-1 .ih-compare-cell{padding:14px;border-radius:12px;border:1px solid var(--ih-line);background:var(--ih-surface)}.ih-scope-unit-1 .ih-compare-cell p{font-size:13.5px;margin:4px 0 0;color:#4b5563}.ih-scope-unit-1 .ih-compare-title{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}.ih-scope-unit-1 .ih-compare-bad{background:var(--ih-danger-soft);border-color:#f3c9c7}.ih-scope-unit-1 .ih-compare-bad .ih-compare-title{background:#f9d9d7;color:var(--ih-danger)}.ih-scope-unit-1 .ih-compare-good{background:var(--ih-good-soft);border-color:#cfeadd}.ih-scope-unit-1 .ih-compare-good .ih-compare-title{background:#d7f0e3;color:var(--ih-good)}@keyframes ih-pulse-line{0%,100%{opacity:.45}50%{opacity:1}}@media (max-width:640px){.ih-scope-unit-1{padding:4px 2px 16px}.ih-scope-unit-1 .ih-card{padding:16px 15px;border-radius:14px}.ih-scope-unit-1 h3{font-size:18px}.ih-scope-unit-1 .ih-transfer-board{padding:12px}.ih-scope-unit-1 .ih-arrow-col{flex:1 1 100%;min-width:0}.ih-scope-unit-1 .ih-step{padding:11px 12px}.ih-scope-unit-1 .ih-amount{font-size:21px}.ih-scope-unit-1 .ih-imbalance-cell strong{font-size:17px}}@media (prefers-reduced-motion:reduce){.ih-scope-unit-1 .ih-arrow-line{animation:none;opacity:.85}}\n\n.ih-scope-unit-1 .ih-options { display: grid; gap: 12px; margin: 16px 0; }\n.ih-scope-unit-1 .ih-option { width: 100%; text-align: left; border: 1px solid rgba(36,48,68,.14); background: #fff; color: var(--ih-text, #243044); border-radius: 16px; padding: 13px 15px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }\n.ih-scope-unit-1 .ih-option::before { content: attr(data-option-label); display: inline-grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 999px; background: rgba(92,109,246,.12); color: var(--ih-accent, #5c6df6); font-weight: 800; }\n.ih-scope-unit-1 .ih-option.is-selected, .ih-scope-unit-1 .ih-option.selected, .ih-scope-unit-1 .ih-option.active { border-color: var(--ih-accent, #5c6df6); background: rgba(92,109,246,.10); }\n.ih-scope-unit-1 .ih-option.is-correct { border-color: rgba(22,163,74,.55); background: rgba(22,163,74,.08); }\n.ih-scope-unit-1 .ih-option.is-wrong { border-color: rgba(220,38,38,.46); background: rgba(220,38,38,.06); }\n.ih-scope-unit-1 .ih-submit { border: 0; border-radius: 999px; padding: 10px 18px; background: var(--ih-accent, #5c6df6); color: #fff; font-weight: 800; cursor: pointer; }\n.ih-scope-unit-1 .ih-submit.secondary { background: #243044; }\n.ih-scope-unit-1 .ih-textarea { width: 100%; min-height: 120px; resize: vertical; border: 1px solid rgba(36,48,68,.14); border-radius: 16px; padding: 14px 16px; background: #fff; color: var(--ih-text, #243044); }\n.ih-scope-unit-1 .ih-feedback { display: none; margin-top: 14px; border-radius: 16px; padding: 14px 16px; background: rgba(255,255,255,.78); border: 1px solid rgba(36,48,68,.12); }\n.ih-scope-unit-1 .ih-feedback.is-visible { display: block; }\n.ih-scope-unit-1 .ih-feedback.success { border-color: rgba(22,163,74,.35); background: rgba(22,163,74,.08); }\n.ih-scope-unit-1 .ih-feedback.warn { border-color: rgba(255,184,107,.55); background: rgba(255,184,107,.12); }\n.ih-scope-unit-1 .scenario-box { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 16px; }\n.ih-scope-unit-1 .scenario-card { border-radius: 18px; padding: 18px; background: #243044; color: #fff; }\n.ih-scope-unit-1 .scenario-card .tag { display: inline-block; background: rgba(255,255,255,.14); border-radius: 999px; padding: 4px 10px; font-size: 12px; margin-bottom: 10px; }\n@media (max-width: 760px) { .ih-scope-unit-1 .scenario-box { grid-template-columns: 1fr; } }",
+          "block_manifest": [
+            {
+              "block_id": "unit-1_intro",
+              "type": "intro",
+              "title": "从一笔 100 元转账说起",
+              "teaching_role": "set_context",
+              "interaction_ids": []
+            },
+            {
+              "block_id": "unit-1_no_tx",
+              "type": "animated_flow",
+              "title": "没有事务：扣款成功、入账失败的中间态",
+              "teaching_role": "show_process",
+              "interaction_ids": []
+            },
+            {
+              "block_id": "unit-1_tx_concept",
+              "type": "concept_explanation",
+              "title": "事务：把多条操作打包成一个整体",
+              "teaching_role": "explain_core",
+              "interaction_ids": []
+            },
+            {
+              "block_id": "unit-1_tx_flow",
+              "type": "stepper",
+              "title": "加上事务后，同样的失败发生了什么",
+              "teaching_role": "show_process",
+              "interaction_ids": []
+            },
+            {
+              "block_id": "unit-1_check",
+              "type": "single_choice",
+              "title": "判断：回滚之后 A 账户的余额是多少",
+              "teaching_role": "diagnose_understanding",
+              "interaction_ids": [
+                "unit-1_quiz"
+              ]
+            },
+            {
+              "block_id": "unit-1_reflect",
+              "type": "scenario_discussion",
+              "title": "如果转账要跨两个不同的数据库",
+              "teaching_role": "prompt_reflection",
+              "interaction_ids": [
+                "unit-1_discuss"
+              ]
+            },
+            {
+              "block_id": "unit-1_summary",
+              "type": "summary",
+              "title": "一句话记住事务",
+              "teaching_role": "wrap_up",
+              "interaction_ids": []
+            }
+          ],
+          "interaction_manifest": [
+            {
+              "interaction_id": "unit-1_quiz",
+              "section_id": "unit-1",
+              "type": "single_choice",
+              "target_concepts": [
+                "事务",
+                "回滚",
+                "原子性"
+              ],
+              "event_type": "single_choice_answered"
+            },
+            {
+              "interaction_id": "unit-1_discuss",
+              "section_id": "unit-1",
+              "type": "scenario_discussion",
+              "target_concepts": [
+                "事务边界",
+                "原子性",
+                "回滚"
+              ],
+              "event_type": "scenario_discussion_submitted"
+            }
+          ],
+          "render_notes": {
+            "layout": "垂直卡片流，转账预览 → 无事务失败 → 事务概念 → 事务流程 → 小结",
+            "excluded_interaction_blocks": [
+              "unit-1_tx_flow 中 interaction_id 对应的互动测验由系统模板生成，讲解块仅保留教学叙述"
+            ],
+            "style_scope": "所有选择器均以 .ih-scope-unit-1 作用域包裹，无全局选择器与外链资源",
+            "missing_blocks": [],
+            "interaction_template_renderer": "p0_four_type"
+          }
+        },
+        "updated_at": "2026-12-03T09:51:23.648203+00:00",
+        "errors": []
+      }
+    }
+  },
+  "content_spec": {
+    "content_type": "interactive_html",
+    "lesson_id": "lesson_task_52776e400311",
+    "title": "数据库事务入门：避免只保存一半的数据",
+    "subtitle": null,
+    "meta": {
+      "language": "zh-CN",
+      "audience": "数据库初学者，具备基本 SQL 概念但尚未系统学习事务",
+      "difficulty": "introductory",
+      "estimated_minutes": null
+    },
+    "pedagogy": {
+      "tutor_tone": "guided",
+      "interaction_density": "medium",
+      "terminology_level": "medium"
+    },
+    "sections": [
+      {
+        "section_id": "unit-1",
+        "title": "一次转账，为什么需要事务？",
+        "learning_goal": "通过转账示例理解事务如何保证多步写入要么全部成功、要么全部撤销，从而避免只保存一半的数据。",
+        "narrative_goal": "跟随一笔 100 元转账从“拆成两步写入”到“中途失败”再到“用事务包成一个整体”，亲身体会原子性为什么不可或缺。",
+        "teaching_flow": [
+          {
+            "block_id": "unit-1_intro",
+            "block_type": "intro",
+            "title": "从一笔 100 元转账说起",
+            "teaching_role": "set_context",
+            "content_goal": "用日常转账场景把学生带入数据库写入问题：一次转账在数据库里并不是一条操作，而是两条。",
+            "must_cover": [
+              "转账在数据库里拆成两步：A 账户余额减 100、B 账户余额加 100",
+              "这两步在逻辑上必须一起发生，缺一不可",
+              "本单元要回答的问题：如果第二步失败了会怎样"
+            ],
+            "suggested_expression": "左右两个账户卡片，中间一条箭头表示 100 元从 A 流向 B，箭头下方标注两条 SQL 更新语句",
+            "interaction_id": null,
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_no_tx",
+            "block_type": "animated_flow",
+            "title": "没有事务：扣款成功、入账失败的中间态",
+            "teaching_role": "show_process",
+            "content_goal": "逐步演示没有事务保护时，第一步提交后第二步失败，数据库停留在“只保存了一半”的坏状态。",
+            "must_cover": [
+              "步骤 1：A 账户 -100 执行成功并已写入数据库",
+              "步骤 2：B 账户 +100 执行时发生错误（如程序崩溃、断电、约束冲突）",
+              "结果：A 少了 100 元，B 没多 100 元，总金额凭空少了 100 元",
+              "这种状态对业务来说是不可接受的，且很难靠人工发现和修复"
+            ],
+            "suggested_expression": "三步动画推进，最后停在两账户余额不平衡的高亮对比面板上，并显示“总额 900 ≠ 1000”的红色提示",
+            "interaction_id": null,
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_tx_concept",
+            "block_type": "concept_explanation",
+            "title": "事务：把多条操作打包成一个整体",
+            "teaching_role": "explain_core",
+            "content_goal": "给出事务的定义，并讲清提交与回滚这两个动作分别代表什么。",
+            "must_cover": [
+              "事务是一组数据库操作的逻辑单元，对外表现为“全做或全不做”",
+              "COMMIT（提交）：确认这一组改动全部生效并永久保存",
+              "ROLLBACK（回滚）：撤销这一组里已经做过的所有改动，回到事务开始前的状态",
+              "原子性：事务要么完整成功，要么完全不发生，不存在中间态"
+            ],
+            "suggested_expression": "用“打包盒”比喻：两条更新语句被装进同一个盒子，盒子只有“整体签收”和“整体退回”两种结局",
+            "interaction_id": null,
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_tx_flow",
+            "block_type": "stepper",
+            "title": "加上事务后，同样的失败发生了什么",
+            "teaching_role": "show_process",
+            "content_goal": "对照前面的失败场景，逐步展示 BEGIN / 扣款 / 入账 / COMMIT 的流程，以及失败时 ROLLBACK 如何把 A 的扣款抹掉。",
+            "must_cover": [
+              "BEGIN 开启事务，之后的改动进入“未提交”状态",
+              "A 账户 -100 执行成功，但尚未最终生效",
+              "B 账户 +100 失败，流程跳到 ROLLBACK",
+              "回滚后 A 账户的 -100 被撤销，两个账户都回到转账前的余额",
+              "总额仍然是 1000，数据保持一致"
+            ],
+            "suggested_expression": "可点击的分步流程条，成功路径和失败路径在“入账”这一步分叉，失败分支终点显示余额复原",
+            "interaction_id": "unit-1_quiz",
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_check",
+            "block_type": "single_choice",
+            "title": "判断：回滚之后 A 账户的余额是多少",
+            "teaching_role": "diagnose_understanding",
+            "content_goal": "检验学生是否真正理解回滚是撤销改动，而不是“只撤销失败的那一步”。",
+            "must_cover": [
+              "回滚撤销的是整个事务内的全部改动",
+              "事务开始前的余额状态才是回滚后的结果"
+            ],
+            "suggested_expression": "单选题卡片，答错时给出针对性的本地反馈",
+            "interaction_id": "unit-1_quiz",
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_reflect",
+            "block_type": "scenario_discussion",
+            "title": "如果转账要跨两个不同的数据库",
+            "teaching_role": "prompt_reflection",
+            "content_goal": "把原子性的理解迁移到稍复杂的真实场景，让学生说出事务边界应该划在哪里。",
+            "must_cover": [
+              "事务边界应覆盖所有必须一起成功的写入",
+              "一个事务内的操作越多，失败时回滚的范围越大",
+              "即使是跨库场景，核心诉求仍是“不能只保存一半”"
+            ],
+            "suggested_expression": "情景卡片 + 开放输入框，提交后展示参考要点供自我对照",
+            "interaction_id": "unit-1_discuss",
+            "source_refs": []
+          },
+          {
+            "block_id": "unit-1_summary",
+            "block_type": "summary",
+            "title": "一句话记住事务",
+            "teaching_role": "wrap_up",
+            "content_goal": "收束全篇，把转账例子压缩成事务的核心承诺。",
+            "must_cover": [
+              "事务把多条操作当作一个不可分割的整体",
+              "全部成功才提交，任一失败则回滚",
+              "原子性正是用来避免“保存一半的数据”"
+            ],
+            "suggested_expression": "三行要点卡片，最后一行用加粗对比展示“有事务 / 无事务”的结局差异",
+            "interaction_id": null,
+            "source_refs": []
+          }
+        ],
+        "interaction_specs": [
+          {
+            "interaction_id": "unit-1_quiz",
+            "block_id": "unit-1_check",
+            "type": "single_choice",
+            "event_type": "single_choice_answered",
+            "target_concepts": [
+              "事务",
+              "回滚",
+              "原子性"
+            ],
+            "prompt": "A 账户原有 600 元，B 账户原有 400 元。一次 100 元转账中，A 扣款成功、B 入账失败，随后执行了 ROLLBACK。此时 A 账户的余额是多少？",
+            "options": [
+              {
+                "id": "a",
+                "text": "500 元，因为扣款已经执行过，回滚只影响失败的那一步",
+                "is_correct": false,
+                "feedback": "回滚不是只撤销失败的那一步，而是撤销整个事务内已经做过的全部改动，A 的扣款也会被抹掉。"
+              },
+              {
+                "id": "b",
+                "text": "600 元，因为回滚把事务内 A 的扣款也撤销了",
+                "is_correct": true,
+                "feedback": "正确。回滚让数据库回到事务开始前的状态，A 的 -100 被撤销，两个账户都复原，总额仍是 1000。"
+              },
+              {
+                "id": "c",
+                "text": "600 元，因为失败的转账本来就不会写入数据库",
+                "is_correct": false,
+                "feedback": "余额确实回到了 600，但原因是回滚撤销了已执行的扣款，而不是“什么都没写过”——第一步已经写进数据库了。"
+              },
+              {
+                "id": "d",
+                "text": "无法确定，取决于数据库重启后的恢复结果",
+                "is_correct": false,
+                "feedback": "在事务语义下结果是确定的：ROLLBACK 后事务内的改动全部撤销，余额回到 600。"
+              }
+            ],
+            "feedback_policy": "local_and_submit",
+            "placeholder": null,
+            "reference_points": [],
+            "min_length": null,
+            "scenario": {},
+            "visual_variant": "checkpoint",
+            "allow_adaptive_followup": true
+          },
+          {
+            "interaction_id": "unit-1_discuss",
+            "block_id": "unit-1_reflect",
+            "type": "scenario_discussion",
+            "event_type": "scenario_discussion_submitted",
+            "target_concepts": [
+              "事务边界",
+              "原子性",
+              "回滚"
+            ],
+            "prompt": "请说说你会把事务的开始和结束放在哪里，并解释为什么这样划分能避免“只保存一半”。",
+            "options": [],
+            "feedback_policy": "local_and_submit",
+            "placeholder": "例如：我会在读取订单后 BEGIN，把扣库存、扣余额、写订单记录都放进同一个事务，最后 COMMIT；因为这三步任意一步失败都必须全部撤销……",
+            "reference_points": [
+              "事务边界要覆盖所有必须一起成功的写入操作",
+              "任一写入失败时应执行 ROLLBACK，撤销本次全部改动",
+              "判断标准是：如果只完成一部分，业务数据是否会出现不一致",
+              "跨库或跨服务时，同样要保证不留下只完成一半的中间状态"
+            ],
+            "min_length": 40,
+            "scenario": {
+              "background": "转账发生在同一个数据库里，用事务很好解决。现在假设订单系统要同时做三件事：把商品库存减 1、把用户余额减掉订单金额、写入一条订单记录。其中库存和余额分别存放在两个不同的数据库中。",
+              "task": "请说明你会把事务的边界划在哪里（哪些操作放进同一个事务），以及如果第三步写订单记录失败，你希望系统处于什么状态，为什么。"
+            },
+            "visual_variant": "scenario_decision",
+            "allow_adaptive_followup": true
+          }
+        ],
+        "concepts": [
+          {
+            "concept_id": "transaction",
+            "name": "事务",
+            "description": "一组被当作单一逻辑单元执行的数据库操作，对外表现为全做或全不做。"
+          },
+          {
+            "concept_id": "commit",
+            "name": "提交（COMMIT）",
+            "description": "确认事务内的全部改动生效并永久保存下来。"
+          },
+          {
+            "concept_id": "rollback",
+            "name": "回滚（ROLLBACK）",
+            "description": "撤销事务内已经执行的全部改动，使数据库回到事务开始前的状态。"
+          },
+          {
+            "concept_id": "atomicity",
+            "name": "原子性",
+            "description": "事务要么完整成功、要么完全不发生，不会留下只写了一半的数据。"
+          },
+          {
+            "concept_id": "partial_write",
+            "name": "部分写入",
+            "description": "多步操作中只有一部分成功落库，导致数据处于不一致的中间状态。"
+          }
+        ],
+        "citations": []
+      }
+    ],
+    "citations": [],
+    "assets": [],
+    "export_options": {
+      "interactive_html": true,
+      "zip": false
+    }
+  },
+  "partial_render_model": {
+    "render_type": "interactive_html_page",
+    "lesson_id": "lesson_task_52776e400311",
+    "title": "数据库事务入门：避免只保存一半的数据",
+    "subtitle": null,
+    "layout": "vertical_lesson_with_tutor",
+    "theme": {
+      "style_id": "warm_tutor_card_v1",
+      "layout_mode": "vertical_lesson_with_tutor",
+      "visual_keywords": [
+        "温和",
+        "卡片式",
+        "流程清晰",
+        "轻量动画"
+      ],
+      "color_tokens": {
+        "background": "#f7f4ef",
+        "surface": "#ffffff",
+        "primary": "#5b6cff",
+        "accent": "#ffb86b",
+        "text": "#1f2937"
+      },
+      "spacing_density": "medium"
+    },
+    "navigation": [
+      {
+        "section_id": "unit-1",
+        "title": "一次转账，为什么需要事务？",
+        "anchor": "#unit-1"
+      }
+    ],
+    "interactions": [
+      {
+        "interaction_id": "unit-1_quiz",
+        "section_id": "unit-1",
+        "type": "single_choice",
+        "target_concepts": [
+          "事务",
+          "回滚",
+          "原子性"
+        ],
+        "event_type": "single_choice_answered"
+      },
+      {
+        "interaction_id": "unit-1_discuss",
+        "section_id": "unit-1",
+        "type": "scenario_discussion",
+        "target_concepts": [
+          "事务边界",
+          "原子性",
+          "回滚"
+        ],
+        "event_type": "scenario_discussion_submitted"
+      }
+    ],
+    "runtime": {
+      "progress_tracking": true,
+      "scoring_enabled": true,
+      "session_required": true,
+      "event_endpoint_template": "/api/interactive-lessons/{lesson_id}/sessions/{session_id}/events"
+    },
+    "meta": {},
+    "pedagogy": {},
+    "sections": [
+      {
+        "section_id": "unit-1",
+        "title": "一次转账，为什么需要事务？",
+        "learning_goal": "通过转账示例理解事务如何保证多步写入要么全部成功、要么全部撤销，从而避免只保存一半的数据。",
+        "style_scope_id": "ih-scope-unit-1",
+        "html_fragment": "<section id=\"unit-1\" class=\"ih-unit ih-scope-unit-1\" data-section-id=\"unit-1\">\n<article data-block-id=\"unit-1_intro\" data-block-type=\"intro\" class=\"ih-card ih-intro\"><p class=\"ih-eyebrow\">场景导入</p><h3>从一笔 100 元转账说起</h3><p>你在手机银行点下“确认转账”，100 元从账户 A 转到账户 B。在界面上这是一次点击，但在数据库内部，它并不是“一条操作”，而是两条各自独立的更新。</p><div class=\"ih-transfer-board\"><div class=\"ih-account ih-account-a\"><span class=\"ih-account-tag\">账户 A（转出）</span><strong class=\"ih-amount\">1000.00</strong><span class=\"ih-account-note\">转账后应为 900.00</span></div><div class=\"ih-arrow-col\"><span class=\"ih-arrow-label\">-100 元 →</span><span class=\"ih-arrow-line\"></span><code class=\"ih-sql\">UPDATE account SET balance = balance - 100 WHERE id = 'A';</code><code class=\"ih-sql\">UPDATE account SET balance = balance + 100 WHERE id = 'B';</code></div><div class=\"ih-account ih-account-b\"><span class=\"ih-account-tag\">账户 B（转入）</span><strong class=\"ih-amount\">0.00</strong><span class=\"ih-account-note\">转账后应为 100.00</span></div></div><p>这两步在业务逻辑上必须一起发生：A 少了钱，B 就得同时多出这笔钱，缺一不可。可数据库看到的只是两条互不知情的语句。所以本单元要回答的核心问题是：如果第二步失败了，会怎样？</p></article>\n<article data-block-id=\"unit-1_no_tx\" data-block-type=\"animated_flow\" class=\"ih-card ih-no-tx\"><p class=\"ih-eyebrow\">失败现场</p><h3>没有事务：扣款成功、入账失败的中间态</h3><p>先不加任何保护，只看这两条语句依次执行会出什么事。</p><div class=\"ih-flow-board\"><div class=\"ih-step ih-step-ok\"><span class=\"ih-step-badge\">1</span><div class=\"ih-step-body\"><h4>A 账户 -100：执行成功并已写入</h4><p>数据库已经确认这次更新，A 的余额从 1000 变成 900，这个改动真实落盘了。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-fail\"><span class=\"ih-step-badge\">2</span><div class=\"ih-step-body\"><h4>B 账户 +100：执行时发生错误</h4><p>程序崩溃、服务器断电、或触发了某个约束冲突——总之这条语句没有生效。B 的余额仍然是 0。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-bad-result\"><span class=\"ih-step-badge\">!</span><div class=\"ih-step-body\"><h4>结果：数据库停在“只保存了一半”的状态</h4><p>A 凭空少了 100 元，B 并没有多出这 100 元，整个系统的总金额少了 100 元。这就是部分写入。</p></div></div></div><div class=\"ih-imbalance\"><div class=\"ih-imbalance-cell\"><span>账户 A</span><strong>900</strong></div><div class=\"ih-imbalance-cell\"><span>账户 B</span><strong>0</strong></div><div class=\"ih-imbalance-cell ih-imbalance-total\"><span>总额</span><strong>900 ≠ 1000</strong></div></div><div class=\"ih-callout ih-callout-warn\"><p>为什么这种状态不可接受？没有任何一条日志会主动喊“出错了”，钱就这样悄悄消失。等到对账时才发现差额，而那时你已经无法判断是哪一笔转账、在哪一步失败的——人工几乎不可能还原并修复。</p></div></article>\n<article data-block-id=\"unit-1_tx_concept\" data-block-type=\"concept_explanation\" class=\"ih-card ih-concept\"><p class=\"ih-eyebrow\">核心概念</p><h3>事务：把多条操作打包成一个整体</h3><p>事务（Transaction）是一组数据库操作的逻辑单元，对外表现为“全做或全不做”。你可以把它想象成一个打包盒：两条更新语句被装进同一个盒子，盒子只有两种结局——整体签收，或者整体退回。绝不允许“签收一半”。</p><div class=\"ih-pack-box\"><div class=\"ih-pack-item\">A 账户 -100</div><div class=\"ih-pack-item\">B 账户 +100</div><div class=\"ih-pack-seal\">同一个事务</div></div><div class=\"ih-concept-grid\"><div class=\"ih-concept-card\"><h4>COMMIT（提交）</h4><p>确认事务内的全部改动生效，并永久保存下来。盒子被整体签收，两条更新一起成为事实。</p></div><div class=\"ih-concept-card\"><h4>ROLLBACK（回滚）</h4><p>撤销事务里已经做过的所有改动，让数据库回到事务开始前的状态。盒子被整体退回，什么都没留下。</p></div><div class=\"ih-concept-card ih-concept-card-key\"><h4>原子性（Atomicity）</h4><p>事务要么完整成功，要么完全不发生，不存在“写了一半”的中间态。这正是转账最需要的那条承诺。</p></div></div><p>注意关键一点：回滚之所以能“抹掉”已经执行过的语句，是因为事务内的改动在提交之前只是未提交状态，数据库保留了撤销它们的余地。</p></article>\n<article data-block-id=\"unit-1_tx_flow\" data-block-type=\"stepper\" class=\"ih-card ih-tx-flow\"><p class=\"ih-eyebrow\">对照演示</p><h3>加上事务后，同样的失败发生了什么</h3><p>现在把这两条语句用事务包起来，再让第二步失败一次。请看流程怎么走。</p><div class=\"ih-flow-board ih-flow-tx\"><div class=\"ih-step ih-step-neutral\"><span class=\"ih-step-badge\">1</span><div class=\"ih-step-body\"><h4>BEGIN：开启事务</h4><p>从这里开始，之后的所有改动进入“未提交”状态——数据库记着它们，但还不算最终生效。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-ok\"><span class=\"ih-step-badge\">2</span><div class=\"ih-step-body\"><h4>A 账户 -100：执行成功，但尚未最终生效</h4><p>余额暂时显示为 900，可这个数字还挂在一个未提交的事务里，随时可以被撤销。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-fork\"><span class=\"ih-fork-label\">在“入账”这一步，路径分叉</span><div class=\"ih-fork-paths\"><div class=\"ih-fork-path ih-path-fail\"><h4>失败分支（本场景）</h4><p>B 账户 +100 报错，流程立即跳到 ROLLBACK，也就是第 3 步。</p></div><div class=\"ih-fork-path ih-path-ok\"><h4>成功分支</h4><p>若两条更新都顺利执行，则走到 COMMIT，整体签收，永久生效。</p></div></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-rollback\"><span class=\"ih-step-badge\">3</span><div class=\"ih-step-body\"><h4>ROLLBACK：撤销已做过的改动</h4><p>第 2 步里 A 账户的 -100 被一笔抹掉。两个账户都回到了转账开始前的余额，好像这次转账从未发生过。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-final\"><span class=\"ih-step-badge\">✓</span><div class=\"ih-step-body\"><h4>结果：总额仍然是 1000，数据保持一致</h4><p>钱没有凭空消失，也没有凭空产生。业务方收到失败提示，用户看到的是一次“没转成功”的转账。</p></div></div></div><div class=\"ih-imbalance ih-imbalance-good\"><div class=\"ih-imbalance-cell\"><span>账户 A</span><strong>1000</strong></div><div class=\"ih-imbalance-cell\"><span>账户 B</span><strong>0</strong></div><div class=\"ih-imbalance-cell ih-imbalance-total\"><span>总额</span><strong>1000 = 1000</strong></div></div><div class=\"ih-callout\"><p>对比记住这件事：同样的失败，没有事务会留下 900 的坏账，有事务则干净地回到原点。差别不在“是否失败”，而在失败之后能不能彻底收回。</p></div></article>\n<article class=\"ih-block ih-interaction ih-quiz ih-quiz--single ih-variant-checkpoint\" data-block-id=\"unit-1_check\" data-block-type=\"single_choice\">\n  <div class=\"ih-block-header\"><div><div class=\"ih-block-kicker\">单选题</div><h3>判断：回滚之后 A 账户的余额是多少</h3></div></div>\n  <p class=\"ih-question\">A 账户原有 600 元，B 账户原有 400 元。一次 100 元转账中，A 扣款成功、B 入账失败，随后执行了 ROLLBACK。此时 A 账户的余额是多少？</p>\n  <div class=\"ih-options\" role=\"group\" aria-label=\"单选题选项\">\n    <button type=\"button\" class=\"ih-option\" data-option-label=\"A\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"a\" data-correct=\"false\" data-feedback=\"回滚不是只撤销失败的那一步，而是撤销整个事务内已经做过的全部改动，A 的扣款也会被抹掉。\">500 元，因为扣款已经执行过，回滚只影响失败的那一步</button>\n<button type=\"button\" class=\"ih-option\" data-option-label=\"B\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"b\" data-correct=\"true\" data-feedback=\"正确。回滚让数据库回到事务开始前的状态，A 的 -100 被撤销，两个账户都复原，总额仍是 1000。\">600 元，因为回滚把事务内 A 的扣款也撤销了</button>\n<button type=\"button\" class=\"ih-option\" data-option-label=\"C\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"c\" data-correct=\"false\" data-feedback=\"余额确实回到了 600，但原因是回滚撤销了已执行的扣款，而不是“什么都没写过”——第一步已经写进数据库了。\">600 元，因为失败的转账本来就不会写入数据库</button>\n<button type=\"button\" class=\"ih-option\" data-option-label=\"D\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"d\" data-correct=\"false\" data-feedback=\"在事务语义下结果是确定的：ROLLBACK 后事务内的改动全部撤销，余额回到 600。\">无法确定，取决于数据库重启后的恢复结果</button>\n  </div>\n  <div class=\"ih-feedback\" data-ih-feedback-for=\"unit-1_quiz\" aria-live=\"polite\"></div>\n</article>\n<article class=\"ih-block ih-interaction ih-scenario ih-variant-scenario_decision\" data-block-id=\"unit-1_reflect\" data-block-type=\"scenario_discussion\">\n  <div class=\"ih-block-header\"><div><div class=\"ih-block-kicker\">情景讨论</div><h3>如果转账要跨两个不同的数据库</h3></div></div>\n  <div class=\"scenario-box\">\n    <div class=\"scenario-card\">\n      <div class=\"tag\">场景任务</div>\n      <p>转账发生在同一个数据库里，用事务很好解决。现在假设订单系统要同时做三件事：把商品库存减 1、把用户余额减掉订单金额、写入一条订单记录。其中库存和余额分别存放在两个不同的数据库中。</p>\n      <p>请说明你会把事务的边界划在哪里（哪些操作放进同一个事务），以及如果第三步写订单记录失败，你希望系统处于什么状态，为什么。</p>\n    </div>\n    <div class=\"scenario-response\">\n      <p class=\"ih-question\">请说说你会把事务的开始和结束放在哪里，并解释为什么这样划分能避免“只保存一半”。</p>\n      <textarea class=\"ih-textarea\" data-ih-input-for=\"unit-1_discuss\" placeholder=\"例如：我会在读取订单后 BEGIN，把扣库存、扣余额、写订单记录都放进同一个事务，最后 COMMIT；因为这三步任意一步失败都必须全部撤销……\"></textarea>\n      <div class=\"ih-actions\">\n        <button type=\"button\" class=\"ih-submit secondary\" data-ih-action=\"scenario-discussion-submit\" data-interaction-id=\"unit-1_discuss\" data-min-length=\"40\" data-reference-points=\"事务边界要覆盖所有必须一起成功的写入操作|任一写入失败时应执行 ROLLBACK，撤销本次全部改动|判断标准是：如果只完成一部分，业务数据是否会出现不一致|跨库或跨服务时，同样要保证不留下只完成一半的中间状态\">提交讨论</button>\n      </div>\n      <div class=\"ih-feedback\" data-ih-feedback-for=\"unit-1_discuss\" aria-live=\"polite\"></div>\n    </div>\n  </div>\n</article>\n<article data-block-id=\"unit-1_summary\" data-block-type=\"summary\" class=\"ih-card ih-summary\"><p class=\"ih-eyebrow\">小结</p><h3>一句话记住事务</h3><div class=\"ih-summary-list\"><div class=\"ih-summary-item\"><span class=\"ih-summary-index\">1</span><p>事务把多条操作当作一个不可分割的整体，对外只呈现“全做”或“全不做”。</p></div><div class=\"ih-summary-item\"><span class=\"ih-summary-index\">2</span><p>全部成功才 COMMIT，任一失败就 ROLLBACK——这条规则不因失败原因而改变。</p></div><div class=\"ih-summary-item\"><span class=\"ih-summary-index\">3</span><p>原子性存在的意义，正是为了避免“保存一半的数据”这种既难发现、又难修复的中间态。</p></div></div><div class=\"ih-final-compare\"><div class=\"ih-compare-cell ih-compare-bad\"><span class=\"ih-compare-title\">无事务</span><p>A 少了 100，B 没多 100，总额 900，钱凭空消失。</p></div><div class=\"ih-compare-cell ih-compare-good\"><span class=\"ih-compare-title\">有事务</span><p>回滚抹掉扣款，A、B 都在原位，总额 1000，干净收场。</p></div></div><div class=\"ih-callout ih-callout-key\"><p>下次写两条互相依赖的更新时，先问自己一句：如果第二条失败了，第一条能收回吗？</p></div></article>\n</section>",
+        "css_fragment": ".ih-scope-unit-1{--ih-accent:#5b6cff;--ih-accent-soft:#eef0ff;--ih-warm:#ffb86b;--ih-surface:#ffffff;--ih-bg:#f7f4ef;--ih-text:#1f2937;--ih-muted:#6b7280;--ih-line:#e6e1d8;--ih-danger:#d9534f;--ih-danger-soft:#fdeceb;--ih-good:#2f9e6f;--ih-good-soft:#e9f7f0;--ih-radius:16px;--ih-shadow:0 6px 18px rgba(31,41,55,.07);background:var(--ih-bg);color:var(--ih-text);max-width:920px;margin:0 auto;padding:8px 4px 20px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",\"PingFang SC\",\"Hiragino Sans GB\",\"Microsoft YaHei\",sans-serif;line-height:1.7;overflow-wrap:break-word;word-break:break-word;box-sizing:border-box}.ih-scope-unit-1 *,.ih-scope-unit-1 *::before,.ih-scope-unit-1 *::after{box-sizing:border-box}.ih-scope-unit-1 .ih-card{background:var(--ih-surface);border:1px solid var(--ih-line);border-radius:var(--ih-radius);box-shadow:var(--ih-shadow);padding:22px 22px 20px;margin:0 0 18px}.ih-scope-unit-1 .ih-eyebrow{display:inline-block;margin:0 0 10px;padding:3px 12px;border-radius:999px;background:var(--ih-accent-soft);color:var(--ih-accent);font-size:12px;letter-spacing:.06em;font-weight:600}.ih-scope-unit-1 h3{margin:0 0 12px;font-size:20px;line-height:1.4;letter-spacing:.01em}.ih-scope-unit-1 h4{margin:0 0 6px;font-size:15px;line-height:1.5}.ih-scope-unit-1 p{margin:0 0 10px;font-size:15px;color:#374151}.ih-scope-unit-1 p:last-child{margin-bottom:0}.ih-scope-unit-1 b{color:#111827;font-weight:600}.ih-scope-unit-1 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}.ih-scope-unit-1 .ih-transfer-board{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;margin:16px 0;padding:16px;border-radius:14px;background:linear-gradient(180deg,#fbfaf7,#f4f1ea);border:1px dashed var(--ih-line)}.ih-scope-unit-1 .ih-account{flex:1 1 160px;min-width:150px;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:12px;background:var(--ih-surface);border:1px solid var(--ih-line);box-shadow:0 2px 8px rgba(31,41,55,.05)}.ih-scope-unit-1 .ih-account-tag{font-size:12px;color:var(--ih-muted);letter-spacing:.04em}.ih-scope-unit-1 .ih-amount{font-size:24px;font-weight:700;color:var(--ih-accent);letter-spacing:.02em}.ih-scope-unit-1 .ih-account-note{font-size:12.5px;color:var(--ih-muted)}.ih-scope-unit-1 .ih-arrow-col{flex:1 1 240px;min-width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}.ih-scope-unit-1 .ih-arrow-label{font-size:13px;font-weight:600;color:var(--ih-warm)}.ih-scope-unit-1 .ih-arrow-line{display:block;width:100%;max-width:220px;height:2px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--ih-warm) 0 8px,transparent 8px 14px);animation:ih-pulse-line 2.4s ease-in-out infinite}.ih-scope-unit-1 .ih-sql{display:block;width:100%;max-width:300px;padding:7px 10px;border-radius:8px;background:#1f2937;color:#f3f4f6;line-height:1.5;text-align:left;overflow-wrap:break-word;word-break:break-word;white-space:normal}.ih-scope-unit-1 .ih-flow-board{display:flex;flex-direction:column;gap:0;margin:16px 0;padding:16px;border-radius:14px;background:#fbfaf7;border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-step{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--ih-surface);border:1px solid var(--ih-line);border-left:4px solid var(--ih-line)}.ih-scope-unit-1 .ih-step-body{flex:1 1 auto;min-width:0}.ih-scope-unit-1 .ih-step-body p{font-size:14px;color:#4b5563}.ih-scope-unit-1 .ih-step-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ih-accent-soft);color:var(--ih-accent);font-size:13px;font-weight:700;margin-top:2px}.ih-scope-unit-1 .ih-step-ok{border-left-color:var(--ih-good);background:var(--ih-good-soft)}.ih-scope-unit-1 .ih-step-ok .ih-step-badge{background:#d7f0e3;color:var(--ih-good)}.ih-scope-unit-1 .ih-step-fail{border-left-color:var(--ih-danger);background:var(--ih-danger-soft)}.ih-scope-unit-1 .ih-step-fail .ih-step-badge{background:#f9d9d7;color:var(--ih-danger)}.ih-scope-unit-1 .ih-step-bad-result{border-left-color:var(--ih-danger);background:#fff;box-shadow:0 0 0 1px rgba(217,83,79,.18) inset}.ih-scope-unit-1 .ih-step-bad-result .ih-step-badge{background:var(--ih-danger);color:#fff}.ih-scope-unit-1 .ih-step-rollback{border-left-color:var(--ih-accent);background:var(--ih-accent-soft)}.ih-scope-unit-1 .ih-step-rollback .ih-step-badge{background:var(--ih-accent);color:#fff}.ih-scope-unit-1 .ih-step-final{border-left-color:var(--ih-good);background:var(--ih-good-soft)}.ih-scope-unit-1 .ih-step-final .ih-step-badge{background:var(--ih-good);color:#fff}.ih-scope-unit-1 .ih-connector{width:0;height:16px;margin-left:26px;border-left:2px dotted #c9c2b6}.ih-scope-unit-1 .ih-imbalance{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;padding:14px;border-radius:14px;background:var(--ih-danger-soft);border:1px solid #f3c9c7}.ih-scope-unit-1 .ih-imbalance-cell{flex:1 1 120px;min-width:110px;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--ih-surface);border:1px solid #f3d5d3}.ih-scope-unit-1 .ih-imbalance-cell span{font-size:12px;color:var(--ih-muted)}.ih-scope-unit-1 .ih-imbalance-cell strong{font-size:20px;font-weight:700;color:#374151}.ih-scope-unit-1 .ih-imbalance-total{border-color:var(--ih-danger);background:#fff}.ih-scope-unit-1 .ih-imbalance-total strong{color:var(--ih-danger)}.ih-scope-unit-1 .ih-imbalance-good{background:var(--ih-good-soft);border-color:#c6e8d7}.ih-scope-unit-1 .ih-imbalance-good .ih-imbalance-cell{border-color:#cfeadd}.ih-scope-unit-1 .ih-imbalance-good .ih-imbalance-total{border-color:var(--ih-good)}.ih-scope-unit-1 .ih-imbalance-good .ih-imbalance-total strong{color:var(--ih-good)}.ih-scope-unit-1 .ih-callout{margin:14px 0 0;padding:13px 15px;border-radius:12px;background:var(--ih-accent-soft);border-left:4px solid var(--ih-accent)}.ih-scope-unit-1 .ih-callout p{font-size:14px;color:#3f4657;margin:0}.ih-scope-unit-1 .ih-callout-warn{background:#fff6ec;border-left-color:var(--ih-warm)}.ih-scope-unit-1 .ih-callout-key{background:linear-gradient(90deg,var(--ih-accent-soft),#fdf3e6);border-left-color:var(--ih-accent)}.ih-scope-unit-1 .ih-pack-box{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 20px;padding:18px 16px 16px;border-radius:14px;border:2px dashed var(--ih-accent);background:#fbfbff}.ih-scope-unit-1 .ih-pack-item{flex:1 1 130px;padding:9px 12px;border-radius:9px;background:var(--ih-surface);border:1px solid #dfe3ff;font-size:13.5px;color:#3f4657;text-align:center}.ih-scope-unit-1 .ih-pack-seal{position:absolute;top:-12px;right:12px;padding:2px 10px;border-radius:999px;background:var(--ih-accent);color:#fff;font-size:11.5px;letter-spacing:.05em}.ih-scope-unit-1 .ih-concept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:6px 0 14px}.ih-scope-unit-1 .ih-concept-card{padding:14px;border-radius:12px;background:#fbfaf7;border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-concept-card h4{color:#111827}.ih-scope-unit-1 .ih-concept-card p{font-size:13.5px;color:#4b5563}.ih-scope-unit-1 .ih-concept-card-key{background:var(--ih-accent-soft);border-color:#d5daff}.ih-scope-unit-1 .ih-fork{margin:10px 0;padding:14px;border-radius:12px;background:#fffdf8;border:1px dashed var(--ih-warm)}.ih-scope-unit-1 .ih-fork-label{display:inline-block;margin-bottom:10px;font-size:12.5px;font-weight:600;color:#b3762f}.ih-scope-unit-1 .ih-fork-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.ih-scope-unit-1 .ih-fork-path{padding:11px 13px;border-radius:10px;background:var(--ih-surface);border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-fork-path p{font-size:13px;color:#4b5563;margin:0}.ih-scope-unit-1 .ih-path-fail{border-color:#f3c9c7;background:var(--ih-danger-soft)}.ih-scope-unit-1 .ih-path-fail h4{color:var(--ih-danger)}.ih-scope-unit-1 .ih-path-ok{border-color:#cfeadd;background:var(--ih-good-soft)}.ih-scope-unit-1 .ih-path-ok h4{color:var(--ih-good)}.ih-scope-unit-1 .ih-summary-list{display:flex;flex-direction:column;gap:10px;margin:12px 0 16px}.ih-scope-unit-1 .ih-summary-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#fbfaf7;border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-summary-item p{margin:0;font-size:14.5px}.ih-scope-unit-1 .ih-summary-index{flex:0 0 auto;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--ih-accent);color:#fff;font-size:12.5px;font-weight:700}.ih-scope-unit-1 .ih-final-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:4px 0 14px}.ih-scope-unit-1 .ih-compare-cell{padding:14px;border-radius:12px;border:1px solid var(--ih-line);background:var(--ih-surface)}.ih-scope-unit-1 .ih-compare-cell p{font-size:13.5px;margin:4px 0 0;color:#4b5563}.ih-scope-unit-1 .ih-compare-title{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}.ih-scope-unit-1 .ih-compare-bad{background:var(--ih-danger-soft);border-color:#f3c9c7}.ih-scope-unit-1 .ih-compare-bad .ih-compare-title{background:#f9d9d7;color:var(--ih-danger)}.ih-scope-unit-1 .ih-compare-good{background:var(--ih-good-soft);border-color:#cfeadd}.ih-scope-unit-1 .ih-compare-good .ih-compare-title{background:#d7f0e3;color:var(--ih-good)}@keyframes ih-pulse-line{0%,100%{opacity:.45}50%{opacity:1}}@media (max-width:640px){.ih-scope-unit-1{padding:4px 2px 16px}.ih-scope-unit-1 .ih-card{padding:16px 15px;border-radius:14px}.ih-scope-unit-1 h3{font-size:18px}.ih-scope-unit-1 .ih-transfer-board{padding:12px}.ih-scope-unit-1 .ih-arrow-col{flex:1 1 100%;min-width:0}.ih-scope-unit-1 .ih-step{padding:11px 12px}.ih-scope-unit-1 .ih-amount{font-size:21px}.ih-scope-unit-1 .ih-imbalance-cell strong{font-size:17px}}@media (prefers-reduced-motion:reduce){.ih-scope-unit-1 .ih-arrow-line{animation:none;opacity:.85}}\n\n.ih-scope-unit-1 .ih-options { display: grid; gap: 12px; margin: 16px 0; }\n.ih-scope-unit-1 .ih-option { width: 100%; text-align: left; border: 1px solid rgba(36,48,68,.14); background: #fff; color: var(--ih-text, #243044); border-radius: 16px; padding: 13px 15px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }\n.ih-scope-unit-1 .ih-option::before { content: attr(data-option-label); display: inline-grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 999px; background: rgba(92,109,246,.12); color: var(--ih-accent, #5c6df6); font-weight: 800; }\n.ih-scope-unit-1 .ih-option.is-selected, .ih-scope-unit-1 .ih-option.selected, .ih-scope-unit-1 .ih-option.active { border-color: var(--ih-accent, #5c6df6); background: rgba(92,109,246,.10); }\n.ih-scope-unit-1 .ih-option.is-correct { border-color: rgba(22,163,74,.55); background: rgba(22,163,74,.08); }\n.ih-scope-unit-1 .ih-option.is-wrong { border-color: rgba(220,38,38,.46); background: rgba(220,38,38,.06); }\n.ih-scope-unit-1 .ih-submit { border: 0; border-radius: 999px; padding: 10px 18px; background: var(--ih-accent, #5c6df6); color: #fff; font-weight: 800; cursor: pointer; }\n.ih-scope-unit-1 .ih-submit.secondary { background: #243044; }\n.ih-scope-unit-1 .ih-textarea { width: 100%; min-height: 120px; resize: vertical; border: 1px solid rgba(36,48,68,.14); border-radius: 16px; padding: 14px 16px; background: #fff; color: var(--ih-text, #243044); }\n.ih-scope-unit-1 .ih-feedback { display: none; margin-top: 14px; border-radius: 16px; padding: 14px 16px; background: rgba(255,255,255,.78); border: 1px solid rgba(36,48,68,.12); }\n.ih-scope-unit-1 .ih-feedback.is-visible { display: block; }\n.ih-scope-unit-1 .ih-feedback.success { border-color: rgba(22,163,74,.35); background: rgba(22,163,74,.08); }\n.ih-scope-unit-1 .ih-feedback.warn { border-color: rgba(255,184,107,.55); background: rgba(255,184,107,.12); }\n.ih-scope-unit-1 .scenario-box { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 16px; }\n.ih-scope-unit-1 .scenario-card { border-radius: 18px; padding: 18px; background: #243044; color: #fff; }\n.ih-scope-unit-1 .scenario-card .tag { display: inline-block; background: rgba(255,255,255,.14); border-radius: 999px; padding: 4px 10px; font-size: 12px; margin-bottom: 10px; }\n@media (max-width: 760px) { .ih-scope-unit-1 .scenario-box { grid-template-columns: 1fr; } }",
+        "block_manifest": [
+          {
+            "block_id": "unit-1_intro",
+            "type": "intro",
+            "title": "从一笔 100 元转账说起",
+            "teaching_role": "set_context",
+            "interaction_ids": []
+          },
+          {
+            "block_id": "unit-1_no_tx",
+            "type": "animated_flow",
+            "title": "没有事务：扣款成功、入账失败的中间态",
+            "teaching_role": "show_process",
+            "interaction_ids": []
+          },
+          {
+            "block_id": "unit-1_tx_concept",
+            "type": "concept_explanation",
+            "title": "事务：把多条操作打包成一个整体",
+            "teaching_role": "explain_core",
+            "interaction_ids": []
+          },
+          {
+            "block_id": "unit-1_tx_flow",
+            "type": "stepper",
+            "title": "加上事务后，同样的失败发生了什么",
+            "teaching_role": "show_process",
+            "interaction_ids": []
+          },
+          {
+            "block_id": "unit-1_check",
+            "type": "single_choice",
+            "title": "判断：回滚之后 A 账户的余额是多少",
+            "teaching_role": "diagnose_understanding",
+            "interaction_ids": [
+              "unit-1_quiz"
+            ]
+          },
+          {
+            "block_id": "unit-1_reflect",
+            "type": "scenario_discussion",
+            "title": "如果转账要跨两个不同的数据库",
+            "teaching_role": "prompt_reflection",
+            "interaction_ids": [
+              "unit-1_discuss"
+            ]
+          },
+          {
+            "block_id": "unit-1_summary",
+            "type": "summary",
+            "title": "一句话记住事务",
+            "teaching_role": "wrap_up",
+            "interaction_ids": []
+          }
+        ],
+        "interaction_manifest": [
+          {
+            "interaction_id": "unit-1_quiz",
+            "section_id": "unit-1",
+            "type": "single_choice",
+            "target_concepts": [
+              "事务",
+              "回滚",
+              "原子性"
+            ],
+            "event_type": "single_choice_answered"
+          },
+          {
+            "interaction_id": "unit-1_discuss",
+            "section_id": "unit-1",
+            "type": "scenario_discussion",
+            "target_concepts": [
+              "事务边界",
+              "原子性",
+              "回滚"
+            ],
+            "event_type": "scenario_discussion_submitted"
+          }
+        ],
+        "render_notes": {
+          "layout": "垂直卡片流，转账预览 → 无事务失败 → 事务概念 → 事务流程 → 小结",
+          "excluded_interaction_blocks": [
+            "unit-1_tx_flow 中 interaction_id 对应的互动测验由系统模板生成，讲解块仅保留教学叙述"
+          ],
+          "style_scope": "所有选择器均以 .ih-scope-unit-1 作用域包裹，无全局选择器与外链资源",
+          "missing_blocks": [],
+          "interaction_template_renderer": "p0_four_type"
+        }
+      }
+    ],
+    "style_guide": {
+      "style_id": "warm_tutor_card_v1",
+      "layout_mode": "vertical_lesson_with_tutor",
+      "visual_keywords": [
+        "温和",
+        "卡片式",
+        "流程清晰",
+        "轻量动画"
+      ],
+      "color_tokens": {
+        "background": "#f7f4ef",
+        "surface": "#ffffff",
+        "primary": "#5b6cff",
+        "accent": "#ffb86b",
+        "text": "#1f2937"
+      },
+      "typography": {},
+      "component_motifs": [
+        "rounded cards",
+        "soft shadow",
+        "dotted connector",
+        "teacher speech bubble",
+        "step badges"
+      ],
+      "interaction_style": {},
+      "animation_style": {},
+      "spacing_density": "medium",
+      "avoid": [
+        "dense tables",
+        "tiny text",
+        "large empty space",
+        "unbalanced two-column layout",
+        "unscoped css"
+      ]
+    },
+    "citations": []
+  },
+  "render_model": {
+    "render_type": "interactive_html_page",
+    "lesson_id": "lesson_task_52776e400311",
+    "title": "数据库事务入门：避免只保存一半的数据",
+    "subtitle": null,
+    "layout": "vertical_lesson_with_tutor",
+    "theme": {
+      "style_id": "warm_tutor_card_v1",
+      "layout_mode": "vertical_lesson_with_tutor",
+      "visual_keywords": [
+        "温和",
+        "卡片式",
+        "流程清晰",
+        "轻量动画"
+      ],
+      "color_tokens": {
+        "background": "#f7f4ef",
+        "surface": "#ffffff",
+        "primary": "#5b6cff",
+        "accent": "#ffb86b",
+        "text": "#1f2937"
+      },
+      "spacing_density": "medium"
+    },
+    "navigation": [
+      {
+        "section_id": "unit-1",
+        "title": "一次转账，为什么需要事务？",
+        "anchor": "#unit-1"
+      }
+    ],
+    "interactions": [
+      {
+        "interaction_id": "unit-1_quiz",
+        "section_id": "unit-1",
+        "type": "single_choice",
+        "target_concepts": [
+          "事务",
+          "回滚",
+          "原子性"
+        ],
+        "event_type": "single_choice_answered"
+      },
+      {
+        "interaction_id": "unit-1_discuss",
+        "section_id": "unit-1",
+        "type": "scenario_discussion",
+        "target_concepts": [
+          "事务边界",
+          "原子性",
+          "回滚"
+        ],
+        "event_type": "scenario_discussion_submitted"
+      }
+    ],
+    "runtime": {
+      "progress_tracking": true,
+      "scoring_enabled": true,
+      "session_required": true,
+      "event_endpoint_template": "/api/interactive-lessons/{lesson_id}/sessions/{session_id}/events"
+    },
+    "meta": {},
+    "pedagogy": {},
+    "sections": [
+      {
+        "section_id": "unit-1",
+        "title": "一次转账，为什么需要事务？",
+        "learning_goal": "通过转账示例理解事务如何保证多步写入要么全部成功、要么全部撤销，从而避免只保存一半的数据。",
+        "style_scope_id": "ih-scope-unit-1",
+        "html_fragment": "<section id=\"unit-1\" class=\"ih-unit ih-scope-unit-1\" data-section-id=\"unit-1\">\n<article data-block-id=\"unit-1_intro\" data-block-type=\"intro\" class=\"ih-card ih-intro\"><p class=\"ih-eyebrow\">场景导入</p><h3>从一笔 100 元转账说起</h3><p>你在手机银行点下“确认转账”，100 元从账户 A 转到账户 B。在界面上这是一次点击，但在数据库内部，它并不是“一条操作”，而是两条各自独立的更新。</p><div class=\"ih-transfer-board\"><div class=\"ih-account ih-account-a\"><span class=\"ih-account-tag\">账户 A（转出）</span><strong class=\"ih-amount\">1000.00</strong><span class=\"ih-account-note\">转账后应为 900.00</span></div><div class=\"ih-arrow-col\"><span class=\"ih-arrow-label\">-100 元 →</span><span class=\"ih-arrow-line\"></span><code class=\"ih-sql\">UPDATE account SET balance = balance - 100 WHERE id = 'A';</code><code class=\"ih-sql\">UPDATE account SET balance = balance + 100 WHERE id = 'B';</code></div><div class=\"ih-account ih-account-b\"><span class=\"ih-account-tag\">账户 B（转入）</span><strong class=\"ih-amount\">0.00</strong><span class=\"ih-account-note\">转账后应为 100.00</span></div></div><p>这两步在业务逻辑上必须一起发生：A 少了钱，B 就得同时多出这笔钱，缺一不可。可数据库看到的只是两条互不知情的语句。所以本单元要回答的核心问题是：如果第二步失败了，会怎样？</p></article>\n<article data-block-id=\"unit-1_no_tx\" data-block-type=\"animated_flow\" class=\"ih-card ih-no-tx\"><p class=\"ih-eyebrow\">失败现场</p><h3>没有事务：扣款成功、入账失败的中间态</h3><p>先不加任何保护，只看这两条语句依次执行会出什么事。</p><div class=\"ih-flow-board\"><div class=\"ih-step ih-step-ok\"><span class=\"ih-step-badge\">1</span><div class=\"ih-step-body\"><h4>A 账户 -100：执行成功并已写入</h4><p>数据库已经确认这次更新，A 的余额从 1000 变成 900，这个改动真实落盘了。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-fail\"><span class=\"ih-step-badge\">2</span><div class=\"ih-step-body\"><h4>B 账户 +100：执行时发生错误</h4><p>程序崩溃、服务器断电、或触发了某个约束冲突——总之这条语句没有生效。B 的余额仍然是 0。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-bad-result\"><span class=\"ih-step-badge\">!</span><div class=\"ih-step-body\"><h4>结果：数据库停在“只保存了一半”的状态</h4><p>A 凭空少了 100 元，B 并没有多出这 100 元，整个系统的总金额少了 100 元。这就是部分写入。</p></div></div></div><div class=\"ih-imbalance\"><div class=\"ih-imbalance-cell\"><span>账户 A</span><strong>900</strong></div><div class=\"ih-imbalance-cell\"><span>账户 B</span><strong>0</strong></div><div class=\"ih-imbalance-cell ih-imbalance-total\"><span>总额</span><strong>900 ≠ 1000</strong></div></div><div class=\"ih-callout ih-callout-warn\"><p>为什么这种状态不可接受？没有任何一条日志会主动喊“出错了”，钱就这样悄悄消失。等到对账时才发现差额，而那时你已经无法判断是哪一笔转账、在哪一步失败的——人工几乎不可能还原并修复。</p></div></article>\n<article data-block-id=\"unit-1_tx_concept\" data-block-type=\"concept_explanation\" class=\"ih-card ih-concept\"><p class=\"ih-eyebrow\">核心概念</p><h3>事务：把多条操作打包成一个整体</h3><p>事务（Transaction）是一组数据库操作的逻辑单元，对外表现为“全做或全不做”。你可以把它想象成一个打包盒：两条更新语句被装进同一个盒子，盒子只有两种结局——整体签收，或者整体退回。绝不允许“签收一半”。</p><div class=\"ih-pack-box\"><div class=\"ih-pack-item\">A 账户 -100</div><div class=\"ih-pack-item\">B 账户 +100</div><div class=\"ih-pack-seal\">同一个事务</div></div><div class=\"ih-concept-grid\"><div class=\"ih-concept-card\"><h4>COMMIT（提交）</h4><p>确认事务内的全部改动生效，并永久保存下来。盒子被整体签收，两条更新一起成为事实。</p></div><div class=\"ih-concept-card\"><h4>ROLLBACK（回滚）</h4><p>撤销事务里已经做过的所有改动，让数据库回到事务开始前的状态。盒子被整体退回，什么都没留下。</p></div><div class=\"ih-concept-card ih-concept-card-key\"><h4>原子性（Atomicity）</h4><p>事务要么完整成功，要么完全不发生，不存在“写了一半”的中间态。这正是转账最需要的那条承诺。</p></div></div><p>注意关键一点：回滚之所以能“抹掉”已经执行过的语句，是因为事务内的改动在提交之前只是未提交状态，数据库保留了撤销它们的余地。</p></article>\n<article data-block-id=\"unit-1_tx_flow\" data-block-type=\"stepper\" class=\"ih-card ih-tx-flow\"><p class=\"ih-eyebrow\">对照演示</p><h3>加上事务后，同样的失败发生了什么</h3><p>现在把这两条语句用事务包起来，再让第二步失败一次。请看流程怎么走。</p><div class=\"ih-flow-board ih-flow-tx\"><div class=\"ih-step ih-step-neutral\"><span class=\"ih-step-badge\">1</span><div class=\"ih-step-body\"><h4>BEGIN：开启事务</h4><p>从这里开始，之后的所有改动进入“未提交”状态——数据库记着它们，但还不算最终生效。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-ok\"><span class=\"ih-step-badge\">2</span><div class=\"ih-step-body\"><h4>A 账户 -100：执行成功，但尚未最终生效</h4><p>余额暂时显示为 900，可这个数字还挂在一个未提交的事务里，随时可以被撤销。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-fork\"><span class=\"ih-fork-label\">在“入账”这一步，路径分叉</span><div class=\"ih-fork-paths\"><div class=\"ih-fork-path ih-path-fail\"><h4>失败分支（本场景）</h4><p>B 账户 +100 报错，流程立即跳到 ROLLBACK，也就是第 3 步。</p></div><div class=\"ih-fork-path ih-path-ok\"><h4>成功分支</h4><p>若两条更新都顺利执行，则走到 COMMIT，整体签收，永久生效。</p></div></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-rollback\"><span class=\"ih-step-badge\">3</span><div class=\"ih-step-body\"><h4>ROLLBACK：撤销已做过的改动</h4><p>第 2 步里 A 账户的 -100 被一笔抹掉。两个账户都回到了转账开始前的余额，好像这次转账从未发生过。</p></div></div><div class=\"ih-connector\"></div><div class=\"ih-step ih-step-final\"><span class=\"ih-step-badge\">✓</span><div class=\"ih-step-body\"><h4>结果：总额仍然是 1000，数据保持一致</h4><p>钱没有凭空消失，也没有凭空产生。业务方收到失败提示，用户看到的是一次“没转成功”的转账。</p></div></div></div><div class=\"ih-imbalance ih-imbalance-good\"><div class=\"ih-imbalance-cell\"><span>账户 A</span><strong>1000</strong></div><div class=\"ih-imbalance-cell\"><span>账户 B</span><strong>0</strong></div><div class=\"ih-imbalance-cell ih-imbalance-total\"><span>总额</span><strong>1000 = 1000</strong></div></div><div class=\"ih-callout\"><p>对比记住这件事：同样的失败，没有事务会留下 900 的坏账，有事务则干净地回到原点。差别不在“是否失败”，而在失败之后能不能彻底收回。</p></div></article>\n<article class=\"ih-block ih-interaction ih-quiz ih-quiz--single ih-variant-checkpoint\" data-block-id=\"unit-1_check\" data-block-type=\"single_choice\">\n  <div class=\"ih-block-header\"><div><div class=\"ih-block-kicker\">单选题</div><h3>判断：回滚之后 A 账户的余额是多少</h3></div></div>\n  <p class=\"ih-question\">A 账户原有 600 元，B 账户原有 400 元。一次 100 元转账中，A 扣款成功、B 入账失败，随后执行了 ROLLBACK。此时 A 账户的余额是多少？</p>\n  <div class=\"ih-options\" role=\"group\" aria-label=\"单选题选项\">\n    <button type=\"button\" class=\"ih-option\" data-option-label=\"A\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"a\" data-correct=\"false\" data-feedback=\"回滚不是只撤销失败的那一步，而是撤销整个事务内已经做过的全部改动，A 的扣款也会被抹掉。\">500 元，因为扣款已经执行过，回滚只影响失败的那一步</button>\n<button type=\"button\" class=\"ih-option\" data-option-label=\"B\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"b\" data-correct=\"true\" data-feedback=\"正确。回滚让数据库回到事务开始前的状态，A 的 -100 被撤销，两个账户都复原，总额仍是 1000。\">600 元，因为回滚把事务内 A 的扣款也撤销了</button>\n<button type=\"button\" class=\"ih-option\" data-option-label=\"C\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"c\" data-correct=\"false\" data-feedback=\"余额确实回到了 600，但原因是回滚撤销了已执行的扣款，而不是“什么都没写过”——第一步已经写进数据库了。\">600 元，因为失败的转账本来就不会写入数据库</button>\n<button type=\"button\" class=\"ih-option\" data-option-label=\"D\" data-ih-action=\"single-choice\" data-interaction-id=\"unit-1_quiz\" data-option-id=\"d\" data-correct=\"false\" data-feedback=\"在事务语义下结果是确定的：ROLLBACK 后事务内的改动全部撤销，余额回到 600。\">无法确定，取决于数据库重启后的恢复结果</button>\n  </div>\n  <div class=\"ih-feedback\" data-ih-feedback-for=\"unit-1_quiz\" aria-live=\"polite\"></div>\n</article>\n<article class=\"ih-block ih-interaction ih-scenario ih-variant-scenario_decision\" data-block-id=\"unit-1_reflect\" data-block-type=\"scenario_discussion\">\n  <div class=\"ih-block-header\"><div><div class=\"ih-block-kicker\">情景讨论</div><h3>如果转账要跨两个不同的数据库</h3></div></div>\n  <div class=\"scenario-box\">\n    <div class=\"scenario-card\">\n      <div class=\"tag\">场景任务</div>\n      <p>转账发生在同一个数据库里，用事务很好解决。现在假设订单系统要同时做三件事：把商品库存减 1、把用户余额减掉订单金额、写入一条订单记录。其中库存和余额分别存放在两个不同的数据库中。</p>\n      <p>请说明你会把事务的边界划在哪里（哪些操作放进同一个事务），以及如果第三步写订单记录失败，你希望系统处于什么状态，为什么。</p>\n    </div>\n    <div class=\"scenario-response\">\n      <p class=\"ih-question\">请说说你会把事务的开始和结束放在哪里，并解释为什么这样划分能避免“只保存一半”。</p>\n      <textarea class=\"ih-textarea\" data-ih-input-for=\"unit-1_discuss\" placeholder=\"例如：我会在读取订单后 BEGIN，把扣库存、扣余额、写订单记录都放进同一个事务，最后 COMMIT；因为这三步任意一步失败都必须全部撤销……\"></textarea>\n      <div class=\"ih-actions\">\n        <button type=\"button\" class=\"ih-submit secondary\" data-ih-action=\"scenario-discussion-submit\" data-interaction-id=\"unit-1_discuss\" data-min-length=\"40\" data-reference-points=\"事务边界要覆盖所有必须一起成功的写入操作|任一写入失败时应执行 ROLLBACK，撤销本次全部改动|判断标准是：如果只完成一部分，业务数据是否会出现不一致|跨库或跨服务时，同样要保证不留下只完成一半的中间状态\">提交讨论</button>\n      </div>\n      <div class=\"ih-feedback\" data-ih-feedback-for=\"unit-1_discuss\" aria-live=\"polite\"></div>\n    </div>\n  </div>\n</article>\n<article data-block-id=\"unit-1_summary\" data-block-type=\"summary\" class=\"ih-card ih-summary\"><p class=\"ih-eyebrow\">小结</p><h3>一句话记住事务</h3><div class=\"ih-summary-list\"><div class=\"ih-summary-item\"><span class=\"ih-summary-index\">1</span><p>事务把多条操作当作一个不可分割的整体，对外只呈现“全做”或“全不做”。</p></div><div class=\"ih-summary-item\"><span class=\"ih-summary-index\">2</span><p>全部成功才 COMMIT，任一失败就 ROLLBACK——这条规则不因失败原因而改变。</p></div><div class=\"ih-summary-item\"><span class=\"ih-summary-index\">3</span><p>原子性存在的意义，正是为了避免“保存一半的数据”这种既难发现、又难修复的中间态。</p></div></div><div class=\"ih-final-compare\"><div class=\"ih-compare-cell ih-compare-bad\"><span class=\"ih-compare-title\">无事务</span><p>A 少了 100，B 没多 100，总额 900，钱凭空消失。</p></div><div class=\"ih-compare-cell ih-compare-good\"><span class=\"ih-compare-title\">有事务</span><p>回滚抹掉扣款，A、B 都在原位，总额 1000，干净收场。</p></div></div><div class=\"ih-callout ih-callout-key\"><p>下次写两条互相依赖的更新时，先问自己一句：如果第二条失败了，第一条能收回吗？</p></div></article>\n</section>",
+        "css_fragment": ".ih-scope-unit-1{--ih-accent:#5b6cff;--ih-accent-soft:#eef0ff;--ih-warm:#ffb86b;--ih-surface:#ffffff;--ih-bg:#f7f4ef;--ih-text:#1f2937;--ih-muted:#6b7280;--ih-line:#e6e1d8;--ih-danger:#d9534f;--ih-danger-soft:#fdeceb;--ih-good:#2f9e6f;--ih-good-soft:#e9f7f0;--ih-radius:16px;--ih-shadow:0 6px 18px rgba(31,41,55,.07);background:var(--ih-bg);color:var(--ih-text);max-width:920px;margin:0 auto;padding:8px 4px 20px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",\"PingFang SC\",\"Hiragino Sans GB\",\"Microsoft YaHei\",sans-serif;line-height:1.7;overflow-wrap:break-word;word-break:break-word;box-sizing:border-box}.ih-scope-unit-1 *,.ih-scope-unit-1 *::before,.ih-scope-unit-1 *::after{box-sizing:border-box}.ih-scope-unit-1 .ih-card{background:var(--ih-surface);border:1px solid var(--ih-line);border-radius:var(--ih-radius);box-shadow:var(--ih-shadow);padding:22px 22px 20px;margin:0 0 18px}.ih-scope-unit-1 .ih-eyebrow{display:inline-block;margin:0 0 10px;padding:3px 12px;border-radius:999px;background:var(--ih-accent-soft);color:var(--ih-accent);font-size:12px;letter-spacing:.06em;font-weight:600}.ih-scope-unit-1 h3{margin:0 0 12px;font-size:20px;line-height:1.4;letter-spacing:.01em}.ih-scope-unit-1 h4{margin:0 0 6px;font-size:15px;line-height:1.5}.ih-scope-unit-1 p{margin:0 0 10px;font-size:15px;color:#374151}.ih-scope-unit-1 p:last-child{margin-bottom:0}.ih-scope-unit-1 b{color:#111827;font-weight:600}.ih-scope-unit-1 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}.ih-scope-unit-1 .ih-transfer-board{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;margin:16px 0;padding:16px;border-radius:14px;background:linear-gradient(180deg,#fbfaf7,#f4f1ea);border:1px dashed var(--ih-line)}.ih-scope-unit-1 .ih-account{flex:1 1 160px;min-width:150px;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:12px;background:var(--ih-surface);border:1px solid var(--ih-line);box-shadow:0 2px 8px rgba(31,41,55,.05)}.ih-scope-unit-1 .ih-account-tag{font-size:12px;color:var(--ih-muted);letter-spacing:.04em}.ih-scope-unit-1 .ih-amount{font-size:24px;font-weight:700;color:var(--ih-accent);letter-spacing:.02em}.ih-scope-unit-1 .ih-account-note{font-size:12.5px;color:var(--ih-muted)}.ih-scope-unit-1 .ih-arrow-col{flex:1 1 240px;min-width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}.ih-scope-unit-1 .ih-arrow-label{font-size:13px;font-weight:600;color:var(--ih-warm)}.ih-scope-unit-1 .ih-arrow-line{display:block;width:100%;max-width:220px;height:2px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--ih-warm) 0 8px,transparent 8px 14px);animation:ih-pulse-line 2.4s ease-in-out infinite}.ih-scope-unit-1 .ih-sql{display:block;width:100%;max-width:300px;padding:7px 10px;border-radius:8px;background:#1f2937;color:#f3f4f6;line-height:1.5;text-align:left;overflow-wrap:break-word;word-break:break-word;white-space:normal}.ih-scope-unit-1 .ih-flow-board{display:flex;flex-direction:column;gap:0;margin:16px 0;padding:16px;border-radius:14px;background:#fbfaf7;border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-step{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--ih-surface);border:1px solid var(--ih-line);border-left:4px solid var(--ih-line)}.ih-scope-unit-1 .ih-step-body{flex:1 1 auto;min-width:0}.ih-scope-unit-1 .ih-step-body p{font-size:14px;color:#4b5563}.ih-scope-unit-1 .ih-step-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ih-accent-soft);color:var(--ih-accent);font-size:13px;font-weight:700;margin-top:2px}.ih-scope-unit-1 .ih-step-ok{border-left-color:var(--ih-good);background:var(--ih-good-soft)}.ih-scope-unit-1 .ih-step-ok .ih-step-badge{background:#d7f0e3;color:var(--ih-good)}.ih-scope-unit-1 .ih-step-fail{border-left-color:var(--ih-danger);background:var(--ih-danger-soft)}.ih-scope-unit-1 .ih-step-fail .ih-step-badge{background:#f9d9d7;color:var(--ih-danger)}.ih-scope-unit-1 .ih-step-bad-result{border-left-color:var(--ih-danger);background:#fff;box-shadow:0 0 0 1px rgba(217,83,79,.18) inset}.ih-scope-unit-1 .ih-step-bad-result .ih-step-badge{background:var(--ih-danger);color:#fff}.ih-scope-unit-1 .ih-step-rollback{border-left-color:var(--ih-accent);background:var(--ih-accent-soft)}.ih-scope-unit-1 .ih-step-rollback .ih-step-badge{background:var(--ih-accent);color:#fff}.ih-scope-unit-1 .ih-step-final{border-left-color:var(--ih-good);background:var(--ih-good-soft)}.ih-scope-unit-1 .ih-step-final .ih-step-badge{background:var(--ih-good);color:#fff}.ih-scope-unit-1 .ih-connector{width:0;height:16px;margin-left:26px;border-left:2px dotted #c9c2b6}.ih-scope-unit-1 .ih-imbalance{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;padding:14px;border-radius:14px;background:var(--ih-danger-soft);border:1px solid #f3c9c7}.ih-scope-unit-1 .ih-imbalance-cell{flex:1 1 120px;min-width:110px;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--ih-surface);border:1px solid #f3d5d3}.ih-scope-unit-1 .ih-imbalance-cell span{font-size:12px;color:var(--ih-muted)}.ih-scope-unit-1 .ih-imbalance-cell strong{font-size:20px;font-weight:700;color:#374151}.ih-scope-unit-1 .ih-imbalance-total{border-color:var(--ih-danger);background:#fff}.ih-scope-unit-1 .ih-imbalance-total strong{color:var(--ih-danger)}.ih-scope-unit-1 .ih-imbalance-good{background:var(--ih-good-soft);border-color:#c6e8d7}.ih-scope-unit-1 .ih-imbalance-good .ih-imbalance-cell{border-color:#cfeadd}.ih-scope-unit-1 .ih-imbalance-good .ih-imbalance-total{border-color:var(--ih-good)}.ih-scope-unit-1 .ih-imbalance-good .ih-imbalance-total strong{color:var(--ih-good)}.ih-scope-unit-1 .ih-callout{margin:14px 0 0;padding:13px 15px;border-radius:12px;background:var(--ih-accent-soft);border-left:4px solid var(--ih-accent)}.ih-scope-unit-1 .ih-callout p{font-size:14px;color:#3f4657;margin:0}.ih-scope-unit-1 .ih-callout-warn{background:#fff6ec;border-left-color:var(--ih-warm)}.ih-scope-unit-1 .ih-callout-key{background:linear-gradient(90deg,var(--ih-accent-soft),#fdf3e6);border-left-color:var(--ih-accent)}.ih-scope-unit-1 .ih-pack-box{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 20px;padding:18px 16px 16px;border-radius:14px;border:2px dashed var(--ih-accent);background:#fbfbff}.ih-scope-unit-1 .ih-pack-item{flex:1 1 130px;padding:9px 12px;border-radius:9px;background:var(--ih-surface);border:1px solid #dfe3ff;font-size:13.5px;color:#3f4657;text-align:center}.ih-scope-unit-1 .ih-pack-seal{position:absolute;top:-12px;right:12px;padding:2px 10px;border-radius:999px;background:var(--ih-accent);color:#fff;font-size:11.5px;letter-spacing:.05em}.ih-scope-unit-1 .ih-concept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:6px 0 14px}.ih-scope-unit-1 .ih-concept-card{padding:14px;border-radius:12px;background:#fbfaf7;border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-concept-card h4{color:#111827}.ih-scope-unit-1 .ih-concept-card p{font-size:13.5px;color:#4b5563}.ih-scope-unit-1 .ih-concept-card-key{background:var(--ih-accent-soft);border-color:#d5daff}.ih-scope-unit-1 .ih-fork{margin:10px 0;padding:14px;border-radius:12px;background:#fffdf8;border:1px dashed var(--ih-warm)}.ih-scope-unit-1 .ih-fork-label{display:inline-block;margin-bottom:10px;font-size:12.5px;font-weight:600;color:#b3762f}.ih-scope-unit-1 .ih-fork-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.ih-scope-unit-1 .ih-fork-path{padding:11px 13px;border-radius:10px;background:var(--ih-surface);border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-fork-path p{font-size:13px;color:#4b5563;margin:0}.ih-scope-unit-1 .ih-path-fail{border-color:#f3c9c7;background:var(--ih-danger-soft)}.ih-scope-unit-1 .ih-path-fail h4{color:var(--ih-danger)}.ih-scope-unit-1 .ih-path-ok{border-color:#cfeadd;background:var(--ih-good-soft)}.ih-scope-unit-1 .ih-path-ok h4{color:var(--ih-good)}.ih-scope-unit-1 .ih-summary-list{display:flex;flex-direction:column;gap:10px;margin:12px 0 16px}.ih-scope-unit-1 .ih-summary-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#fbfaf7;border:1px solid var(--ih-line)}.ih-scope-unit-1 .ih-summary-item p{margin:0;font-size:14.5px}.ih-scope-unit-1 .ih-summary-index{flex:0 0 auto;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--ih-accent);color:#fff;font-size:12.5px;font-weight:700}.ih-scope-unit-1 .ih-final-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:4px 0 14px}.ih-scope-unit-1 .ih-compare-cell{padding:14px;border-radius:12px;border:1px solid var(--ih-line);background:var(--ih-surface)}.ih-scope-unit-1 .ih-compare-cell p{font-size:13.5px;margin:4px 0 0;color:#4b5563}.ih-scope-unit-1 .ih-compare-title{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}.ih-scope-unit-1 .ih-compare-bad{background:var(--ih-danger-soft);border-color:#f3c9c7}.ih-scope-unit-1 .ih-compare-bad .ih-compare-title{background:#f9d9d7;color:var(--ih-danger)}.ih-scope-unit-1 .ih-compare-good{background:var(--ih-good-soft);border-color:#cfeadd}.ih-scope-unit-1 .ih-compare-good .ih-compare-title{background:#d7f0e3;color:var(--ih-good)}@keyframes ih-pulse-line{0%,100%{opacity:.45}50%{opacity:1}}@media (max-width:640px){.ih-scope-unit-1{padding:4px 2px 16px}.ih-scope-unit-1 .ih-card{padding:16px 15px;border-radius:14px}.ih-scope-unit-1 h3{font-size:18px}.ih-scope-unit-1 .ih-transfer-board{padding:12px}.ih-scope-unit-1 .ih-arrow-col{flex:1 1 100%;min-width:0}.ih-scope-unit-1 .ih-step{padding:11px 12px}.ih-scope-unit-1 .ih-amount{font-size:21px}.ih-scope-unit-1 .ih-imbalance-cell strong{font-size:17px}}@media (prefers-reduced-motion:reduce){.ih-scope-unit-1 .ih-arrow-line{animation:none;opacity:.85}}\n\n.ih-scope-unit-1 .ih-options { display: grid; gap: 12px; margin: 16px 0; }\n.ih-scope-unit-1 .ih-option { width: 100%; text-align: left; border: 1px solid rgba(36,48,68,.14); background: #fff; color: var(--ih-text, #243044); border-radius: 16px; padding: 13px 15px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }\n.ih-scope-unit-1 .ih-option::before { content: attr(data-option-label); display: inline-grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 999px; background: rgba(92,109,246,.12); color: var(--ih-accent, #5c6df6); font-weight: 800; }\n.ih-scope-unit-1 .ih-option.is-selected, .ih-scope-unit-1 .ih-option.selected, .ih-scope-unit-1 .ih-option.active { border-color: var(--ih-accent, #5c6df6); background: rgba(92,109,246,.10); }\n.ih-scope-unit-1 .ih-option.is-correct { border-color: rgba(22,163,74,.55); background: rgba(22,163,74,.08); }\n.ih-scope-unit-1 .ih-option.is-wrong { border-color: rgba(220,38,38,.46); background: rgba(220,38,38,.06); }\n.ih-scope-unit-1 .ih-submit { border: 0; border-radius: 999px; padding: 10px 18px; background: var(--ih-accent, #5c6df6); color: #fff; font-weight: 800; cursor: pointer; }\n.ih-scope-unit-1 .ih-submit.secondary { background: #243044; }\n.ih-scope-unit-1 .ih-textarea { width: 100%; min-height: 120px; resize: vertical; border: 1px solid rgba(36,48,68,.14); border-radius: 16px; padding: 14px 16px; background: #fff; color: var(--ih-text, #243044); }\n.ih-scope-unit-1 .ih-feedback { display: none; margin-top: 14px; border-radius: 16px; padding: 14px 16px; background: rgba(255,255,255,.78); border: 1px solid rgba(36,48,68,.12); }\n.ih-scope-unit-1 .ih-feedback.is-visible { display: block; }\n.ih-scope-unit-1 .ih-feedback.success { border-color: rgba(22,163,74,.35); background: rgba(22,163,74,.08); }\n.ih-scope-unit-1 .ih-feedback.warn { border-color: rgba(255,184,107,.55); background: rgba(255,184,107,.12); }\n.ih-scope-unit-1 .scenario-box { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 16px; }\n.ih-scope-unit-1 .scenario-card { border-radius: 18px; padding: 18px; background: #243044; color: #fff; }\n.ih-scope-unit-1 .scenario-card .tag { display: inline-block; background: rgba(255,255,255,.14); border-radius: 999px; padding: 4px 10px; font-size: 12px; margin-bottom: 10px; }\n@media (max-width: 760px) { .ih-scope-unit-1 .scenario-box { grid-template-columns: 1fr; } }",
+        "block_manifest": [
+          {
+            "block_id": "unit-1_intro",
+            "type": "intro",
+            "title": "从一笔 100 元转账说起",
+            "teaching_role": "set_context",
+            "interaction_ids": []
+          },
+          {
+            "block_id": "unit-1_no_tx",
+            "type": "animated_flow",
+            "title": "没有事务：扣款成功、入账失败的中间态",
+            "teaching_role": "show_process",
+            "interaction_ids": []
+          },
+          {
+            "block_id": "unit-1_tx_concept",
+            "type": "concept_explanation",
+            "title": "事务：把多条操作打包成一个整体",
+            "teaching_role": "explain_core",
+            "interaction_ids": []
+          },
+          {
+            "block_id": "unit-1_tx_flow",
+            "type": "stepper",
+            "title": "加上事务后，同样的失败发生了什么",
+            "teaching_role": "show_process",
+            "interaction_ids": []
+          },
+          {
+            "block_id": "unit-1_check",
+            "type": "single_choice",
+            "title": "判断：回滚之后 A 账户的余额是多少",
+            "teaching_role": "diagnose_understanding",
+            "interaction_ids": [
+              "unit-1_quiz"
+            ]
+          },
+          {
+            "block_id": "unit-1_reflect",
+            "type": "scenario_discussion",
+            "title": "如果转账要跨两个不同的数据库",
+            "teaching_role": "prompt_reflection",
+            "interaction_ids": [
+              "unit-1_discuss"
+            ]
+          },
+          {
+            "block_id": "unit-1_summary",
+            "type": "summary",
+            "title": "一句话记住事务",
+            "teaching_role": "wrap_up",
+            "interaction_ids": []
+          }
+        ],
+        "interaction_manifest": [
+          {
+            "interaction_id": "unit-1_quiz",
+            "section_id": "unit-1",
+            "type": "single_choice",
+            "target_concepts": [
+              "事务",
+              "回滚",
+              "原子性"
+            ],
+            "event_type": "single_choice_answered"
+          },
+          {
+            "interaction_id": "unit-1_discuss",
+            "section_id": "unit-1",
+            "type": "scenario_discussion",
+            "target_concepts": [
+              "事务边界",
+              "原子性",
+              "回滚"
+            ],
+            "event_type": "scenario_discussion_submitted"
+          }
+        ],
+        "render_notes": {
+          "layout": "垂直卡片流，转账预览 → 无事务失败 → 事务概念 → 事务流程 → 小结",
+          "excluded_interaction_blocks": [
+            "unit-1_tx_flow 中 interaction_id 对应的互动测验由系统模板生成，讲解块仅保留教学叙述"
+          ],
+          "style_scope": "所有选择器均以 .ih-scope-unit-1 作用域包裹，无全局选择器与外链资源",
+          "missing_blocks": [],
+          "interaction_template_renderer": "p0_four_type"
+        }
+      }
+    ],
+    "style_guide": {
+      "style_id": "warm_tutor_card_v1",
+      "layout_mode": "vertical_lesson_with_tutor",
+      "visual_keywords": [
+        "温和",
+        "卡片式",
+        "流程清晰",
+        "轻量动画"
+      ],
+      "color_tokens": {
+        "background": "#f7f4ef",
+        "surface": "#ffffff",
+        "primary": "#5b6cff",
+        "accent": "#ffb86b",
+        "text": "#1f2937"
+      },
+      "typography": {},
+      "component_motifs": [
+        "rounded cards",
+        "soft shadow",
+        "dotted connector",
+        "teacher speech bubble",
+        "step badges"
+      ],
+      "interaction_style": {},
+      "animation_style": {},
+      "spacing_density": "medium",
+      "avoid": [
+        "dense tables",
+        "tiny text",
+        "large empty space",
+        "unbalanced two-column layout",
+        "unscoped css"
+      ]
+    },
+    "citations": []
+  },
+  "outline_validation_report": {
+    "issues": []
+  },
+  "content_validation_report": {
+    "issues": []
+  },
+  "retry_counts": {},
+  "task_errors": [],
+  "status": "completed",
+  "current_node": "finalize_task",
+  "progress": {
+    "stage": "completed",
+    "percent": 100,
+    "execution_attempt": 1,
+    "current_node": "finalize_task",
+    "total_units": 1,
+    "completed_units": 1,
+    "failed_units": 0,
+    "active_unit_ids": [],
+    "target_units": 1,
+    "processed_target_units": 1,
+    "resource_summary": {},
+    "total_resources": null,
+    "completed_resources": null
+  },
+  "stream_events": [
+    {
+      "event_id": "event_c8dadfc32ddd",
+      "task_id": "task_52776e400311",
+      "type": "task_started",
+      "unit_id": null,
+      "payload": {
+        "topic": "数据库事务入门"
+      },
+      "created_at": "2026-12-03T09:50:43.995242+00:00"
+    },
+    {
+      "event_id": "event_7b5ffced3585",
+      "task_id": "task_52776e400311",
+      "type": "outline_ready",
+      "unit_id": null,
+      "payload": {
+        "outline_id": "db-transaction-intro-interactive",
+        "unit_count": 1,
+        "source": "llm"
+      },
+      "created_at": "2026-12-03T09:50:49.909343+00:00"
+    },
+    {
+      "event_id": "event_6e8c3d303931",
+      "task_id": "task_52776e400311",
+      "type": "unit_started",
+      "unit_id": "unit-1",
+      "payload": {},
+      "created_at": "2026-12-03T09:50:49.982575+00:00"
+    },
+    {
+      "event_id": "event_ed1e7d3e11c9",
+      "task_id": "task_52776e400311",
+      "type": "unit_render_ready",
+      "unit_id": "unit-1",
+      "payload": {
+        "status": "completed",
+        "order": 1,
+        "errors": []
+      },
+      "created_at": "2026-12-03T09:51:23.696749+00:00"
+    },
+    {
+      "event_id": "event_4c8b936fae7e",
+      "task_id": "task_52776e400311",
+      "type": "task_completed",
+      "unit_id": null,
+      "payload": {
+        "status": "completed",
+        "errors": []
+      },
+      "created_at": "2026-12-03T09:51:23.775114+00:00"
+    }
+  ],
+  "logs": [],
+  "metrics": [
+    {
+      "task_id": "task_52776e400311",
+      "node": "finalize_task",
+      "unit_id": null,
+      "provider": null,
+      "model": null,
+      "duration_ms": 53,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "retry_count": 0,
+      "fallback_used": false,
+      "fallback_reason": null,
+      "error_type": null,
+      "metadata": {
+        "status": "completed",
+        "stream_index": 8
+      }
+    }
+  ]
+}

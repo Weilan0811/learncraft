@@ -169,6 +169,24 @@ uv run python -m knowledge.scripts.ingest --retract workbench-guide
 
 默认章节并发为 3、图片并发为 3、语音并发为 4，可通过 `.env.example` 中对应的并发字段调整。遇到服务商限流时先降低并发；提高并发不会减少总生成量。
 
+章节设置为 `CONTENT_GENERATOR_GENERATION_UNIT_CONCURRENCY`，必须大于或等于 1。它控制每个任务的章节线程池；任何章节完成后，下一个排队章节立即开始。图片与语音服务使用各自并发设置，多个任务也分别运行，调整章节数量时需同时考虑供应商的总调用限制。
+
+恢复操作沿用原任务保存的标准化参数、附件和共享样式。继续失败章节会复用成功阶段；重新生成本章从章节资料查询重新开始。两种操作都使用原任务 ID，收费取决于实际重新执行的模型和素材调用。
+
+### 开发验证
+
+后端测试使用已记录的真实生成样本、真实数据库、文件、渲染器及实际失败输入；外部服务的完整调用由独立验收脚本执行。命令在仓库根目录运行，并设置 `PYTHONPATH=backend;.`（Windows PowerShell）：
+
+```powershell
+$env:PYTHONPATH='backend;.'
+python -m pytest backend/tests -q
+npm --prefix frontend run build
+python backend/scripts/export_json_schema.py
+python backend/scripts/verify_generation_live.py --env-file .env --workspace storage/quality-verification --types lecture slide_deck interactive_html social_post podcast_script
+```
+
+真实验收要求 `.env` 已配置对应服务。验收脚本将数据库和生成文件放在指定目录；为同一目录运行验收时使用同一后端服务，避免启动恢复逻辑把另一进程正在处理的任务标记中断。更多恢复、资源和 HTTP 验收命令见[验收记录](quality-upgrade-verification.md)。
+
 ## 6. 常见问题
 
 | 现象 | 检查方法 |

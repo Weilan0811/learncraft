@@ -1,0 +1,270 @@
+{
+  "$defs": {
+    "UnitExecutionView": {
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "title": "Unit Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "order": {
+          "title": "Order",
+          "type": "integer"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attempt"
+        },
+        "completed_stage": {
+          "anyOf": [
+            {
+              "enum": [
+                "retrieval",
+                "spec",
+                "elements",
+                "render",
+                "publish"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completed Stage"
+        },
+        "next_stage": {
+          "anyOf": [
+            {
+              "enum": [
+                "retrieval",
+                "spec",
+                "elements",
+                "render",
+                "publish"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Stage"
+        },
+        "errors": {
+          "items": {
+            "$ref": "#/$defs/WorkflowError"
+          },
+          "title": "Errors",
+          "type": "array"
+        },
+        "validation_issues": {
+          "items": {
+            "$ref": "#/$defs/ValidationIssue"
+          },
+          "title": "Validation Issues",
+          "type": "array"
+        },
+        "published_attempt": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published Attempt"
+        },
+        "previous_content_available": {
+          "default": false,
+          "title": "Previous Content Available",
+          "type": "boolean"
+        },
+        "showing_previous_content": {
+          "default": false,
+          "title": "Showing Previous Content",
+          "type": "boolean"
+        },
+        "can_retry": {
+          "default": false,
+          "title": "Can Retry",
+          "type": "boolean"
+        },
+        "can_regenerate": {
+          "default": false,
+          "title": "Can Regenerate",
+          "type": "boolean"
+        },
+        "retry_blocked_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retry Blocked Reason"
+        },
+        "regenerate_blocked_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Regenerate Blocked Reason"
+        }
+      },
+      "required": [
+        "unit_id",
+        "title",
+        "order",
+        "status"
+      ],
+      "title": "UnitExecutionView",
+      "type": "object"
+    },
+    "ValidationIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "default": "error",
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "suggestion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suggestion"
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "title": "ValidationIssue",
+      "type": "object"
+    },
+    "WorkflowError": {
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "title": "Stage",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "additionalProperties": true,
+          "title": "Detail",
+          "type": "object"
+        },
+        "recoverable": {
+          "default": true,
+          "title": "Recoverable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "stage",
+        "code",
+        "message"
+      ],
+      "title": "WorkflowError",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "units": {
+      "items": {
+        "$ref": "#/$defs/UnitExecutionView"
+      },
+      "title": "Units",
+      "type": "array"
+    },
+    "can_finalize": {
+      "default": false,
+      "title": "Can Finalize",
+      "type": "boolean"
+    },
+    "finalization_blocked_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finalization Blocked Reason"
+    }
+  },
+  "required": [
+    "task_id"
+  ],
+  "title": "UnitExecutionsResponse",
+  "type": "object"
+}

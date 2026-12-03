@@ -1,6 +1,7 @@
 from app.schemas.specs.podcast import PodcastSegmentSpec, PodcastSpec
 from app.schemas.render.podcast import PodcastAudioSegment, PodcastRenderModel
 from app.validators.podcast_validator import PodcastValidator
+from pathlib import Path
 
 
 def valid_spec() -> PodcastSpec:
@@ -38,6 +39,11 @@ def test_podcast_validator_accepts_valid_person_dialogue_and_voice_mapping() -> 
 
     assert report.ok is True
     assert [issue for issue in report.issues if issue.severity == "error"] == []
+
+
+def test_actual_followup_dialogue_does_not_require_fixed_hint_words():
+    spec = PodcastSpec.model_validate_json((Path(__file__).parent / "fixtures/quality_generated/podcast_followup.json").read_text(encoding="utf-8"))
+    assert PodcastValidator().validate_pre_render(spec).ok
 
 
 def test_podcast_validator_rejects_unknown_speaker_tag() -> None:

@@ -1,477 +1,204 @@
-# 内容生成 Workflow 设计说明
+# 内容生成、并发与恢复
 
-本文档说明后端内容生成 workflow 的当前实现方式、节点职责、状态流转和扩展约定。
+一次任务保存原始请求、每章执行进度和上次成功内容。章节失败后，其他章节继续生成；用户可以在同一个任务中继续失败阶段，也可以重新生成指定章节。
 
-## 1. 设计目标
+## 1. LangGraph 主图
 
-内容生成后端采用统一的任务入口和统一的状态模型，按内容类型选择生成路径：
+以下节点名称与 `app/workflows/content_generation_graph.py` 一致。图内共 13 个业务节点，条件判断直接连接后续节点。
 
-| 内容类型 | 生成模式 | 当前用途 |
-|---|---|---|
-| `lecture` | `unit_loop` | 生成讲义 / 阅读材料。 |
-| `slide_deck` | `unit_loop` | 生成课程 slides / PPT JSON。 |
-| `interactive_html` | `unit_loop` | 生成分章阅读、模板练习与学习记录相结合的交互 HTML 讲义。 |
-| `social_post` | `direct` | 生成微信公众号文章。 |
-| `podcast_script` | `direct` | 生成中文双人播客脚本和音频。 |
-
-核心目标：
-
-1. 用户请求统一进入 `ContentGenerationRequest`。
-2. 内容类型通过 `ContentTypeProfile` 注册，workflow 通过 profile 路由到对应生成模式。
-3. `lecture`、`slide_deck`、`interactive_html` 支持按单元生成和逐单元预览。
-4. `interactive_html` 将教学设计、互动模板、讲解 HTML/CSS 渲染拆开处理，保证互动控件稳定可用。
-5. `social_post` 支持直接生成完整文章 spec、HTML 预览和 HTML 导出。
-6. `podcast_script` 支持直接生成完整播客 spec、分段音频、完整音频和音频导出。
-7. 每个关键节点写入进度、事件、日志和可持久化状态。
-8. schema、validator、renderer、exporter 保持职责边界清晰。
-
-## 2. 总体流程
-
-```text
-POST /api/content-generation/tasks
-  ↓
-PersistentTaskService.create_task
-  ↓
-FastAPI BackgroundTasks -> PersistentTaskService.run_task
-  ↓
-stream_content_generation(request, request_id=task_id)
-  ↓
-LangGraph StateGraph
-  ↓
-SQLModelTaskRepository.save_state
-  ↓
-GET /tasks/{task_id} / events / preview / partial preview / units
+```mermaid
+flowchart TD
+    START([开始]) --> normalize_request[normalize_request<br/>标准化请求]
+    normalize_request --> retrieve_for_planning[retrieve_for_planning<br/>准备规划资料]
+    retrieve_for_planning --> mode{生成方式}
+    mode -->|社交文章、播客| generate_direct_content[generate_direct_content<br/>生成完整规格和专用素材]
+    generate_direct_content --> validate_direct_content[validate_direct_content<br/>专用内容校验]
+    validate_direct_content -->|通过| render_direct_content[render_direct_content<br/>生成完整预览]
+    validate_direct_content -->|失败| fail_task[fail_task<br/>记录整任务失败]
+    render_direct_content --> finalize_task[finalize_task<br/>计算任务结果]
+    mode -->|讲义、幻灯片、互动讲义| plan_outline[plan_outline<br/>生成大纲]
+    plan_outline --> validate_outline[validate_outline<br/>校验大纲]
+    validate_outline -->|首次未通过| repair_outline[repair_outline<br/>修复大纲]
+    repair_outline --> validate_outline
+    validate_outline -->|仍未通过| fail_task
+    validate_outline -->|通过| initialize_units[initialize_units<br/>初始化章节与共享样式]
+    initialize_units --> generate_units_parallel[generate_units_parallel<br/>连续调度章节执行器]
+    generate_units_parallel --> finalize_units[finalize_units<br/>组装、完整校验、计算结果]
+    finalize_units --> END([结束])
+    finalize_task --> END
+    fail_task --> END
 ```
 
-`stream_content_generation(...)` 会在 workflow 执行过程中持续 yield state update。`PersistentTaskService` 将每次 update 转成 `ContentGenerationState` 后保存到数据库。
+社交文章内部保留文章规划、正文、配图和微信文章转换；播客内部保留对话脚本、角色音色、分段语音和音频组装。两类内容不创建大纲章节状态。
 
-## 3. ContentTypeProfile
+## 2. 一章如何执行
 
-内容类型注册表位于：
+`parallel_units.process_unit_pipeline` 是初次生成、继续失败章节和重新生成章节共同使用的执行器。
 
-```text
-app/content_types/
+```mermaid
+flowchart TD
+    LOAD[读取本章 next_stage] --> retrieval[retrieval：查询章节资料]
+    retrieval --> spec[spec：生成并校验正文规格]
+    spec --> elements[elements：生成素材并校验章节]
+    elements --> render[render：生成并校验章节预览]
+    render --> publish[publish：发布完整章节]
+    publish --> SAVE[保存 PublishedUnit 和章节查询产物]
+    retrieval -.阶段失败.-> FAILED[保存已有数据和失败阶段]
+    spec -.阶段失败.-> FAILED
+    elements -.阶段失败.-> FAILED
+    render -.阶段失败.-> FAILED
+    FAILED --> RETRY[用户继续本章]
+    RETRY --> LOAD
 ```
 
-每个内容类型通过 `ContentTypeProfile` 声明：
+图中顺序表示完整执行路径。继续执行直接进入 `next_stage` 指定的位置。例如 `completed_stage="elements"`、`next_stage="render"` 表示正文和素材已保存，继续执行仅重新生成页面及后续结果。
 
-| 字段 | 说明 |
-|---|---|
-| `content_type` | 内容类型名称。 |
-| `generation_mode` | `unit_loop` 或 `direct`。 |
-| `unit_type` | 单元类型，例如 `section`、`slide`、`interactive_section`、`article`。 |
-| `requires_outline` | 是否需要 outline。 |
-| `supports_unit_streaming` | 是否支持单元级流式快照。 |
-| `planner_prompt_name` | planner prompt 文件名。 |
-| `unit_spec_prompt_name` | unit spec 或 direct draft prompt 文件名。 |
-| `spec_schema` | 内容 spec schema。 |
-| `unit_spec_schema` | 单元 spec schema。 |
-| `render_model_schema` | 渲染模型 schema。 |
-| `renderer_factory` | renderer 工厂。 |
-| `generator_name` | generator 标识。 |
-| `element_policy` | 允许和默认生成的元素类型。 |
-| `exporter_types` | 声明支持的导出类型。 |
+每个阶段成功或失败后保存本章状态；素材逐项保存。有效素材复用，失败素材可以通过资源接口重新生成。章节规格修复最多一次；互动页面内容修复最多一次，传输错误有独立的一次节点重试。服务供应商客户端仍使用各自原有请求重试设置。
 
-当前注册内容类型：
+`allow_fallback`（允许替代内容）控制章节规格和互动页面的替代分支。替代内容也经过校验。图片失败的可见占位行为保留，失败资源仍列出具体原因和重试入口。
 
-```text
-lecture         -> unit_loop
-slide_deck      -> unit_loop
-interactive_html -> unit_loop
-social_post     -> direct
-podcast_script  -> direct
+互动章节顺序来自大纲 `order`，所有局部和最终预览按这个顺序组装。幻灯片主题与互动讲义共享样式在章节执行前确定。
+
+## 3. 连续有限并发
+
+每次章节执行建立一个 `ThreadPoolExecutor`（线程池），`max_workers` 等于章节并发配置。所有目标章节一次提交进入队列，通过 `as_completed` 按完成情况接收结果；任意工作线程空闲后立即处理排队章节。
+
+例如并发为 3，第 2 章先完成，第 4 章立即开始，第 1、3 章可以继续运行。并发上限作用于本次任务的章节执行器；多个任务和图片、语音请求各自有独立的并发设置。
+
+工作线程只复制本章 `UnitExecutionState`，共享上下文在本次执行期间只读。工作线程使用独立数据库会话保存本章；主线程接收完成结果、更新局部预览与摘要。最终组装复用已校验的章节渲染片段，不会再次生成章节正文或转换章节。
+
+## 4. 完整 State（工作流状态）
+
+Python 定义位于 `app/schemas/state.py`。完整机器结构可运行 `python backend/scripts/export_json_schema.py` 生成，入口为 `backend/schema_exports/ContentGenerationState.schema.json`。
+
+```mermaid
+classDiagram
+    ContentGenerationState *-- GenerationContext : context
+    ContentGenerationState *-- UnitExecutionState : unit_states 按章节 ID 索引
+    ContentGenerationState *-- PublishedUnit : published_units 按章节 ID 索引
+    ContentGenerationState *-- TaskProgress : progress
+    UnitExecutionState *-- RenderUnitSnapshot : render_snapshot
+    PublishedUnit *-- RenderUnitSnapshot : render_snapshot
+    class ContentGenerationState {
+        string request_id
+        string operation
+        int execution_attempt
+        list target_unit_ids
+        string target_resource_id
+        ContentSpec content_spec
+        RenderModel partial_render_model
+        RenderModel render_model
+        ValidationReport outline_validation_report
+        ValidationReport content_validation_report
+        dict retry_counts
+        list task_errors
+        TaskStatus status
+        string current_node
+        list stream_events
+        list logs
+        list metrics
+    }
+    class GenerationContext {
+        ContentGenerationRequest request
+        dict normalized_request
+        Outline outline
+        dict planning_query_plan
+        list planning_chunks
+        dict planning_retrieval_record
+        RetrievalStatus retrieval_status
+        dict style_guide
+    }
+    class UnitExecutionState {
+        string unit_id
+        int order
+        string status
+        int attempt
+        UnitStage completed_stage
+        UnitStage next_stage
+        list retrieval_context
+        dict retrieval_record
+        UnitSpec unit_spec
+        ValidationReport spec_validation_report
+        dict element_requests
+        dict elements
+        dict element_status
+        ValidationReport unit_validation_report
+        ValidationReport render_validation_report
+        dict retry_counts
+        list errors
+    }
+    class PublishedUnit {
+        string unit_id
+        int order
+        int published_attempt
+        UnitSpec unit_spec
+        dict elements
+    }
 ```
 
-`interactive_html` profile 当前关键配置：
+字段职责：
 
-| 字段 | 值 |
-|---|---|
-| `content_type` | `interactive_html` |
-| `generation_mode` | `unit_loop` |
-| `unit_type` | `interactive_section` |
-| `requires_outline` | `True` |
-| `supports_unit_streaming` | `True` |
-| `planner_prompt_name` | `interactive_html_outline.md` |
-| `unit_spec_prompt_name` | `interactive_html_unit_spec.md` |
-| `spec_schema` | `InteractiveHtmlSpec` |
-| `unit_spec_schema` | `InteractiveHtmlSectionSpec` |
-| `render_model_schema` | `InteractiveHtmlRenderModel` |
-| `renderer_factory` | `InteractiveHtmlRenderer` |
-| `generator_name` | `interactive_html` |
-| `element_policy` | 当前不生成 image / mindmap 元素 |
-| `exporter_types` | 仅 `html`，导出带指定会话作答记录的静态讲义 |
+| 字段或类型 | 内容与规则 |
+| --- | --- |
+| `context.request` | 原始请求，保留系统提示、附件、知识库模式和显式参数记录。 |
+| `context.normalized_request` | 本任务实际使用的参数。恢复沿用该值。 |
+| `operation` | `initial_generation` 初次生成、`unit_retry` 继续本章、`unit_regeneration` 重新生成本章、`finalization_retry` 重试最终组装、`resource_retry` 素材重试。 |
+| `execution_attempt` | 原任务每次人工执行的编号；新执行进度从零开始。 |
+| `unit_states` | 当前尝试的完整中间状态，包含未成功发布的章节。 |
+| `published_units` | 每章上次完整成功的结果；新的尝试成功后才替换。 |
+| `UnitExecutionState.status` | `pending / running / completed / failed / interrupted`，分别为等待、执行、完成、失败、中断。 |
+| `attempt` 与 `published_attempt` | 当前尝试编号和已发布编号；不同表示页面使用上次成功内容。人工继续执行也增加尝试编号，并保留可复用的阶段数据。 |
+| `ValidationReport` | `issues` 中每条保留 `severity/path/message/suggestion`，即级别、字段路径、说明、建议。`passed` 由有无错误计算，警告不导致失败。 |
+| `WorkflowError` | `stage/code/message/detail/recoverable`，用于定位实际未解决的错误。历史日志保留，但不参与当前成功判断。 |
+| `TaskProgress` | 阶段、百分比、执行编号、当前节点、章节计数、活动章节、目标章节处理计数、资源摘要与资源计数。整篇生成的章节计数为空。 |
+| `RenderUnitSnapshot` | 章节 ID、大纲顺序、内容类型、渲染状态、渲染片段、更新时间、错误。 |
+| `GenerationInput / UnitGenerationInput` | 生成器读取固定上下文；章节生成器额外接收本章状态。 |
 
-## 4. unit_loop 生成路径
+`TaskExecution` 是任务执行字段的持久化结构，保存操作、执行编号、目标、任务级报告和错误。它与章节状态、共享上下文分别保存。
 
-适用内容类型：
+### 五类内容的联合类型
 
-- `lecture`
-- `slide_deck`
-- `interactive_html`
+| 内容 | `content_spec` | `render_model / partial_render_model` | 章节数据与专用数据 |
+| --- | --- | --- | --- |
+| 讲义 | `LectureSpec` | `LectureRenderModel` | 章节规格 `LectureSection`；图片等素材。 |
+| 幻灯片 | `SlideDeckSpec` | `SlideRenderModel` | 章节规格 `SlideSpecPage`；页面元素、主题及图片。 |
+| 互动讲义 | `InteractiveHtmlSpec` | `InteractiveHtmlRenderModel` | 章节规格 `InteractiveHtmlSectionSpec`；教学顺序、互动、HTML/CSS、清单与共享样式。 |
+| 社交文章 | `SocialPostSpec` | `SocialPostRenderModel` | 章节字典为空；文章草稿、图片槽位、文章 JSON、HTML 和导出数据保留。 |
+| 播客 | `PodcastSpec` | `PodcastRenderModel` | 章节字典为空；对话、音色、分段音频、音频清单和完整音频保留。 |
 
-当前主线流程：
+## 5. 保存与恢复
 
-```text
-normalize_request
-  ↓
-retrieve_for_planning
-  ↓
-route_generation_mode -> unit_loop
-  ↓
-plan_outline
-  ↓
-validate_outline
-  ↓
-route_content_type
-  ↓
-initialize_section_units / initialize_slide_units / initialize_interactive_html_units
-  ↓
-generate_units_parallel
-  ↓
-assemble_content_spec
-  ↓
-validate_content
-  ↓
-route_renderer
-  ↓
-lecture_renderer / slide_renderer / interactive_html_renderer
-  ↓
-finalize_task
-```
+项目使用现有 SQLModel 任务表和产物表保存业务状态。LangGraph 编译时没有配置检查点存储器；恢复由任务仓库读取业务状态，调用同一个章节执行器完成。
 
-`generate_units_parallel` 是 unit-loop 的并发执行节点。它按 `CONTENT_GENERATOR_GENERATION_UNIT_CONCURRENCY` 将 `pending_unit_ids` 分批，每个 worker 使用隔离的 `ContentGenerationState` 副本执行单元内 pipeline：
+| 产物类型 | 保存内容 |
+| --- | --- |
+| `generation_context` | 原请求、标准化参数、大纲、共享资料与样式。 |
+| `task_execution` | 当前操作、执行编号、目标、任务级报告与错误。 |
+| `unit_state` | 单章执行状态，每阶段及每项素材更新。 |
+| `published_unit` | 单章上次完整成功的规格、素材与渲染快照。 |
+| `unit_spec / unit_render` | 已发布章节的查询数据，和发布操作在同一事务内更新。 |
+| `content_spec / partial_render / final_render` | 完整内容规格、局部预览与最终预览。 |
 
-```text
-retrieve_for_unit
-  ↓
-generate_unit_spec
-  ↓
-validate_unit_spec
-  ├─ pass
-  ├─ repair -> repair_unit_spec -> validate_unit_spec
-  ├─ fallback -> fallback_unit_spec -> validate_unit_spec
-  └─ fail
-  ↓
-collect_unit_required_elements
-  ↓
-generate_image_element / generate_mindmap_element
-  ↓
-merge_unit_elements
-  ↓
-validate_unit
-  ↓
-render_unit
-  ├─ pass
-  ├─ retry
-  ├─ repair -> repair_render_unit
-  ├─ fallback -> fallback_render_unit
-  └─ fail
-  ↓
-publish_unit_render
-  ↓
-merge_unit_result
-```
+相同产物直接比较内容；内容未改变时保持版本和更新时间。主图保存任务摘要时不覆盖工作线程已经保存的章节状态。数据库提交完成后再发布展示事件。JSON 调试文件用于排查问题，恢复从数据库读取。
 
-并发节点不会让多个 worker 直接写主 state 的 `current_unit_id`、`current_unit_spec` 或 `current_unit_context`。每个单元完成后返回 `UnitPipelineResult`，主节点按 outline 顺序合并 `unit_results`、`render_units`、`unit_context_map`、`elements`、`stream_events` 和 `partial_render_model`。
+服务启动时将未完成任务和执行中的章节标记为 `interrupted`（中断）。已保存阶段继续保留，用户主动提交恢复后才再次调用收费服务。
 
-### 4.1 主要节点职责
+## 6. 任务结果和用户操作
 
-| 节点 | 职责 |
-|---|---|
-| `normalize_request` | 标准化用户请求和 generation options。 |
-| `retrieve_for_planning` | 启用本地检索时，先调用文本模型规划 1—4 条知识查询，再逐条检索并合并资料；未启用时返回明确的关闭状态。 |
-| `plan_outline` | 生成 `Outline`。`interactive_html` 使用 `interactive_html_outline.md`，只规划课程内容，不规划具体 block 或互动位置。 |
-| `validate_outline` | 校验 outline 结构、unit_type、顺序、引用和 content_type。 |
-| `initialize_section_units` | 初始化 lecture section 队列。 |
-| `initialize_slide_units` | 初始化 slide page 队列。 |
-| `initialize_interactive_html_units` | 初始化 interactive_html section 队列，并写入默认 `style_guide`。 |
-| `generate_units_parallel` | 以有限并发执行单元内检索、spec、元素、渲染和发布事件，并按 outline 顺序合并结果。 |
-| `retrieve_for_unit` | 直接执行大纲单元的 `retrieval_queries`；没有章节结果时沿用大纲阶段资料，并保存实际使用情况。 |
-| `generate_unit_spec` | 根据 profile 调用对应 generator，生成 `LectureSection`、`SlideSpecPage` 或 `InteractiveHtmlSectionSpec`。 |
-| `validate_unit_spec` | 校验单元 spec 的结构、引用和 renderer 契约。 |
-| `repair_unit_spec` | 单元 spec 校验失败后，最多执行一次 LLM repair。 |
-| `fallback_unit_spec` | `allow_fallback=true` 时生成 deterministic fallback spec。 |
-| `collect_unit_required_elements` | 收集当前单元声明的图片或 mindmap 需求；`interactive_html` 当前为空。 |
-| `dispatch_element_generation` | 旧串行路径中的 LangGraph Send 分发节点，当前主线已由 `generate_units_parallel` 在 worker 内直接生成元素。 |
-| `generate_image_element` | 调用图片服务生成 `ImageElement`。 |
-| `generate_mindmap_element` | 生成 `MindmapElement`。 |
-| `merge_unit_elements` | 合并元素生成结果。 |
-| `validate_unit` | 校验当前单元的 spec + elements 闭合性。 |
-| `render_unit` | 生成单元级 render fragment。`interactive_html` 在此阶段生成 `InteractiveHtmlRenderedUnit`。 |
-| `repair_render_unit` | 当前只支持 `interactive_html` 的单元渲染修复。 |
-| `fallback_render_unit` | 当前只支持 `interactive_html` 的 fallback 单元渲染。 |
-| `publish_unit_render` | 写入 `unit_render_ready` stream event；并发主线会按 outline 顺序合并事件，接口返回仍可按 unit order 展示。 |
-| `merge_unit_result` | 将当前单元结果写入 `unit_results`，推进到下一个单元。 |
-| `assemble_content_spec` | 汇总所有单元，组装 `LectureSpec`、`SlideDeckSpec` 或 `InteractiveHtmlSpec`。 |
-| `validate_content` | 校验最终内容 spec。 |
-| `lecture_renderer` | 将 `LectureSpec` 转为 `LectureRenderModel`。 |
-| `slide_renderer` | 将 `SlideDeckSpec` 转为 `SlideRenderModel`。 |
-| `interactive_html_renderer` | 将已渲染 section 汇总成 `InteractiveHtmlRenderModel`。 |
-| `finalize_task` | 标记任务完成，写入最终进度。 |
-| `fail_task` | 标记任务失败，写入错误信息。 |
+| 任务状态 | 含义与后续操作 |
+| --- | --- |
+| `completed` | 所需章节和完整校验通过，或整篇路径成功；可以预览、导出或重新生成指定章节。失败图片占位仍通过资源列表展示。 |
+| `partial_failed` | 当前必需章节仍有失败或未完成；查看成功内容，继续失败章节，或重新生成指定章节。 |
+| `failed` | 大纲、整篇生成或最终完整校验失败；有效章节都存在时，可重试最终组装。 |
+| `interrupted` | 生成进程中断；读取已保存章节阶段后主动继续。 |
+| `queued / running` | 等待或执行；同任务暂时不能提交其他修改操作。 |
 
-## 5. interactive_html 生成路径
+章节尝试失败时，已有成功章节和上次完整预览保留。当前局部预览使用每章最近成功发布的结果，章节面板明确指出旧内容；当前任务未完成时，三类章节内容禁止新导出。新完整规格和预览仅在最终校验成功后替换。
 
-`interactive_html` 采用 unit-loop，但单元内部的设计与 lecture / slide 不同。它的核心拆分是：
+章节恢复、重新生成、最终组装重试、素材重试共用数据库的同任务操作资格检查；重复请求返回 409。资源重试成功会同步章节执行状态、已发布章节、查询数据及预览，重新计算任务结果，并清除过期导出记录。历史章节尝试的失败资源在新版本发布后退出当前列表。
 
-```text
-OutlineUnit
-  ↓
-InteractiveHtmlSectionSpec
-  ├─ teaching_flow：教学块序列，只描述教学目标和互动占位
-  ├─ interaction_specs：四类 P0 互动规格
-  ├─ concepts / citations
-  ↓
-render_unit
-  ├─ InteractionTemplateRenderer：按模板生成互动 DOM
-  ├─ ExplanationHtmlComposer：LLM 生成非互动讲解 HTML + CSS
-  ├─ UnitHtmlAssembler：按 teaching_flow 顺序组装讲解块与互动块
-  ├─ sanitize_rendered_unit
-  └─ validate_rendered_unit
-  ↓
-InteractiveHtmlRenderedUnit
-  ├─ html_fragment
-  ├─ css_fragment
-  ├─ block_manifest
-  └─ interaction_manifest
-  ↓
-InteractiveHtmlRenderer.assemble
-  ↓
-InteractiveHtmlRenderModel
-```
+素材物理文件包含章节尝试编号或资源重试编号；重新生成失败不会覆盖旧图片、音频。逻辑素材 ID 保持稳定，用来关联正文引用和页面。
 
-### 5.1 Planner 职责
+互动讲义发布重新生成的章节后，预览元数据记录 `regenerated_units`（重新生成章节编号）。前端据此创建新的学习会话并清除当前页面完成标记，旧学习事件保留在原会话中。初次生成时逐章显示内容不会重复创建会话。
 
-`interactive_html_outline.md` 只负责课程内容规划：
-
-- 输出 `Outline`。
-- `content_type` 固定为 `interactive_html`。
-- `unit_type` 固定为 `interactive_section`。
-- 每个 unit 必须有 `retrieval_queries` 和 `source_chunk_ids`。
-- 不指定具体 block 类型。
-- 不规划互动检查点位置。
-- 不指定图片、示例、流程动画、情景教学或练习题。
-
-### 5.2 Unit Spec 职责
-
-`interactive_html_unit_spec.md` 输出 `InteractiveHtmlSectionSpec`，只描述教学设计，不输出 HTML / CSS。
-
-核心字段：
-
-| 字段 | 说明 |
-|---|---|
-| `section_id` | 必须等于当前 outline unit id。 |
-| `title` | 当前 section 标题。 |
-| `learning_goal` | 当前 section 学习目标。 |
-| `narrative_goal` | 当前 unit 的叙事主线。 |
-| `teaching_flow` | 3-7 个教学块，组织讲解、案例、流程、互动、总结。 |
-| `interaction_specs` | P0 四类互动规格，通常 1-2 个互动点。 |
-| `concepts` | 当前 section 涉及的核心概念。 |
-| `citations` | 当前 section 引用来源。 |
-
-当前 P0 互动类型：
-
-| type | event_type | 渲染方式 |
-|---|---|---|
-| `single_choice` | `single_choice_answered` | 模板生成选项按钮和本地反馈区域。 |
-| `multiple_choice` | `multiple_choice_answered` | 模板生成多选按钮、提交按钮和反馈区域。 |
-| `short_answer` | `short_answer_submitted` | 模板生成 textarea、提交按钮和参考要点。 |
-| `scenario_discussion` | `scenario_discussion_submitted` | 模板生成情景卡、textarea、提交按钮和参考要点。 |
-
-### 5.3 单元渲染职责
-
-`render_unit` 对 `InteractiveHtmlSectionSpec` 执行：
-
-1. `InteractionTemplateRenderer.render(...)` 读取 `interaction_specs`，生成稳定互动 HTML。
-2. `ExplanationHtmlComposer.compose(...)` 读取非互动 teaching blocks，调用 LLM 输出 `InteractiveHtmlExplanationRender`。
-3. `UnitHtmlAssembler.assemble(...)` 按 `teaching_flow` 原始顺序合并讲解块和互动块。
-4. `sanitize_rendered_unit(...)` 清洗 HTML / CSS。
-5. `validate_rendered_unit(...)` 校验 DOM、manifest、CSS 作用域和安全约束。
-6. 通过后写入 `render_units` 和 `partial_render_model`。
-
-`ExplanationHtmlComposer` 的 LLM 输出只允许生成非互动教学块：
-
-- 输出 `block_html_map` 和 `css_fragment`。
-- 每个 block value 必须是单个 `<article>` 根节点。
-- 禁止生成 `button`、`input`、`textarea`、`form`。
-- 禁止生成 `data-ih-action` 和 `data-interaction-id`。
-- 禁止完整页面标签、脚本、外链、全局 CSS 选择器。
-- CSS 必须使用 `style_scope_id` 作用域。
-
-### 5.4 修复与 fallback
-
-`interactive_html` 当前有两层修复：
-
-| 阶段 | 节点 | 行为 |
-|---|---|---|
-| unit spec 校验失败 | `repair_unit_spec` | 最多一次 LLM repair，然后回到 `validate_unit_spec`。 |
-| unit spec 校验失败且允许 fallback | `fallback_unit_spec` | 构造 deterministic `InteractiveHtmlSectionSpec`。 |
-| render_unit 传输类错误 | `render_unit` retry | 最多一次 transport retry。 |
-| render_unit 非传输类错误 | `repair_render_unit` | 当前仅支持 interactive_html，重新 compose unit。 |
-| render_unit 失败且允许 fallback | `fallback_render_unit` | 构造 fallback explanation HTML + 互动模板。 |
-
-`allow_fallback` 来自 `generation_options.allow_fallback`。本地演示和课堂 demo 建议开启，真实质量评估时可以关闭以暴露问题。
-
-## 6. direct 生成路径
-
-当前适用内容类型：
-
-- `social_post`
-- `podcast_script`
-
-流程：
-
-```text
-normalize_request
-  ↓
-retrieve_for_planning
-  ↓
-route_generation_mode -> direct
-  ↓
-generate_direct_content
-  ↓
-validate_direct_content
-  ↓
-render_direct_content
-  ↓
-finalize_task
-```
-
-节点职责：
-
-| 节点 | 职责 |
-|---|---|
-| `generate_direct_content` | 根据内容类型调用 direct generator。`social_post` 生成 `SocialPostSpec`，`podcast_script` 生成 `PodcastSpec`。 |
-| `validate_direct_content` | 根据内容类型调用 validator。`social_post` 校验文章结构、引用和图片绑定；`podcast_script` 校验说话人、开场、轮次、TTS 标签和 voice mapping。 |
-| `render_direct_content` | 根据内容类型调用 renderer。`social_post` 输出 HTML、article JSON 和 preview assets；`podcast_script` 输出分段音频、audio manifest 和完整音频。 |
-
-`podcast_script` 渲染时还会写入 `audio_segment_ready` 事件，payload 包含 segment id、speaker、voice、audio URL、状态和 retry count。
-
-`social_post` 图片 slot 使用 `CONTENT_GENERATOR_IMAGE_GENERATION_CONCURRENCY` 做有限并发生成，输出的 `image_assets` 按 slot 顺序保持稳定。`podcast_script` TTS segment 使用 `CONTENT_GENERATOR_TTS_GENERATION_CONCURRENCY` 做有限并发合成，最终 `segments` 和 `audio_assets` 按 segment order 排序。
-
-## 7. 状态模型
-
-workflow 全局状态为 `ContentGenerationState`，关键字段如下：
-
-| 字段 | 说明 |
-|---|---|
-| `request_id` | 当前任务 ID。 |
-| `content_type` | 内容类型。 |
-| `raw_request` | 原始请求。 |
-| `normalized_request` | 标准化后的生成配置。 |
-| `planning_chunks` | planning 阶段检索结果。 |
-| `current_unit_context` | 当前单元检索结果。 |
-| `unit_context_map` | 单元 ID 到检索上下文的映射。 |
-| `outline` | 生成的大纲。 |
-| `pending_unit_ids` | 待生成单元 ID。 |
-| `completed_unit_ids` | 已完成单元 ID。 |
-| `current_unit_id` | 当前单元 ID。 |
-| `current_unit_spec` | 当前单元 spec。 |
-| `current_unit_element_requests` | 当前单元声明的元素请求。 |
-| `unit_results` | 所有单元生成结果。 |
-| `content_spec` | 最终内容 spec。 |
-| `render_units` | 单元级 render snapshot。 |
-| `style_guide` | interactive_html 课程样式指南。 |
-| `partial_render_model` | 局部预览模型。 |
-| `render_model` | 最终完整渲染模型。 |
-| `stream_events` | 前端可消费的流式事件。 |
-| `logs` | workflow 结构化日志。 |
-| `metrics` | 节点耗时、provider token、retry 和 fallback 观测数据。 |
-| `retry_counts` | unit spec / render unit 等节点的 retry 计数。 |
-| `progress` | 当前进度。 |
-| `status` | `queued` / `running` / `completed` / `failed`。 |
-
-## 8. 进度约定
-
-当前进度由 `build_progress(...)` 统一生成。
-
-| stage | percent | 说明 |
-|---|---:|---|
-| `queued` | 0 | 任务已创建。 |
-| `running` / `normalizing` | 5 | 任务开始和请求标准化。 |
-| `retrieving` | 15 | planning 阶段检索。 |
-| `planning` / `validating_outline` | 25 | 大纲生成和校验。 |
-| `initializing_units` | 30 | 初始化单元队列。 |
-| unit loop stages | 30-80 | 单元检索、生成、元素生成、校验、渲染、单元发布。 |
-| `generating_direct_content` | 65 | direct 内容生成。 |
-| `validating_direct_content` | 82 | direct 内容校验。 |
-| `assembling_content` / `validating_content` | 88 | 汇总与整体验证。 |
-| `rendering` | 95 | 最终渲染。 |
-| `completed` / `failed` | 100 | 任务结束。 |
-
-说明：`repairing_render_unit`、`fallback_render_unit` 等细分 stage 当前未在 `_percent_for_stage` 中单独分配百分比，实际进度会通过 `ensure_monotonic_progress(...)` 保持不回退。
-
-## 9. 持久化、引用与观测
-
-`SQLModelTaskRepository.save_state(...)` 仍会保留旧字段兼容读取，但产品态主要数据源已经拆到多张表：
-
-| 数据 | 产品态存储 |
-|---|---|
-| 任务摘要、平台关联、状态、进度 | `content_generation_task` |
-| 大纲、content spec、unit spec、unit render、partial/final render | `content_generation_artifact` |
-| planning 和 unit spec 阶段检索引用 | `content_generation_reference` |
-| stream events | `TaskEventStore` 保存到 `storage/logs/content-generation/{task_id}.events.json`；路径随日志配置变化 |
-| 查询及生成调用用量 | `retrieval_record`、大纲等产物中的实际调用记录；工作流日志与调试快照补充排查，`/metrics` 兼容接口当前返回空列表 |
-| 资源状态 | `content_generation_asset` 与渲染产物保存失败原因及重试状态 |
-| 学习会话和事件 | `interactive_learning_session`、`interactive_learning_event` |
-| 图片、音频、导出文件 | 本地文件存储与 `manifest.json` |
-
-写入时机：
-
-| 阶段 | artifact/reference/metric |
-|---|---|
-| `plan_outline` 后 | 写入 `outline` artifact；planning chunks 写入 `reference(stage=planning)`。 |
-| `generate_units_parallel` 合并后 | 每个 unit 写入 `unit_spec`、`unit_render` artifact；unit 检索 chunks 写入 `reference(stage=unit_spec, unit_id=...)`。 |
-| unit render 完成后 | 写入 `unit_render_ready` event；更新 `partial_render` artifact。 |
-| `assemble_content_spec` 后 | 写入 `content_spec` artifact。 |
-| 最终 renderer 后 | 写入 `final_render` artifact，并更新任务 `preview_url`。 |
-| 每个 graph update | 保存任务进度、产物和累计事件文件；节点及供应商观测同时进入工作流日志或调试快照。 |
-
-本地 `storage/debug_workflow/{task_id}` 仍会保存 JSON 调试快照，只用于开发排障；产物和引用查询以数据库为准，事件从持久事件文件读取；不要依赖已移除的旧指标表。
-
-前端可以通过以下接口读取这些状态：
-
-```text
-GET /api/content-generation/tasks/{task_id}
-GET /api/content-generation/tasks/{task_id}/events
-GET /api/content-generation/tasks/{task_id}/preview/partial
-GET /api/content-generation/tasks/{task_id}/units
-GET /api/content-generation/tasks/{task_id}/units/{unit_id}/preview
-GET /api/content-generation/tasks/{task_id}/preview
-GET /api/content-generation/tasks/{task_id}/artifacts
-GET /api/content-generation/tasks/{task_id}/outline
-GET /api/content-generation/tasks/{task_id}/references
-GET /api/content-generation/tasks/{task_id}/units/{unit_id}/references
-GET /api/content-generation/tasks/{task_id}/metrics
-```
-
-外部应用可通过 `platform_log_id`、`platform_user_id`、`platform_session_id` 关联任务。LearnCraft 保存这些标识，不建立跨库外键，也不限定外部会话只能关联一个产物。接入方式见[集成契约](../../docs/reference/platform-contract.md)。
-
-## 10. 扩展新内容类型的步骤
-
-新增内容类型建议按以下顺序实现：
-
-1. 在 `app/schemas/base.py` 中确认 `ContentType` 枚举。
-2. 新增 spec schema 和 render model schema。
-3. 在 `app/content_types/` 新建 profile 并注册到 `registry.py`。
-4. 明确使用 `unit_loop` 或 `direct`。
-5. 编写 planner / generator / reviewer prompt。
-6. 实现 generator。
-7. 实现 validator。
-8. 实现 renderer 或 unit-level composer。
-9. 如需导出，实现 exporter 并接入 `workflows/routers.py`。
-10. 增加 API、schema、workflow、prompt、validator、renderer 和 exporter 测试。
-11. 导出 JSON Schema，并与前端对齐字段契约。
-
-## 11. 开发约定
-
-- workflow 节点只处理当前节点职责，避免跨层写 exporter 逻辑。
-- generator 输出必须是 schema 实例或可被 schema 校验的 dict。
-- validator 发现不可渲染结构时应阻断后续 renderer。
-- `interactive_html` 的 Unit Spec 不包含 HTML / CSS，HTML/CSS 只在 unit render 阶段产生。
-- `interactive_html` 的互动控件由模板生成，LLM 只生成非互动讲解区 HTML/CSS。
-- 常规 renderer 不调用 LLM；`interactive_html` 的 `ExplanationHtmlComposer` 是当前例外，调用 LLM 生成受限的讲解片段。
-- exporter 不重新生成内容，只负责将 render model 落盘。
-- 任务进度、事件和日志应在关键节点持续更新。
-- 并发节点必须使用单元隔离 state，再按 `unit_order` 合并主 state；不要在 worker 间共享 `current_unit_*` 游标。
-- 新增字段后同步更新 Pydantic schema、JSON Schema、API 文档和前端类型。
+完整接口和响应规则见项目级 [对外集成契约](../../docs/reference/platform-contract.md)，实际验收见 [质量升级验收记录](../../docs/quality-upgrade-verification.md)。

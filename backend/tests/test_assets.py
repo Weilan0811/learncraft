@@ -90,111 +90,12 @@ def test_unknown_asset_returns_404() -> None:
     assert response.status_code == 404
 
 
-def test_content_generation_persists_downloadable_image_asset() -> None:
-    create_response = client.post(
-        "/api/content-generation/tasks",
-        json={
-            "content_type": "lecture",
-            "topic": "人工智能基础导论",
-            "user_prompt": "生成一份讲义",
-        },
-    )
-
-    assert create_response.status_code == 201
-    task_id = create_response.json()["task_id"]
-    wait_for_completed_task(task_id)
-    preview_response = client.get(f"/api/content-generation/tasks/{task_id}/preview")
-    blocks = preview_response.json()["render_model"]["sections"][0]["render_blocks"]
-    image_block = next(block for block in blocks if block["type"] == "image")
-
-    asset_id = image_block["asset_url"].split("/api/assets/", 1)[1].split("/", 1)[0]
-    asset_response = client.get(f"/api/assets/{asset_id}")
-    assert asset_response.status_code == 200
-    asset = asset_response.json()
-    assert image_block["asset_url"] == asset["url"]
-    assert asset["asset_id"] != "img_stub"
-    assert asset["kind"] == "image"
-    assert asset["content_type"] == "image/svg+xml"
-
-    download_response = client.get(asset["url"])
-    assert download_response.status_code == 200
-    assert download_response.headers["content-type"].startswith("image/svg+xml")
-    assert b"<svg" in download_response.content
 
 
-def test_pdf_export_persists_real_downloadable_asset() -> None:
-    create_response = client.post(
-        "/api/content-generation/tasks",
-        json={
-            "content_type": "lecture",
-            "topic": "人工智能基础导论",
-            "user_prompt": "生成一份讲义",
-        },
-    )
-    task_id = create_response.json()["task_id"]
-    wait_for_completed_task(task_id)
-
-    export_response = client.post(f"/api/content-generation/tasks/{task_id}/export", json={"export_type": "pdf"})
-
-    assert export_response.status_code == 200
-    exported = export_response.json()
-    assert exported["file_url"].startswith("/api/assets/")
-    assert exported["file_url"].endswith("/download")
-
-    download_response = client.get(exported["file_url"])
-    assert download_response.status_code == 200
-    assert download_response.headers["content-type"].startswith("application/pdf")
-    assert download_response.content.startswith(b"%PDF-")
 
 
-def test_slide_json_export_persists_valid_json_asset() -> None:
-    create_response = client.post(
-        "/api/content-generation/tasks",
-        json={
-            "content_type": "slide_deck",
-            "topic": "人工智能基础导论",
-            "user_prompt": "生成一份 Slide",
-        },
-    )
-    task_id = create_response.json()["task_id"]
-    wait_for_completed_task(task_id)
-
-    export_response = client.post(
-        f"/api/content-generation/tasks/{task_id}/export",
-        json={"export_type": "slide_json"},
-    )
-
-    assert export_response.status_code == 200
-    download_response = client.get(export_response.json()["file_url"])
-    payload = download_response.json()
-    assert payload["render_type"] == "slide_deck"
-    assert payload["pages"][0]["version"] == "scenekit.slide/v1"
 
 
-def test_image_assets_export_writes_zip_manifest() -> None:
-    create_response = client.post(
-        "/api/content-generation/tasks",
-        json={
-            "content_type": "lecture",
-            "topic": "人工智能基础导论",
-            "user_prompt": "生成一份讲义",
-        },
-    )
-    task_id = create_response.json()["task_id"]
-    wait_for_completed_task(task_id)
-
-    export_response = client.post(
-        f"/api/content-generation/tasks/{task_id}/export",
-        json={"export_type": "image_assets"},
-    )
-
-    assert export_response.status_code == 200
-    zip_asset = client.get(export_response.json()["file_url"])
-    assert zip_asset.status_code == 200
-    with zipfile.ZipFile(BytesIO(zip_asset.content)) as archive:
-        assert "manifest.json" in archive.namelist()
-        manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
-    assert manifest["assets"][0]["asset_id"].startswith("image_")
 
 
 def test_get_exporter_routes_by_explicit_export_type() -> None:
@@ -236,3 +137,15 @@ def test_exporters_persist_expected_formats() -> None:
 
     assert storage.read_bytes(pdf.metadata["asset_id"]).startswith(b"%PDF-")
     assert json.loads(storage.read_bytes(slide.metadata["asset_id"]).decode("utf-8"))["title"] == "Deck"
+
+
+def test_asset_endpoint_serves_real_stored_svg_bytes():
+    storage = LocalStorageService()
+    record = storage.save_bytes(f"quality_asset_{uuid4().hex[:12]}", "transaction.svg",
+        b'<svg xmlns="http://www.w3.org/2000/svg"><text>Transaction</text></svg>', "image/svg+xml", "image")
+    metadata = client.get(f"/api/assets/{record.asset_id}")
+    assert metadata.status_code == 200
+    download = client.get(record.url)
+    assert download.status_code == 200
+    assert download.content == storage.read_bytes(record.asset_id)
+    assert download.headers["content-type"].startswith("image/svg+xml")

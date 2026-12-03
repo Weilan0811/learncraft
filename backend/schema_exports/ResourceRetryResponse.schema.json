@@ -1,0 +1,30 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "resource_id": {
+      "title": "Resource Id",
+      "type": "string"
+    },
+    "status": {
+      "const": "retrying",
+      "default": "retrying",
+      "title": "Status",
+      "type": "string"
+    },
+    "retry_count": {
+      "default": 0,
+      "title": "Retry Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "task_id",
+    "resource_id"
+  ],
+  "title": "ResourceRetryResponse",
+  "type": "object"
+}

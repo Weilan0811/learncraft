@@ -14,7 +14,7 @@ from app.schemas.learning import CreateSessionRequest, LearningEventPayload, Sub
 from app.schemas.outline import Outline
 from app.schemas.request import ContentGenerationRequest
 from app.schemas.specs.interactive_html import InteractiveHtmlSectionSpec
-from app.schemas.state import ContentGenerationState, RenderUnitSnapshot, UnitGenerationResult
+from app.schemas.state import GenerationContext, ContentGenerationState, RenderUnitSnapshot, UnitExecutionState, PublishedUnit
 from app.services.adaptive_brief_service import AdaptiveBriefService, load_lesson_context
 from app.services.artifact_repository import ArtifactRepository
 from app.services.learning_repository import SQLModelLearningRepository
@@ -53,24 +53,23 @@ def lesson_state(saved_lesson):
         render_fragment=snapshot["final_render"]["render_model"]["sections"][0],
     )
     return ContentGenerationState(
-        request_id=snapshot["task_id"], content_type=request.content_type, topic=request.topic,
-        user_prompt=request.user_prompt, raw_request=request.model_dump(mode="json"),
-        normalized_request=request.generation_options.model_dump(mode="json"),
-        outline=Outline.model_validate(snapshot["outline"]), pending_unit_ids=[section.section_id],
-        unit_results={section.section_id: UnitGenerationResult(unit_id=section.section_id, unit_spec=section)},
-        render_units={section.section_id: unit},
+        request_id=snapshot["task_id"], status=TaskStatus.completed,
+        context=GenerationContext(request=request, normalized_request=request.generation_options.model_dump(mode="json"), outline=Outline.model_validate(snapshot["outline"])),
+        unit_states={section.section_id: UnitExecutionState(unit_id=section.section_id, order=1, unit_spec=section,
+                                                          render_snapshot=unit, status="completed", completed_stage="publish", next_stage=None)},
+        published_units={section.section_id: PublishedUnit(unit_id=section.section_id, order=1, published_attempt=1, unit_spec=section, render_snapshot=unit)},
     )
 
 
 def test_partial_answers_survive_final_render_restart_and_export(saved_lesson, lesson_state, tmp_path) -> None:
     snapshot, repository, database_url = saved_lesson
     state = lesson_state
-    state.partial_render_model = _build_partial_render_model(state, state.render_units)
+    state.partial_render_model = _build_partial_render_model(state, {key: published.render_snapshot for key, published in state.published_units.items()})
     repository.save_unit_snapshot(state.request_id, state)
     partial_id = state.partial_render_model.lesson_id
     learning = LearningService(SQLModelLearningRepository(repository.engine))
     session = learning.create_session(partial_id, CreateSessionRequest())
-    section = next(iter(state.unit_results.values())).unit_spec
+    section = next(iter(state.published_units.values())).unit_spec
     interaction = section.interaction_specs[0]
     answer = next(option for option in interaction.options if option.is_correct is False)
     learning.submit_event(partial_id, session.session_id, SubmitEventRequest(
@@ -81,7 +80,7 @@ def test_partial_answers_survive_final_render_restart_and_export(saved_lesson, l
 
     state.content_spec = assemble_content_spec(state)["content_spec"]
     state.render_model = interactive_html_renderer(state)["render_model"]
-    repository.save_state(state.request_id, state)
+    repository.save_state(state.request_id, state, changed_unit_ids=state.unit_states)
     repository.engine.dispose()
 
     restarted = SQLModelTaskRepository(database_url)
@@ -189,8 +188,8 @@ def test_partial_render_supplies_context_and_weak_concepts(saved_lesson, lesson_
     snapshot, repository, _ = saved_lesson
     state = lesson_state
     state.status = TaskStatus(task_status)
-    state.partial_render_model = _build_partial_render_model(state, state.render_units)
-    repository.save_state(state.request_id, state)
+    state.partial_render_model = _build_partial_render_model(state, {key: published.render_snapshot for key, published in state.published_units.items()})
+    repository.save_state(state.request_id, state, changed_unit_ids=state.unit_states)
     spec_artifact = repository.get_latest_artifact(state.request_id, "content_spec")
     final_artifact = repository.get_latest_artifact(state.request_id, "final_render")
     with Session(repository.engine) as session:
@@ -208,7 +207,7 @@ def test_partial_render_supplies_context_and_weak_concepts(saved_lesson, lesson_
         session.commit()
 
     lesson_id = state.partial_render_model.lesson_id
-    section = next(iter(state.unit_results.values())).unit_spec
+    section = next(iter(state.published_units.values())).unit_spec
     interaction = section.interaction_specs[0]
     answer = next(option for option in interaction.options if option.is_correct is False)
     learning = LearningService(SQLModelLearningRepository(repository.engine))
@@ -235,7 +234,7 @@ def test_partial_render_supplies_context_and_weak_concepts(saved_lesson, lesson_
 @pytest.mark.parametrize("difficulty", ["intermediate", "advanced"])
 def test_assembly_preserves_requested_difficulty(lesson_state, difficulty) -> None:
     state = lesson_state
-    state.normalized_request["difficulty"] = difficulty
+    state.context.normalized_request["difficulty"] = difficulty
 
     spec = assemble_content_spec(state)["content_spec"]
 

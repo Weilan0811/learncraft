@@ -1,0 +1,601 @@
+{
+  "$defs": {
+    "AttachmentDoc": {
+      "additionalProperties": false,
+      "description": "A user-supplied material attached to one generation task.\n\nPlain markdown/text content for now (no multipart upload); the material is\nchunked into the task's own retrieval namespace and can be searched on its\nown (materials_only) or fused with the platform KB (fused).",
+      "properties": {
+        "filename": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Filename",
+          "type": "string"
+        },
+        "content": {
+          "maxLength": 200000,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        }
+      },
+      "required": [
+        "filename",
+        "content"
+      ],
+      "title": "AttachmentDoc",
+      "type": "object"
+    },
+    "ContentGenerationRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "content_type": {
+          "enum": [
+            "lecture",
+            "slide_deck",
+            "social_post",
+            "podcast_script",
+            "interactive_html",
+            "video_script",
+            "project_task",
+            "quiz_pack",
+            "learning_path"
+          ],
+          "title": "Content Type",
+          "type": "string"
+        },
+        "topic": {
+          "minLength": 1,
+          "title": "Topic",
+          "type": "string"
+        },
+        "user_prompt": {
+          "minLength": 1,
+          "title": "User Prompt",
+          "type": "string"
+        },
+        "system_prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "System Prompt"
+        },
+        "knowledge_base_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Knowledge Base Ids",
+          "type": "array"
+        },
+        "attachments": {
+          "items": {
+            "$ref": "#/$defs/AttachmentDoc"
+          },
+          "title": "Attachments",
+          "type": "array"
+        },
+        "kb_mode": {
+          "default": "platform",
+          "enum": [
+            "platform",
+            "materials_only",
+            "fused"
+          ],
+          "title": "Kb Mode",
+          "type": "string"
+        },
+        "generation_options": {
+          "$ref": "#/$defs/GenerationOptions"
+        },
+        "generation_options_fields_set": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Generation Options Fields Set",
+          "type": "array"
+        }
+      },
+      "required": [
+        "content_type",
+        "topic",
+        "user_prompt"
+      ],
+      "title": "ContentGenerationRequest",
+      "type": "object"
+    },
+    "GenerationOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "default": "zh-CN",
+          "title": "Language",
+          "type": "string"
+        },
+        "audience": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audience"
+        },
+        "difficulty": {
+          "default": "introductory",
+          "enum": [
+            "introductory",
+            "intermediate",
+            "advanced"
+          ],
+          "title": "Difficulty",
+          "type": "string"
+        },
+        "style": {
+          "default": "educational",
+          "title": "Style",
+          "type": "string"
+        },
+        "duration_minutes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Minutes"
+        },
+        "section_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section Count"
+        },
+        "slide_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slide Count"
+        },
+        "max_section_count": {
+          "default": 8,
+          "title": "Max Section Count",
+          "type": "integer"
+        },
+        "max_slide_count": {
+          "default": 12,
+          "title": "Max Slide Count",
+          "type": "integer"
+        },
+        "output_depth": {
+          "default": "standard",
+          "enum": [
+            "brief",
+            "standard",
+            "detailed"
+          ],
+          "title": "Output Depth",
+          "type": "string"
+        },
+        "image_style": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image Style"
+        },
+        "citation_policy": {
+          "default": "light",
+          "enum": [
+            "none",
+            "light",
+            "strict"
+          ],
+          "title": "Citation Policy",
+          "type": "string"
+        },
+        "allow_fallback": {
+          "default": false,
+          "title": "Allow Fallback",
+          "type": "boolean"
+        },
+        "slide_theme": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slide Theme"
+        },
+        "speaker_notes": {
+          "default": true,
+          "title": "Speaker Notes",
+          "type": "boolean"
+        },
+        "pdf_options": {
+          "additionalProperties": true,
+          "title": "Pdf Options",
+          "type": "object"
+        }
+      },
+      "title": "GenerationOptions",
+      "type": "object"
+    },
+    "Outline": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "content_type": {
+          "enum": [
+            "lecture",
+            "slide_deck",
+            "social_post",
+            "podcast_script",
+            "interactive_html",
+            "video_script",
+            "project_task",
+            "quiz_pack",
+            "learning_path"
+          ],
+          "title": "Content Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "audience": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audience"
+        },
+        "learning_objectives": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Learning Objectives",
+          "type": "array"
+        },
+        "units": {
+          "items": {
+            "$ref": "#/$defs/OutlineUnit"
+          },
+          "title": "Units",
+          "type": "array"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/$defs/OutlineSection"
+          },
+          "title": "Sections",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "content_type",
+        "title"
+      ],
+      "title": "Outline",
+      "type": "object"
+    },
+    "OutlineSection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "goal": {
+          "title": "Goal",
+          "type": "string"
+        },
+        "key_points": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Key Points",
+          "type": "array"
+        },
+        "estimated_minutes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimated Minutes"
+        },
+        "assessment_points": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assessment Points",
+          "type": "array"
+        },
+        "citations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "goal"
+      ],
+      "title": "OutlineSection",
+      "type": "object"
+    },
+    "OutlineUnit": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "order": {
+          "title": "Order",
+          "type": "integer"
+        },
+        "unit_type": {
+          "enum": [
+            "section",
+            "slide",
+            "interactive_section"
+          ],
+          "title": "Unit Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "goal": {
+          "title": "Goal",
+          "type": "string"
+        },
+        "core_message": {
+          "title": "Core Message",
+          "type": "string"
+        },
+        "key_points": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Key Points",
+          "type": "array"
+        },
+        "visual_strategy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visual Strategy"
+        },
+        "module_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Module Type"
+        },
+        "retrieval_queries": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Retrieval Queries",
+          "type": "array"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "order",
+        "unit_type",
+        "title",
+        "goal",
+        "core_message"
+      ],
+      "title": "OutlineUnit",
+      "type": "object"
+    },
+    "RetrievalStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "default": "disabled",
+          "enum": [
+            "disabled",
+            "ok",
+            "empty",
+            "failed"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "chunk_count": {
+          "default": 0,
+          "title": "Chunk Count",
+          "type": "integer"
+        },
+        "message": {
+          "default": "知识库检索当前已关闭，未使用知识库资料。",
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "title": "RetrievalStatus",
+      "type": "object"
+    },
+    "RetrievedChunk": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_title": {
+          "title": "Source Title",
+          "type": "string"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "score": {
+          "default": 1.0,
+          "title": "Score",
+          "type": "number"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "source_title",
+        "content"
+      ],
+      "title": "RetrievedChunk",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "request": {
+      "$ref": "#/$defs/ContentGenerationRequest"
+    },
+    "normalized_request": {
+      "additionalProperties": true,
+      "title": "Normalized Request",
+      "type": "object"
+    },
+    "outline": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Outline"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "planning_query_plan": {
+      "additionalProperties": true,
+      "title": "Planning Query Plan",
+      "type": "object"
+    },
+    "planning_chunks": {
+      "items": {
+        "$ref": "#/$defs/RetrievedChunk"
+      },
+      "title": "Planning Chunks",
+      "type": "array"
+    },
+    "planning_retrieval_record": {
+      "additionalProperties": true,
+      "title": "Planning Retrieval Record",
+      "type": "object"
+    },
+    "retrieval_status": {
+      "$ref": "#/$defs/RetrievalStatus"
+    },
+    "style_guide": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Style Guide"
+    }
+  },
+  "required": [
+    "request"
+  ],
+  "title": "GenerationContext",
+  "type": "object"
+}

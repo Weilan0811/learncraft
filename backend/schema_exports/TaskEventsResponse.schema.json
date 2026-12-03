@@ -16,6 +16,8 @@
             "task_started",
             "outline_ready",
             "unit_started",
+            "unit_failed",
+            "unit_retry_started",
             "unit_spec_ready",
             "element_ready",
             "unit_render_ready",
@@ -23,7 +25,8 @@
             "direct_spec_ready",
             "direct_render_ready",
             "task_completed",
-            "task_failed"
+            "task_failed",
+            "task_partial_failed"
           ],
           "title": "Type",
           "type": "string"

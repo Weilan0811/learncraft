@@ -10,7 +10,7 @@ from app.schemas.outline import Outline, OutlineUnit
 from app.schemas.render import LectureRenderModel, LectureRenderSection, RenderBlock
 from app.schemas.request import ContentGenerationRequest
 from app.schemas.specs import LectureSection, LectureSpec, TextBlock
-from app.schemas.state import ContentGenerationState, RetrievedChunk, TaskStreamEvent
+from app.schemas.state import ContentGenerationState, GenerationContext, RetrievedChunk, TaskStreamEvent
 from app.services.task_repository import SQLModelTaskRepository
 
 from tests.test_task_persistence import sqlite_url
@@ -56,9 +56,7 @@ def _state_with_core_artifacts(task_id: str) -> ContentGenerationState:
     )
     return ContentGenerationState(
         request_id=task_id,
-        content_type="lecture",
-        topic="AI basics",
-        user_prompt="Generate a lecture",
+        context=GenerationContext(request=ContentGenerationRequest(content_type="lecture", topic="AI basics", user_prompt="Generate a lecture"),
         planning_chunks=[
             RetrievedChunk(
                 id="chunk_1",
@@ -69,7 +67,7 @@ def _state_with_core_artifacts(task_id: str) -> ContentGenerationState:
                 metadata={"knowledge_base_id": "kb_ai"},
             )
         ],
-        outline=outline,
+        outline=outline),
         content_spec=content_spec,
         render_model=render_model,
         stream_events=[

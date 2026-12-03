@@ -7,7 +7,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.core.telemetry import record_provider_call
 from app.services.llm.base import LLMGenerationError, StructuredModel
-from app.services.llm.schema_contract import build_schema_instruction, format_parse_error
+from app.services.llm.schema_contract import build_schema_instruction, build_repair_prompt, format_parse_error
 
 
 class StubLLMService:
@@ -67,24 +67,11 @@ class OpenAICompatibleLLMService:
         content = self._chat_with_schema(prompt=prompt, schema=schema)
         try:
             return self._parse_content(content, schema)
-        except (json.JSONDecodeError, ValidationError, TypeError):
-            return self._repair_and_parse(content, schema)
+        except (json.JSONDecodeError, ValidationError, TypeError) as exc:
+            return self._repair_and_parse(content, schema, prompt, exc)
 
-    def _repair_and_parse(self, content: str, schema: type[StructuredModel]) -> StructuredModel:
-        if self.repair_prompt_language == "en":
-            repair_prompt = (
-                "Please fix the content below to be strict JSON that must conform to the given JSON Schema. "
-                "Do not output Markdown, do not output explanations, only output JSON.\n\n"
-                f"JSON Schema:\n{build_schema_instruction(schema)}\n\n"
-                f"Original content:\n{content}"
-            )
-        else:
-            repair_prompt = (
-                "请把下面内容修复为严格 JSON，且必须符合给定 JSON Schema。"
-                "不要输出 Markdown，不要输出解释，只输出 JSON。\n\n"
-                f"JSON Schema:\n{build_schema_instruction(schema)}\n\n"
-                f"原始内容:\n{content}"
-            )
+    def _repair_and_parse(self, content: str, schema: type[StructuredModel], prompt: str, validation_error: Exception) -> StructuredModel:
+        repair_prompt = build_repair_prompt(content, schema, prompt, validation_error, self.repair_prompt_language)
         repaired = self._chat_with_schema(prompt=repair_prompt, schema=schema)
         try:
             return self._parse_content(repaired, schema)

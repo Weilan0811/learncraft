@@ -1,0 +1,178 @@
+{
+  "date": "2026-12-03",
+  "backend_tests": "287 passed",
+  "frontend_build": "passed",
+  "api": {
+    "http_creation": "task_464a2c0c4c9d",
+    "unit_regeneration": {
+      "task_id": "task_c50e2017f177",
+      "unit_id": "section-3",
+      "unchanged_units": 3,
+      "published_attempt": 3
+    },
+    "finalization_retry": {
+      "task_id": "task_c50e2017f177",
+      "additional_model_calls": 0
+    },
+    "exports": [
+      {
+        "content_type": "lecture",
+        "export_type": "pdf",
+        "bytes": 7312480
+      },
+      {
+        "content_type": "lecture",
+        "export_type": "markdown",
+        "bytes": 9561
+      },
+      {
+        "content_type": "lecture",
+        "export_type": "html",
+        "bytes": 8448661
+      },
+      {
+        "content_type": "lecture",
+        "export_type": "image_assets",
+        "bytes": 5205022
+      },
+      {
+        "content_type": "slide_deck",
+        "export_type": "slide_json",
+        "bytes": 8605
+      },
+      {
+        "content_type": "slide_deck",
+        "export_type": "image_assets",
+        "bytes": 998163
+      },
+      {
+        "content_type": "interactive_html",
+        "export_type": "html",
+        "bytes": 66681
+      },
+      {
+        "content_type": "social_post",
+        "export_type": "html",
+        "bytes": 14324
+      },
+      {
+        "content_type": "social_post",
+        "export_type": "image_assets",
+        "bytes": 5771463
+      },
+      {
+        "content_type": "podcast_script",
+        "export_type": "markdown",
+        "bytes": 1546
+      },
+      {
+        "content_type": "podcast_script",
+        "export_type": "audio",
+        "bytes": 924524
+      }
+    ]
+  },
+  "resources": [
+    {
+      "content_type": "lecture",
+      "task_id": "task_c50e2017f177",
+      "resource_id": "task_c50e2017f177:lecture_section-3-image_a1",
+      "execution_attempt": 2,
+      "status": "completed"
+    },
+    {
+      "content_type": "social_post",
+      "task_id": "task_c9e7eb285f6a",
+      "resource_id": "task_c9e7eb285f6a:social_task_c9e7eb285f6a_cover",
+      "execution_attempt": 2,
+      "status": "completed"
+    },
+    {
+      "content_type": "podcast_script",
+      "task_id": "task_617ac835234e",
+      "resource_id": "task_617ac835234e:podcast_task_617ac835234e_001",
+      "execution_attempt": 2,
+      "status": "completed"
+    }
+  ],
+  "interruption": {
+    "task_id": "task_3af52ae18df1",
+    "status": "completed",
+    "spec_calls_before": 1,
+    "spec_calls_after": 1,
+    "published_attempt": 4
+  },
+  "additional": {
+    "chapter_concurrency": {
+      "configured": 3,
+      "observed_maximum": 3,
+      "fourth_started_before_first_three_all_finished": true,
+      "timeline": [
+        {
+          "type": "unit_started",
+          "unit_id": "section-1",
+          "time": "2026-12-03T17:45:45.166932+08:00"
+        },
+        {
+          "type": "unit_started",
+          "unit_id": "section-2",
+          "time": "2026-12-03T17:45:45.168459+08:00"
+        },
+        {
+          "type": "unit_started",
+          "unit_id": "section-3",
+          "time": "2026-12-03T17:45:45.171026+08:00"
+        },
+        {
+          "type": "unit_render_ready",
+          "unit_id": "section-3",
+          "time": "2026-12-03T17:46:22.090747+08:00"
+        },
+        {
+          "type": "unit_started",
+          "unit_id": "section-4",
+          "time": "2026-12-03T17:46:22.090948+08:00"
+        },
+        {
+          "type": "unit_render_ready",
+          "unit_id": "section-2",
+          "time": "2026-12-03T17:46:29.62037+08:00"
+        },
+        {
+          "type": "unit_render_ready",
+          "unit_id": "section-1",
+          "time": "2026-12-03T17:46:53.731823+08:00"
+        },
+        {
+          "type": "unit_render_ready",
+          "unit_id": "section-4",
+          "time": "2026-12-03T17:47:05.270264+08:00"
+        }
+      ]
+    },
+    "interactive_session_revision": {
+      "task_id": "task_52776e400311",
+      "published_attempt": 2,
+      "sessions": [
+        {
+          "session_id": "session_11d1fb8b5056",
+          "events": 1
+        },
+        {
+          "session_id": "session_d960fd99d85a",
+          "events": 0
+        },
+        {
+          "session_id": "session_fee7675956f9",
+          "events": 0
+        },
+        {
+          "session_id": "session_7f90e3012c6e",
+          "events": 0
+        }
+      ],
+      "old_answers_retained_in_previous_session": true,
+      "new_session_event_count": 0
+    }
+  }
+}

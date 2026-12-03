@@ -35,6 +35,11 @@ def test_image_update_persists_draft_published_and_preview_together(tmp_path, dr
     published.render_snapshot.render_fragment = LectureRenderer().render_unit(published.unit_spec, [element]).model_dump(mode="json")
     state = state.model_copy(update=finalize_units(state))
     repository.save_state(task.task_id, state, changed_unit_ids=state.unit_states)
+    repository.update_task(task.task_id, progress={"export_files": [{"type": "html", "url": old.url}]})
+    from app.services.artifact_repository import ArtifactRepository
+    with Session(repository.engine) as session:
+        ArtifactRepository(session).upsert_artifact(task.task_id, "export_manifest", {"files": [old.url]})
+        session.commit()
     if draft_attempt == 2:
         draft = storage.save_bytes("new_draft", "draft.svg", b'<svg xmlns="http://www.w3.org/2000/svg"><circle r="10"/></svg>', "image/svg+xml", "image")
         unit = state.unit_states["unit_1"]
@@ -59,6 +64,9 @@ def test_image_update_persists_draft_published_and_preview_together(tmp_path, dr
         assert restored.published_units["unit_1"].elements[element.id].asset_url == new.url
         assert restored.render_model.sections[0].render_blocks[-1].asset_url == new.url
         assert not list_failed_resources(repository, task.task_id).resources
+        assert not repository.get_task(task.task_id).progress.get("export_files")
+        manifest = repository.get_latest_artifact(task.task_id, "export_manifest")
+        assert manifest is None or manifest.payload == {"files": []}
         assert storage.read_bytes(old.asset_id) != storage.read_bytes(new.asset_id)
     finally:
         repository.engine.dispose()

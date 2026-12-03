@@ -73,6 +73,9 @@ def _build_partial_render_model(state: ContentGenerationState, render_units: dic
             title=state.context.outline.title if state.context.outline else state.context.request.topic,
             rendered_units=rendered_units,
             style_guide=style_guide,
+            meta={"regenerated_units": {key: published.published_attempt
+                                        for key, published in state.published_units.items()
+                                        if published.published_attempt > 1}},
         )
     sections = [LectureRenderSection.model_validate(snapshot.render_fragment) for snapshot in ordered if snapshot.status == "rendered"]
     spec = LectureSpec(

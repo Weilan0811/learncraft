@@ -4,7 +4,9 @@ from app.schemas.learning import CreateSessionRequest, LearningEventPayload, Sub
 from app.schemas.render.interactive_html import InteractiveHtmlRenderModel, InteractiveHtmlRenderedUnit
 from app.schemas.render.social_post import SocialPostRenderModel
 from app.schemas.specs.interactive_html import InteractiveHtmlMeta, InteractiveHtmlSectionSpec, InteractiveHtmlSpec, InteractiveHtmlTeachingBlock
-from app.services.learning_service import InMemoryLearningService
+from app.services.learning_service import LearningService
+from app.services.learning_repository import SQLModelLearningRepository
+from app.services.task_repository import SQLModelTaskRepository
 from app.services.storage_service import LocalStorageService
 
 
@@ -56,7 +58,8 @@ def test_html_exporter_requires_session_id_for_interactive_html(tmp_path) -> Non
 
 
 def test_html_exporter_exports_interactive_html_offline_handout(tmp_path) -> None:
-    service = InMemoryLearningService()
+    repository = SQLModelTaskRepository(database_url=f"sqlite:///{tmp_path / 'learning.db'}")
+    service = LearningService(SQLModelLearningRepository(repository.engine))
     session = service.create_session("lesson_1", CreateSessionRequest())
     service.submit_event(
         "lesson_1",
@@ -90,7 +93,8 @@ def test_html_exporter_exports_interactive_html_offline_handout(tmp_path) -> Non
 
 
 def test_html_exporter_does_not_add_extra_summary_card(tmp_path) -> None:
-    service = InMemoryLearningService()
+    repository = SQLModelTaskRepository(database_url=f"sqlite:///{tmp_path / 'learning.db'}")
+    service = LearningService(SQLModelLearningRepository(repository.engine))
     session = service.create_session("lesson_1", CreateSessionRequest())
     storage = LocalStorageService(storage_root=tmp_path)
     exporter = HTMLExporter(storage_service=storage, learning_service=service)

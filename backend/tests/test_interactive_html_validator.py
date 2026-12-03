@@ -448,182 +448,33 @@ def test_validate_content_rejects_empty_sections() -> None:
     assert any("at least one section" in m for m in messages)
 
 
-def test_workflow_validator_uses_interactive_html_validator_for_unit_and_content() -> None:
-    bad_section = InteractiveHtmlSectionSpec(
-        section_id="unit_1",
-        title="",
-        learning_goal="",
-        teaching_flow=[],
-        interaction_specs=[],
-    )
-    outline = Outline(
-        id="outline_1",
-        content_type="interactive_html",
-        title="互动课",
-        units=[
-            OutlineUnit(
-                id="unit_1",
-                order=1,
-                unit_type="interactive_section",
-                title="错误片段",
-                goal="阻止不合规 spec 进入渲染",
-                core_message="Spec 校验需要检查必填字段。",
-                retrieval_queries=["互动课质量"],
-            )
-        ],
-    )
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        outline=outline,
-        pending_unit_ids=["unit_1"],
-        current_unit_id="unit_1",
-        current_unit_spec=bad_section,
-        content_spec=_valid_spec(bad_section),
-    )
-
-    unit_result = workflow_validate_unit_spec(state)
-    content_result = workflow_validate_content(state)
-
-    assert unit_result["spec_validation_report"]["passed"] is False
-    assert content_result["validation_report"]["passed"] is False
+def test_workflow_validator_preserves_interactive_error_paths():
+    from tests.generated_examples import generated_state
+    from app.schemas.state import UnitGenerationInput
+    state = generated_state("interactive_html")
+    unit = next(iter(state.unit_states.values()))
+    unit.unit_spec = InteractiveHtmlSectionSpec(section_id=unit.unit_id, title="", learning_goal="", teaching_flow=[])
+    inputs = UnitGenerationInput(request_id=state.request_id, context=state.context, unit=unit)
+    report = workflow_validate_unit_spec(inputs)["spec_validation_report"]
+    assert not report.passed
+    assert any(issue.path for issue in report.issues)
 
 
-def test_failed_unit_spec_validation_routes_to_repair_before_fail() -> None:
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        spec_validation_report={"passed": False, "errors": ["unit_spec.section_id does not match current unit"]},
-        retry_counts={},
-    )
-
-    assert route_after_unit_spec_validation(state) == "repair"
-
-
-def test_repair_unit_spec_uses_llm_repair_with_validation_errors(monkeypatch: pytest.MonkeyPatch) -> None:
-    bad_section = InteractiveHtmlSectionSpec(
-        section_id="sec_001",
-        title="Sample Section",
-        learning_goal="Acquire fundamental knowledge",
-        teaching_flow=[],
-        interaction_specs=[],
-    )
-    outline = Outline(
-        id="outline_1",
-        content_type="interactive_html",
-        title="互动课",
-        units=[
-            OutlineUnit(
-                id="unit_1",
-                order=1,
-                unit_type="interactive_section",
-                title="多模态基础",
-                goal="理解多模态大模型的基本结构",
-                core_message="多模态系统通过统一语义空间连接文本、图像和音频。",
-                key_points=["统一表征", "跨模态对齐", "互补推理"],
-                retrieval_queries=["多模态大模型基础"],
-            )
-        ],
-    )
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        outline=outline,
-        pending_unit_ids=["unit_1"],
-        current_unit_id="unit_1",
-        current_unit_spec=bad_section,
-        spec_validation_report={
-            "passed": False,
-            "errors": [
-                "unit_spec.section_id does not match current unit",
-                "teaching_flow: teaching_flow should contain 3-7 teaching blocks",
-            ],
-        },
-        errors=[
-            "unit_spec.section_id does not match current unit",
-            "teaching_flow: teaching_flow should contain 3-7 teaching blocks",
-        ],
-    )
-
-    captured: dict[str, object] = {}
-
-    def fake_repair(repair_state: ContentGenerationState, repair_unit: OutlineUnit, chunk_ids: list[str], errors: list[str]):
-        captured["unit_id"] = repair_unit.id
-        captured["errors"] = errors
-        return _valid_section("unit_1")
-
-    monkeypatch.setattr(unit_spec_repair_node, "repair_unit_spec_with_llm", fake_repair)
-
-    result = repair_unit_spec(state)
-    repaired = result["current_unit_spec"]
-
-    assert repaired.section_id == "unit_1"
-    assert captured["unit_id"] == "unit_1"
-    assert captured["errors"] == [
-        "unit_spec.section_id does not match current unit",
-        "teaching_flow: teaching_flow should contain 3-7 teaching blocks",
-    ]
-    assert 3 <= len(repaired.teaching_flow) <= 7
-    assert result["errors"] == []
-    assert result["retry_counts"]["unit_spec_repair:unit_1"] == 1
-
-
-def test_failed_repaired_unit_spec_routes_to_fallback_only_when_allowed() -> None:
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        normalized_request={"allow_fallback": True},
-        current_unit_id="unit_1",
-        spec_validation_report={"passed": False, "errors": ["still invalid"]},
-        retry_counts={"unit_spec_repair:unit_1": 1},
-    )
-    strict_state = state.model_copy(update={"normalized_request": {"allow_fallback": False}})
-
-    assert route_after_unit_spec_validation(state) == "fallback"
-    assert route_after_unit_spec_validation(strict_state) == "fail"
-
-
-def test_fallback_unit_spec_is_explicit_last_resort() -> None:
-    outline = Outline(
-        id="outline_1",
-        content_type="interactive_html",
-        title="互动课",
-        units=[
-            OutlineUnit(
-                id="unit_1",
-                order=1,
-                unit_type="interactive_section",
-                title="多模态基础",
-                goal="理解多模态大模型的基本结构",
-                core_message="多模态系统通过统一语义空间连接文本、图像和音频。",
-                key_points=["统一表征", "跨模态对齐", "互补推理"],
-                retrieval_queries=["多模态大模型基础"],
-            )
-        ],
-    )
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        outline=outline,
-        pending_unit_ids=["unit_1"],
-        current_unit_id="unit_1",
-        spec_validation_report={"passed": False, "errors": ["still invalid"]},
-        errors=["still invalid"],
-    )
-
-    result = fallback_unit_spec(state)
-    fallback = result["current_unit_spec"]
-
-    assert fallback.section_id == "unit_1"
-    assert fallback.title == "多模态基础"
-    assert result["errors"] == []
+def test_repair_then_explicit_fallback_obeys_saved_options():
+    from tests.generated_examples import generated_state
+    from app.schemas.state import UnitGenerationInput
+    from app.workflows.nodes.helpers import report_from_messages
+    state = generated_state("interactive_html")
+    unit = next(iter(state.unit_states.values()))
+    unit.spec_validation_report = report_from_messages(["内容未通过校验"])
+    unit.retry_counts = {}
+    inputs = UnitGenerationInput(request_id=state.request_id, context=state.context, unit=unit)
+    assert route_after_unit_spec_validation(inputs) == "repair"
+    unit.retry_counts[f"unit_spec_repair:{unit.unit_id}"] = 1
+    state.context.normalized_request["allow_fallback"] = False
+    assert route_after_unit_spec_validation(inputs) == "fail"
+    state.context.normalized_request["allow_fallback"] = True
+    assert route_after_unit_spec_validation(inputs) == "fallback"
+    fallback = fallback_unit_spec(inputs)["unit_spec"]
+    assert fallback.section_id == unit.unit_id
+    assert fallback.title == state.context.outline.units[0].title

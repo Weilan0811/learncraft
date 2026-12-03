@@ -1,5 +1,29 @@
 {
   "$defs": {
+    "AttachmentDoc": {
+      "additionalProperties": false,
+      "description": "A user-supplied material attached to one generation task.\n\nPlain markdown/text content for now (no multipart upload); the material is\nchunked into the task's own retrieval namespace and can be searched on its\nown (materials_only) or fused with the platform KB (fused).",
+      "properties": {
+        "filename": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Filename",
+          "type": "string"
+        },
+        "content": {
+          "maxLength": 200000,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        }
+      },
+      "required": [
+        "filename",
+        "content"
+      ],
+      "title": "AttachmentDoc",
+      "type": "object"
+    },
     "GenerationOptions": {
       "additionalProperties": false,
       "properties": {
@@ -190,6 +214,23 @@
       },
       "title": "Knowledge Base Ids",
       "type": "array"
+    },
+    "attachments": {
+      "items": {
+        "$ref": "#/$defs/AttachmentDoc"
+      },
+      "title": "Attachments",
+      "type": "array"
+    },
+    "kb_mode": {
+      "default": "platform",
+      "enum": [
+        "platform",
+        "materials_only",
+        "fused"
+      ],
+      "title": "Kb Mode",
+      "type": "string"
     },
     "generation_options": {
       "$ref": "#/$defs/GenerationOptions"

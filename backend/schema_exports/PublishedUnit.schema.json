@@ -1,0 +1,1909 @@
+{
+  "$defs": {
+    "AudioFileElement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "audio_file",
+          "default": "audio_file",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "status": {
+          "default": "completed",
+          "enum": [
+            "pending",
+            "generating",
+            "completed",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Unit Id"
+        },
+        "source_outline_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Outline Unit Id"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "generation_info": {
+          "additionalProperties": true,
+          "title": "Generation Info",
+          "type": "object"
+        },
+        "speaker": {
+          "enum": [
+            "Person1",
+            "Person2"
+          ],
+          "title": "Speaker",
+          "type": "string"
+        },
+        "voice": {
+          "enum": [
+            "Ethan",
+            "Cherry"
+          ],
+          "title": "Voice",
+          "type": "string"
+        },
+        "audio_url": {
+          "title": "Audio Url",
+          "type": "string"
+        },
+        "format": {
+          "default": "mp3",
+          "title": "Format",
+          "type": "string"
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Seconds"
+        },
+        "byte_size": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Byte Size"
+        },
+        "order": {
+          "title": "Order",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "speaker",
+        "voice",
+        "audio_url",
+        "order"
+      ],
+      "title": "AudioFileElement",
+      "type": "object"
+    },
+    "AudioScriptElement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "audio_script",
+          "default": "audio_script",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "status": {
+          "default": "completed",
+          "enum": [
+            "pending",
+            "generating",
+            "completed",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Unit Id"
+        },
+        "source_outline_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Outline Unit Id"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "generation_info": {
+          "additionalProperties": true,
+          "title": "Generation Info",
+          "type": "object"
+        },
+        "speaker": {
+          "enum": [
+            "Person1",
+            "Person2"
+          ],
+          "title": "Speaker",
+          "type": "string"
+        },
+        "voice": {
+          "enum": [
+            "Ethan",
+            "Cherry"
+          ],
+          "title": "Voice",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "ssml_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ssml Text"
+        },
+        "order": {
+          "title": "Order",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "speaker",
+        "voice",
+        "text",
+        "order"
+      ],
+      "title": "AudioScriptElement",
+      "type": "object"
+    },
+    "ChartElement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "chart",
+          "default": "chart",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "status": {
+          "default": "completed",
+          "enum": [
+            "pending",
+            "generating",
+            "completed",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Unit Id"
+        },
+        "source_outline_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Outline Unit Id"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "generation_info": {
+          "additionalProperties": true,
+          "title": "Generation Info",
+          "type": "object"
+        },
+        "chart_type": {
+          "default": "bar",
+          "enum": [
+            "bar",
+            "line",
+            "pie"
+          ],
+          "title": "Chart Type",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "x_axis": {
+          "additionalProperties": true,
+          "title": "X Axis",
+          "type": "object"
+        },
+        "y_axis": {
+          "additionalProperties": true,
+          "title": "Y Axis",
+          "type": "object"
+        },
+        "series": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Series",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "ChartElement",
+      "type": "object"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "citation",
+          "default": "citation",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "status": {
+          "default": "completed",
+          "enum": [
+            "pending",
+            "generating",
+            "completed",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Unit Id"
+        },
+        "source_outline_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Outline Unit Id"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "generation_info": {
+          "additionalProperties": true,
+          "title": "Generation Info",
+          "type": "object"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_title": {
+          "title": "Source Title",
+          "type": "string"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "source_id",
+        "source_title",
+        "content"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "CitationRef": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "chunk_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Chunk Id"
+        },
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excerpt"
+        }
+      },
+      "required": [
+        "source_id"
+      ],
+      "title": "CitationRef",
+      "type": "object"
+    },
+    "ConceptRef": {
+      "additionalProperties": false,
+      "properties": {
+        "concept_id": {
+          "title": "Concept Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        }
+      },
+      "required": [
+        "concept_id",
+        "name"
+      ],
+      "title": "ConceptRef",
+      "type": "object"
+    },
+    "ElementReferenceBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "element_ref",
+          "default": "element_ref",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "element_id": {
+          "title": "Element Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "element_id"
+      ],
+      "title": "ElementReferenceBlock",
+      "type": "object"
+    },
+    "ImageElement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "image",
+          "default": "image",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "status": {
+          "default": "completed",
+          "enum": [
+            "pending",
+            "generating",
+            "completed",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Unit Id"
+        },
+        "source_outline_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Outline Unit Id"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "generation_info": {
+          "additionalProperties": true,
+          "title": "Generation Info",
+          "type": "object"
+        },
+        "prompt": {
+          "title": "Prompt",
+          "type": "string"
+        },
+        "asset_url": {
+          "title": "Asset Url",
+          "type": "string"
+        },
+        "alt_text": {
+          "title": "Alt Text",
+          "type": "string"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Format"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "retry_count": {
+          "default": 0,
+          "title": "Retry Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "prompt",
+        "asset_url",
+        "alt_text"
+      ],
+      "title": "ImageElement",
+      "type": "object"
+    },
+    "InteractiveHtmlInteractionOption": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "is_correct": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Is Correct"
+        },
+        "feedback": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Feedback"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "InteractiveHtmlInteractionOption",
+      "type": "object"
+    },
+    "InteractiveHtmlInteractionSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "interaction_id": {
+          "title": "Interaction Id",
+          "type": "string"
+        },
+        "block_id": {
+          "title": "Block Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "single_choice",
+            "multiple_choice",
+            "short_answer",
+            "scenario_discussion"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "event_type": {
+          "enum": [
+            "single_choice_answered",
+            "multiple_choice_answered",
+            "short_answer_submitted",
+            "scenario_discussion_submitted"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        },
+        "target_concepts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Target Concepts",
+          "type": "array"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/InteractiveHtmlInteractionOption"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "feedback_policy": {
+          "default": "local_and_submit",
+          "enum": [
+            "local",
+            "submit_to_backend",
+            "local_and_submit"
+          ],
+          "title": "Feedback Policy",
+          "type": "string"
+        },
+        "placeholder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Placeholder"
+        },
+        "reference_points": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reference Points",
+          "type": "array"
+        },
+        "min_length": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Length"
+        },
+        "scenario": {
+          "additionalProperties": true,
+          "title": "Scenario",
+          "type": "object"
+        },
+        "visual_variant": {
+          "anyOf": [
+            {
+              "enum": [
+                "diagnostic_card",
+                "checkpoint",
+                "tutor_question",
+                "challenge_box",
+                "scenario_decision"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visual Variant"
+        },
+        "allow_adaptive_followup": {
+          "default": true,
+          "title": "Allow Adaptive Followup",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "interaction_id",
+        "block_id",
+        "type",
+        "event_type"
+      ],
+      "title": "InteractiveHtmlInteractionSpec",
+      "type": "object"
+    },
+    "InteractiveHtmlSectionSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "section_id": {
+          "title": "Section Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "learning_goal": {
+          "title": "Learning Goal",
+          "type": "string"
+        },
+        "narrative_goal": {
+          "default": "",
+          "title": "Narrative Goal",
+          "type": "string"
+        },
+        "teaching_flow": {
+          "items": {
+            "$ref": "#/$defs/InteractiveHtmlTeachingBlock"
+          },
+          "title": "Teaching Flow",
+          "type": "array"
+        },
+        "interaction_specs": {
+          "items": {
+            "$ref": "#/$defs/InteractiveHtmlInteractionSpec"
+          },
+          "title": "Interaction Specs",
+          "type": "array"
+        },
+        "concepts": {
+          "items": {
+            "$ref": "#/$defs/ConceptRef"
+          },
+          "title": "Concepts",
+          "type": "array"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/CitationRef"
+          },
+          "title": "Citations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "section_id",
+        "title",
+        "learning_goal"
+      ],
+      "title": "InteractiveHtmlSectionSpec",
+      "type": "object"
+    },
+    "InteractiveHtmlTeachingBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "block_id": {
+          "title": "Block Id",
+          "type": "string"
+        },
+        "block_type": {
+          "enum": [
+            "intro",
+            "concept_explanation",
+            "case_compare",
+            "animated_flow",
+            "context_inspector",
+            "stepper",
+            "socratic_chat",
+            "scenario",
+            "scenario_discussion",
+            "single_choice",
+            "multiple_choice",
+            "short_answer",
+            "drag_match",
+            "sequence",
+            "reflection",
+            "summary"
+          ],
+          "title": "Block Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "teaching_role": {
+          "title": "Teaching Role",
+          "type": "string"
+        },
+        "content_goal": {
+          "title": "Content Goal",
+          "type": "string"
+        },
+        "must_cover": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Must Cover",
+          "type": "array"
+        },
+        "suggested_expression": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suggested Expression"
+        },
+        "interaction_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interaction Id"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "block_id",
+        "block_type",
+        "title",
+        "teaching_role",
+        "content_goal"
+      ],
+      "title": "InteractiveHtmlTeachingBlock",
+      "type": "object"
+    },
+    "LectureSection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "outline_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outline Unit Id"
+        },
+        "order": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Order"
+        },
+        "learning_goal": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Learning Goal"
+        },
+        "blocks": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TextBlock"
+              },
+              {
+                "$ref": "#/$defs/ElementReferenceBlock"
+              }
+            ]
+          },
+          "title": "Blocks",
+          "type": "array"
+        },
+        "required_elements": {
+          "items": {
+            "$ref": "#/$defs/RequiredElementSpec"
+          },
+          "title": "Required Elements",
+          "type": "array"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "summary"
+      ],
+      "title": "LectureSection",
+      "type": "object"
+    },
+    "MindmapElement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "mindmap",
+          "default": "mindmap",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "status": {
+          "default": "completed",
+          "enum": [
+            "pending",
+            "generating",
+            "completed",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Unit Id"
+        },
+        "source_outline_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Outline Unit Id"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "generation_info": {
+          "additionalProperties": true,
+          "title": "Generation Info",
+          "type": "object"
+        },
+        "markdown": {
+          "title": "Markdown",
+          "type": "string"
+        },
+        "render_hints": {
+          "additionalProperties": true,
+          "title": "Render Hints",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "markdown"
+      ],
+      "title": "MindmapElement",
+      "type": "object"
+    },
+    "QuizElement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "quiz",
+          "default": "quiz",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "status": {
+          "default": "completed",
+          "enum": [
+            "pending",
+            "generating",
+            "completed",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Unit Id"
+        },
+        "source_outline_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Outline Unit Id"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "generation_info": {
+          "additionalProperties": true,
+          "title": "Generation Info",
+          "type": "object"
+        },
+        "questions": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Questions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "QuizElement",
+      "type": "object"
+    },
+    "RenderUnitSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "title": "Unit Id",
+          "type": "string"
+        },
+        "order": {
+          "title": "Order",
+          "type": "integer"
+        },
+        "content_type": {
+          "title": "Content Type",
+          "type": "string"
+        },
+        "status": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "rendered",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "render_fragment": {
+          "additionalProperties": true,
+          "title": "Render Fragment",
+          "type": "object"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        },
+        "errors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Errors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "unit_id",
+        "order",
+        "content_type"
+      ],
+      "title": "RenderUnitSnapshot",
+      "type": "object"
+    },
+    "RequiredElementSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "element_id": {
+          "title": "Element Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "image",
+            "mindmap"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "purpose": {
+          "title": "Purpose",
+          "type": "string"
+        },
+        "instruction": {
+          "title": "Instruction",
+          "type": "string"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style"
+        },
+        "aspect_ratio": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Aspect Ratio"
+        },
+        "source_unit_id": {
+          "title": "Source Unit Id",
+          "type": "string"
+        },
+        "source_outline_unit_id": {
+          "title": "Source Outline Unit Id",
+          "type": "string"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        },
+        "priority": {
+          "default": "medium",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Priority",
+          "type": "string"
+        }
+      },
+      "required": [
+        "element_id",
+        "type",
+        "title",
+        "purpose",
+        "instruction",
+        "source_unit_id",
+        "source_outline_unit_id"
+      ],
+      "title": "RequiredElementSpec",
+      "type": "object"
+    },
+    "SlideSpecElement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "element_ref"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content"
+        },
+        "element_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Element Id"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "title": "SlideSpecElement",
+      "type": "object"
+    },
+    "SlideSpecPage": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "outline_unit_id": {
+          "title": "Outline Unit Id",
+          "type": "string"
+        },
+        "order": {
+          "title": "Order",
+          "type": "integer"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "core_message": {
+          "title": "Core Message",
+          "type": "string"
+        },
+        "layout": {
+          "default": "image_text",
+          "enum": [
+            "image_text",
+            "visual_summary"
+          ],
+          "title": "Layout",
+          "type": "string"
+        },
+        "design_intent": {
+          "title": "Design Intent",
+          "type": "string"
+        },
+        "theme_variant": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Theme Variant"
+        },
+        "layout_hints": {
+          "additionalProperties": true,
+          "title": "Layout Hints",
+          "type": "object"
+        },
+        "elements": {
+          "items": {
+            "$ref": "#/$defs/SlideSpecElement"
+          },
+          "title": "Elements",
+          "type": "array"
+        },
+        "required_elements": {
+          "items": {
+            "$ref": "#/$defs/RequiredElementSpec"
+          },
+          "title": "Required Elements",
+          "type": "array"
+        },
+        "speaker_notes": {
+          "title": "Speaker Notes",
+          "type": "string"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "outline_unit_id",
+        "order",
+        "title",
+        "core_message",
+        "design_intent",
+        "speaker_notes"
+      ],
+      "title": "SlideSpecPage",
+      "type": "object"
+    },
+    "TableElement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "table",
+          "default": "table",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "status": {
+          "default": "completed",
+          "enum": [
+            "pending",
+            "generating",
+            "completed",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Unit Id"
+        },
+        "source_outline_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Outline Unit Id"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "generation_info": {
+          "additionalProperties": true,
+          "title": "Generation Info",
+          "type": "object"
+        },
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "TableElement",
+      "type": "object"
+    },
+    "TextBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "text",
+          "default": "text",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content"
+      ],
+      "title": "TextBlock",
+      "type": "object"
+    },
+    "TextElement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "text",
+          "default": "text",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "status": {
+          "default": "completed",
+          "enum": [
+            "pending",
+            "generating",
+            "completed",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Unit Id"
+        },
+        "source_outline_unit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Outline Unit Id"
+        },
+        "source_chunk_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Chunk Ids",
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "title": "Metadata",
+          "type": "object"
+        },
+        "generation_info": {
+          "additionalProperties": true,
+          "title": "Generation Info",
+          "type": "object"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content"
+      ],
+      "title": "TextElement",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "unit_id": {
+      "title": "Unit Id",
+      "type": "string"
+    },
+    "order": {
+      "title": "Order",
+      "type": "integer"
+    },
+    "published_attempt": {
+      "title": "Published Attempt",
+      "type": "integer"
+    },
+    "unit_spec": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LectureSection"
+        },
+        {
+          "$ref": "#/$defs/SlideSpecPage"
+        },
+        {
+          "$ref": "#/$defs/InteractiveHtmlSectionSpec"
+        }
+      ],
+      "title": "Unit Spec"
+    },
+    "elements": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TextElement"
+          },
+          {
+            "$ref": "#/$defs/ImageElement"
+          },
+          {
+            "$ref": "#/$defs/ChartElement"
+          },
+          {
+            "$ref": "#/$defs/MindmapElement"
+          },
+          {
+            "$ref": "#/$defs/TableElement"
+          },
+          {
+            "$ref": "#/$defs/QuizElement"
+          },
+          {
+            "$ref": "#/$defs/Citation"
+          },
+          {
+            "$ref": "#/$defs/AudioScriptElement"
+          },
+          {
+            "$ref": "#/$defs/AudioFileElement"
+          }
+        ]
+      },
+      "title": "Elements",
+      "type": "object"
+    },
+    "render_snapshot": {
+      "$ref": "#/$defs/RenderUnitSnapshot"
+    }
+  },
+  "required": [
+    "unit_id",
+    "order",
+    "published_attempt",
+    "unit_spec",
+    "render_snapshot"
+  ],
+  "title": "PublishedUnit",
+  "type": "object"
+}
