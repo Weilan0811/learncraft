@@ -285,7 +285,8 @@
 
 ### 单元 02：定义完整目标 State 与保存接口
 
-- [ ] 建议提交：`feat: persist generation context and unit execution state`（保存生成上下文和章节执行状态）。
+- [x] 建议提交：`feat: persist generation context and unit execution state`（保存生成上下文和章节执行状态）。
+- 检查结果：使用独立 SQLite 数据库的 6 项保存与重新打开会话检查通过，覆盖五类原请求、显式参数、失败阶段、警告路径和建议。完整内容与渲染模型的保存还原随单元 03 正式入口迁移检查。
 - 目的：建立五类内容均可使用的数据结构，以及后续恢复能够实际读取的数据。
 - 修改范围：状态与校验模型、产物仓库及任务仓库；按职责增加章节状态保存模块。
 - 内容：按第 3.5 节定义共享上下文、章节执行、已发布章节、校验与进度模型及持久化格式；保留五类 `ContentSpec`、`RenderModel` 联合类型；定义阶段、尝试次数、含严重程度的校验问题和两类进度；保存与读取 `generation_context`、`task_execution`、`unit_state`、`published_unit`。

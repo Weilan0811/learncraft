@@ -17,7 +17,7 @@ from app.schemas.export import ExportFile
 from app.schemas.request import ContentGenerationRequest
 from app.schemas.render import RenderModel
 from app.schemas.task import KnowledgeBaseStatus, TaskResult
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import ContentGenerationState, GenerationContext, PublishedUnit, TaskExecution, UnitExecutionState
 from app.services.artifact_repository import ArtifactRepository
 from app.services.asset_repository import sync_assets_from_state
 from app.workflows.nodes.helpers import build_progress, ensure_monotonic_progress
@@ -160,6 +160,53 @@ class SQLModelTaskRepository:
             session.commit()
             session.refresh(task_row)
             return self._detach(session, task_row)
+
+    def save_generation_context(self, task_id: str, context: GenerationContext) -> None:
+        with Session(self.engine) as session:
+            ArtifactRepository(session).upsert_artifact(
+                task_id, "generation_context", context.model_dump(mode="json", exclude_computed_fields=True)
+            )
+            session.commit()
+
+    def save_task_execution(self, task_id: str, execution: TaskExecution) -> None:
+        with Session(self.engine) as session:
+            ArtifactRepository(session).upsert_artifact(
+                task_id, "task_execution", execution.model_dump(mode="json", exclude_computed_fields=True)
+            )
+            session.commit()
+
+    def save_unit_execution(self, task_id: str, unit: UnitExecutionState, published: PublishedUnit | None = None) -> None:
+        with Session(self.engine) as session:
+            artifacts = ArtifactRepository(session)
+            artifacts.upsert_artifact(
+                task_id, "unit_state", unit.model_dump(mode="json", exclude_computed_fields=True), unit_id=unit.unit_id
+            )
+            artifacts.append_references(task_id, "unit_spec", unit.retrieval_context, unit_id=unit.unit_id)
+            if published is not None:
+                artifacts.upsert_artifact(task_id, "published_unit", published.model_dump(mode="json"), unit_id=unit.unit_id)
+                artifacts.upsert_artifact(task_id, "unit_spec", published.unit_spec.model_dump(mode="json"), unit_id=unit.unit_id)
+                artifacts.upsert_artifact(task_id, "unit_render", published.render_snapshot.model_dump(mode="json"), unit_id=unit.unit_id)
+            session.commit()
+
+    def get_generation_context(self, task_id: str) -> GenerationContext | None:
+        artifact = self.get_latest_artifact(task_id, "generation_context")
+        return GenerationContext.model_validate(artifact.payload) if artifact else None
+
+    def get_task_execution(self, task_id: str) -> TaskExecution | None:
+        artifact = self.get_latest_artifact(task_id, "task_execution")
+        return TaskExecution.model_validate(artifact.payload) if artifact else None
+
+    def get_unit_executions(self, task_id: str) -> dict[str, UnitExecutionState]:
+        return {
+            row.unit_id: UnitExecutionState.model_validate(row.payload)
+            for row in self.list_artifacts(task_id) if row.artifact_type == "unit_state"
+        }
+
+    def get_published_units(self, task_id: str) -> dict[str, PublishedUnit]:
+        return {
+            row.unit_id: PublishedUnit.model_validate(row.payload)
+            for row in self.list_artifacts(task_id) if row.artifact_type == "published_unit"
+        }
 
     def save_unit_snapshot(self, task_id: str, state: ContentGenerationState) -> ContentGenerationTask | None:
         with Session(self.engine) as session:
