@@ -9,11 +9,11 @@ from app.schemas.render.interactive_html import InteractionRenderRef, Interactiv
 from app.schemas.specs.interactive_html import InteractiveHtmlInteractionOption, InteractiveHtmlInteractionSpec, InteractiveHtmlSectionSpec, InteractiveHtmlTeachingBlock
 from app.schemas.specs.interactive_html_style import DEFAULT_INTERACTIVE_HTML_STYLE_GUIDE
 from app.schemas.outline import Outline, OutlineUnit
-from app.schemas.state import ContentGenerationState
+from app.schemas.request import ContentGenerationRequest
+from app.schemas.state import GenerationContext, UnitExecutionState, UnitGenerationInput
 from app.validators.interactive_html_validator import sanitize_rendered_unit, validate_rendered_unit
 import app.workflows.nodes.unit_renderer_node as unit_renderer_node
 from app.workflows.nodes.render_unit_repair_node import fallback_render_unit, repair_render_unit
-from app.workflows.nodes.unit_renderer_node import render_unit, route_after_render_unit
 
 
 def _rendered_unit(section_id: str = "unit_1") -> InteractiveHtmlRenderedUnit:
@@ -237,46 +237,8 @@ def _section_spec(section_id: str = "unit_1") -> InteractiveHtmlSectionSpec:
 
 
 
-def test_failed_interactive_render_routes_to_fallback_only_after_repair_when_allowed() -> None:
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        outline=Outline(id="outline", content_type="interactive_html", title="互动课", units=[
-            OutlineUnit(id="unit_1", order=3, unit_type="interactive_section", title="课程导入", goal="理解", core_message="结构")
-        ]),
-        current_unit_id="unit_1",
-        current_unit_spec=_section_spec(),
-        normalized_request={"allow_fallback": True},
-        errors=["render_unit failed: still invalid"],
-        retry_counts={"render_unit_repair:unit_1": 1},
-    )
-    strict_state = state.model_copy(update={"normalized_request": {"allow_fallback": False}})
-
-    assert route_after_render_unit(state) == "fallback"
-    assert route_after_render_unit(strict_state) == "fail"
 
 
-def test_exhausted_render_timeout_does_not_route_to_content_repair() -> None:
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        outline=Outline(id="outline", content_type="interactive_html", title="互动课", units=[
-            OutlineUnit(id="unit_1", order=3, unit_type="interactive_section", title="课程导入", goal="理解", core_message="结构")
-        ]),
-        current_unit_id="unit_1",
-        current_unit_spec=_section_spec(),
-        normalized_request={"allow_fallback": False},
-        errors=["render_unit failed: LLM request failed after retries: ReadTimeout: The read operation timed out"],
-        retry_counts={"render_unit_transport:unit_1": 2},
-    )
-    fallback_state = state.model_copy(update={"normalized_request": {"allow_fallback": True}})
-
-    assert route_after_render_unit(state) == "fail"
-    assert route_after_render_unit(fallback_state) == "fallback"
 
 
 def test_sanitize_rendered_unit_normalizes_common_action_aliases() -> None:
@@ -331,25 +293,21 @@ def test_render_repair_prompt_includes_allowed_action_contract() -> None:
 
 
 def test_fallback_render_unit_builds_interactive_html_snapshot() -> None:
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        outline=Outline(id="outline", content_type="interactive_html", title="互动课", units=[
+    outline=Outline(id="outline", content_type="interactive_html", title="互动课", units=[
             OutlineUnit(id="unit_1", order=3, unit_type="interactive_section", title="课程导入", goal="理解", core_message="结构")
-        ]),
-        current_unit_id="unit_1",
-        current_unit_spec=_section_spec(),
-        errors=["render_unit failed: still invalid"],
+        ])
+    state = UnitGenerationInput(
+        request_id="task_1",
+        context=GenerationContext(request=ContentGenerationRequest(content_type="interactive_html", topic="互动课", user_prompt="生成课程"), outline=outline),
+        unit=UnitExecutionState(unit_id="unit_1", order=3, unit_spec=_section_spec()),
     )
 
     result = fallback_render_unit(state)
 
-    snapshot = result["render_units"]["unit_1"]
+    snapshot = result["render_snapshot"]
     assert snapshot.status == "rendered"
     assert snapshot.render_fragment["section_id"] == "unit_1"
-    assert result["errors"] == []
+    assert snapshot.order == 3
 
 
 def test_repair_prompt_contains_specific_errors() -> None:

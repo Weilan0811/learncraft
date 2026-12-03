@@ -7,6 +7,7 @@ from uuid import uuid4
 from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
+from pydantic import TypeAdapter
 from sqlalchemy import func, inspect
 from sqlmodel import Session, SQLModel, create_engine, select
 
@@ -16,11 +17,12 @@ from app.models import ContentGenerationArtifact, ContentGenerationReference, Co
 from app.schemas.export import ExportFile
 from app.schemas.request import ContentGenerationRequest
 from app.schemas.render import RenderModel
+from app.schemas.specs import ContentSpec
 from app.schemas.task import KnowledgeBaseStatus, TaskResult
 from app.schemas.state import ContentGenerationState, GenerationContext, PublishedUnit, TaskExecution, UnitExecutionState
 from app.services.artifact_repository import ArtifactRepository
 from app.services.asset_repository import sync_assets_from_state
-from app.workflows.nodes.helpers import build_progress, ensure_monotonic_progress
+from app.workflows.nodes.helpers import build_progress
 
 
 def now_utc() -> datetime:
@@ -60,7 +62,7 @@ class SQLModelTaskRepository:
             content_type=request.content_type,
             topic=request.topic,
             status=TaskStatus.queued,
-            progress=build_progress(stage="queued", current_node=None),
+            progress=build_progress(stage="queued", current_node=None).model_dump(mode="json"),
             request_payload=request.model_dump(mode="json"),
         )
         with Session(self.engine) as session:
@@ -110,21 +112,17 @@ class SQLModelTaskRepository:
         return self.update_task(
             task_id,
             status=TaskStatus.running,
-            progress=build_progress(stage="running", current_node="run_task"),
+            progress=build_progress(stage="running", current_node="run_task").model_dump(mode="json"),
             started_at=now_utc(),
         )
 
     def save_state(self, task_id: str, state: ContentGenerationState) -> ContentGenerationTask | None:
-        task = self.get_task(task_id)
-        progress = ensure_monotonic_progress(
-            task.progress if task else {},
-            state.progress or build_progress(stage=str(state.status), current_node=state.current_node),
-        )
+        progress = state.progress.model_dump(mode="json")
         if state.current_node:
             progress["current_node"] = state.current_node
         self._apply_retrieval_status(progress, state)
 
-        outline = state.outline.model_dump(mode="json") if state.outline else None
+        outline = state.context.outline.model_dump(mode="json") if state.context.outline else None
         render_model = state.render_model.model_dump(mode="json") if state.render_model else None
         content_spec = state.content_spec.model_dump(mode="json") if state.content_spec else None
 
@@ -145,14 +143,12 @@ class SQLModelTaskRepository:
                     {"content_type": task_row.content_type, "render_model": render_model},
                 )
             self._save_unit_artifacts(artifacts, task_id, state)
-            artifacts.append_references(task_id, "planning", state.planning_chunks)
-            if state.current_unit_id and state.current_unit_context:
-                artifacts.append_references(task_id, "unit_spec", state.current_unit_context, unit_id=state.current_unit_id)
+            artifacts.append_references(task_id, "planning", state.context.planning_chunks)
             progress["resource_summary"] = sync_assets_from_state(session, task_id, state)
 
             task_row.status = str(state.status)
             task_row.progress = progress
-            task_row.error_message = state.errors[-1] if state.errors else None
+            task_row.error_message = state.task_errors[-1].message if state.task_errors else None
             if state.status in {TaskStatus.completed, TaskStatus.failed}:
                 task_row.completed_at = now_utc()
             task_row.updated_at = now_utc()
@@ -208,23 +204,41 @@ class SQLModelTaskRepository:
             for row in self.list_artifacts(task_id) if row.artifact_type == "published_unit"
         }
 
+    def load_state(self, task_id: str) -> ContentGenerationState | None:
+        task = self.get_task(task_id)
+        context = self.get_generation_context(task_id)
+        if task is None or context is None:
+            return None
+        execution = self.get_task_execution(task_id) or TaskExecution()
+        artifacts = {row.artifact_type: row.payload for row in self.list_artifacts(task_id) if row.unit_id is None}
+        progress_fields = ContentGenerationState.model_fields["progress"].annotation.model_fields
+        return ContentGenerationState(
+            request_id=task_id, context=context, **execution.model_dump(mode="python"),
+            status=TaskStatus(task.status), unit_states=self.get_unit_executions(task_id),
+            published_units=self.get_published_units(task_id),
+            content_spec=TypeAdapter(ContentSpec).validate_python(artifacts["content_spec"]) if "content_spec" in artifacts else None,
+            render_model=TypeAdapter(RenderModel).validate_python(artifacts["final_render"]["render_model"]) if "final_render" in artifacts else None,
+            partial_render_model=TypeAdapter(RenderModel).validate_python(artifacts["partial_render"]) if "partial_render" in artifacts else None,
+            progress={key: value for key, value in (task.progress or {}).items() if key in progress_fields},
+        )
+
     def save_unit_snapshot(self, task_id: str, state: ContentGenerationState) -> ContentGenerationTask | None:
         with Session(self.engine) as session:
             task_row = session.get(ContentGenerationTask, task_id)
             if task_row is None:
                 return None
 
-            progress = ensure_monotonic_progress(
-                task_row.progress, state.progress or build_progress(stage=str(state.status), current_node=state.current_node)
-            )
+            progress = state.progress.model_dump(mode="json")
             if state.current_node:
                 progress["current_node"] = state.current_node
             self._apply_retrieval_status(progress, state)
 
-            self._save_unit_artifacts(ArtifactRepository(session), task_id, state)
+            artifacts = ArtifactRepository(session)
+            if state.partial_render_model:
+                artifacts.upsert_artifact(task_id, "partial_render", state.partial_render_model.model_dump(mode="json"))
             progress["resource_summary"] = sync_assets_from_state(session, task_id, state)
             task_row.progress = progress
-            task_row.error_message = state.errors[-1] if state.errors else None
+            task_row.error_message = state.task_errors[-1].message if state.task_errors else None
             task_row.updated_at = now_utc()
 
             session.add(task_row)
@@ -234,29 +248,22 @@ class SQLModelTaskRepository:
 
     @staticmethod
     def _save_unit_artifacts(artifacts: ArtifactRepository, task_id: str, state: ContentGenerationState) -> None:
-        if state.planning_query_plan:
-            artifacts.upsert_artifact(task_id, "retrieval_plan", state.planning_query_plan)
-        for key, record in state.retrieval_records.items():
-            artifacts.upsert_artifact(
-                task_id, "retrieval_record", record,
-                unit_id=None if key == "planning" else key,
-            )
+        artifacts.upsert_artifact(task_id, "generation_context", state.context.model_dump(mode="json"))
+        execution = TaskExecution(**{key: getattr(state, key) for key in TaskExecution.model_fields})
+        artifacts.upsert_artifact(task_id, "task_execution", execution.model_dump(mode="json"))
+        if state.context.planning_query_plan:
+            artifacts.upsert_artifact(task_id, "retrieval_plan", state.context.planning_query_plan)
+        if state.context.planning_retrieval_record:
+            artifacts.upsert_artifact(task_id, "retrieval_record", state.context.planning_retrieval_record)
         if state.partial_render_model:
-            artifacts.upsert_artifact(
-                task_id, "partial_render", state.partial_render_model.model_dump(mode="json")
-            )
-        for unit_id, result in state.unit_results.items():
-            unit_spec = result.unit_spec.model_dump(mode="json") if result.unit_spec else None
-            if unit_spec:
-                artifacts.upsert_artifact(
-                    task_id, "unit_spec", unit_spec, unit_id=unit_id,
-                )
-        for unit_id, snapshot in state.render_units.items():
-            artifacts.upsert_artifact(
-                task_id, "unit_render", snapshot.model_dump(mode="json"), unit_id=unit_id,
-            )
-        for unit_id, chunks in state.unit_context_map.items():
-            artifacts.append_references(task_id, "unit_spec", chunks, unit_id=unit_id)
+            artifacts.upsert_artifact(task_id, "partial_render", state.partial_render_model.model_dump(mode="json"))
+        for unit_id, unit in state.unit_states.items():
+            artifacts.upsert_artifact(task_id, "unit_state", unit.model_dump(mode="json"), unit_id=unit_id)
+            artifacts.upsert_artifact(task_id, "retrieval_record", unit.retrieval_record, unit_id=unit_id)
+        for unit_id, published in state.published_units.items():
+            artifacts.upsert_artifact(task_id, "published_unit", published.model_dump(mode="json"), unit_id=unit_id)
+            artifacts.upsert_artifact(task_id, "unit_spec", published.unit_spec.model_dump(mode="json"), unit_id=unit_id)
+            artifacts.upsert_artifact(task_id, "unit_render", published.render_snapshot.model_dump(mode="json"), unit_id=unit_id)
 
     def append_references(
         self,
@@ -410,7 +417,7 @@ class SQLModelTaskRepository:
 
     @staticmethod
     def _apply_retrieval_status(progress: dict[str, Any], state: ContentGenerationState) -> None:
-        status = state.retrieval_status
+        status = state.context.retrieval_status
         progress["knowledge_base"] = {
             "used": status.state == "ok" and status.chunk_count > 0,
             "status": status.state,
@@ -450,7 +457,7 @@ class SQLModelTaskRepository:
 
 def collect_asset_ids_from_state(state: ContentGenerationState) -> list[str]:
     ids: list[str] = []
-    for element in state.elements:
+    for element in [item for unit in state.unit_states.values() for item in unit.elements.values()]:
         if element.type in {"image", "audio_file"}:
             ids.append(element.id)
     if state.render_model and getattr(state.render_model, "audio_assets", None):

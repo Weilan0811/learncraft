@@ -6,12 +6,12 @@ from app.generators.common.unit_prompt_builder import build_unit_spec_prompt
 from app.generators.unit_specs.fallback_interactive_html import build_interactive_html_unit_spec_fallback
 from app.schemas.outline import OutlineUnit
 from app.schemas.specs import InteractiveHtmlSectionSpec
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import UnitGenerationInput
 from app.services.llm_service import get_llm_service
 
 
 def build_interactive_html_unit_spec(
-    state: ContentGenerationState, unit: OutlineUnit, chunk_ids: list[str]
+    state: UnitGenerationInput, unit: OutlineUnit, chunk_ids: list[str]
 ) -> InteractiveHtmlSectionSpec:
     settings = get_settings()
     if settings.provider_mode == "stub":
@@ -26,7 +26,7 @@ def build_interactive_html_unit_spec(
 
 
 def generate_interactive_html_unit_spec_with_llm(
-    state: ContentGenerationState, unit: OutlineUnit, chunk_ids: list[str]
+    state: UnitGenerationInput, unit: OutlineUnit, chunk_ids: list[str]
 ) -> InteractiveHtmlSectionSpec:
     unit_spec_id = unit.id
     prompt = build_unit_spec_prompt("interactive_html", state, unit, unit_spec_id, chunk_ids)

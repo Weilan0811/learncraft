@@ -1,14 +1,14 @@
 from app.generators.unit_specs.lecture_policy import build_lecture_image_spec
 from app.schemas.outline import OutlineUnit
 from app.schemas.specs import ElementReferenceBlock, LectureSection, RequiredElementSpec, TextBlock
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import UnitGenerationInput
 
 
 def build_lecture_unit_spec_fallback(
-    state: ContentGenerationState, unit: OutlineUnit, chunk_ids: list[str]
+    state: UnitGenerationInput, unit: OutlineUnit, chunk_ids: list[str]
 ) -> LectureSection:
     section_id = f"lecture_{unit.id}"
-    options = state.normalized_request or {}
+    options = state.context.normalized_request or {}
 
     required_elements: list[RequiredElementSpec] = []
     blocks = [

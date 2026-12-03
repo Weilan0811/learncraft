@@ -13,7 +13,7 @@ def generate_image_element(state: dict[str, object]) -> dict[str, object]:
             title=request.title,
             description=description,
             aspect_ratio=aspect_ratio,
-            asset_id=request.element_id,
+            asset_id=str(request.render_hints.get("asset_id", request.element_id)),
             layout=layout,
         )
         element = generated.model_copy(

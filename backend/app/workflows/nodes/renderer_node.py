@@ -3,7 +3,7 @@ from app.renderers.interactive_html_renderer import InteractiveHtmlRenderer
 from app.schemas.render.interactive_html import InteractiveHtmlRenderedUnit
 from app.schemas.specs import InteractiveHtmlSpec, LectureSpec, SlideDeckSpec
 from app.schemas.state import ContentGenerationState
-from app.workflows.nodes.helpers import build_progress, ensure_monotonic_progress
+from app.workflows.nodes.helpers import build_progress, ensure_monotonic_progress, published_elements
 from app.workflows.nodes.unit_renderer_node import get_or_build_style_guide
 
 
@@ -12,13 +12,13 @@ def route_renderer(state: ContentGenerationState) -> dict[str, object]:
 
 
 def route_renderer_choice(state: ContentGenerationState) -> str:
-    return get_content_type_profile(state.content_type).content_type
+    return get_content_type_profile(state.context.request.content_type).content_type
 
 
 def lecture_renderer(state: ContentGenerationState) -> dict[str, object]:
     if not isinstance(state.content_spec, LectureSpec):
-        return {"errors": state.errors + ["LectureSpec is required for lecture rendering"], "current_node": "lecture_renderer"}
-    render_model = get_renderer("lecture").render(state.content_spec, state.elements)
+        raise ValueError("LectureSpec is required for lecture rendering")
+    render_model = get_renderer("lecture").render(state.content_spec, published_elements(state))
     return {
         "render_model": render_model,
         "current_node": "lecture_renderer",
@@ -28,8 +28,8 @@ def lecture_renderer(state: ContentGenerationState) -> dict[str, object]:
 
 def slide_renderer(state: ContentGenerationState) -> dict[str, object]:
     if not isinstance(state.content_spec, SlideDeckSpec):
-        return {"errors": state.errors + ["SlideDeckSpec is required for slide rendering"], "current_node": "slide_renderer"}
-    render_model = get_renderer("slide_deck").render(state.content_spec, state.elements)
+        raise ValueError("SlideDeckSpec is required for slide rendering")
+    render_model = get_renderer("slide_deck").render(state.content_spec, published_elements(state))
     return {
         "render_model": render_model,
         "current_node": "slide_renderer",
@@ -39,14 +39,14 @@ def slide_renderer(state: ContentGenerationState) -> dict[str, object]:
 
 def interactive_html_renderer(state: ContentGenerationState) -> dict[str, object]:
     rendered_units = sorted(
-        [snapshot for snapshot in state.render_units.values() if snapshot.status == "rendered"],
+        [snapshot for snapshot in [unit.render_snapshot for unit in state.published_units.values()] if snapshot.status == "rendered"],
         key=lambda snapshot: snapshot.order,
     )
     units = [InteractiveHtmlRenderedUnit.model_validate(snapshot.render_fragment) for snapshot in rendered_units]
     style_guide = get_or_build_style_guide(state)
     render_model = InteractiveHtmlRenderer().assemble(
         lesson_id=f"lesson_{state.request_id}",
-        title=state.outline.title if state.outline else state.topic,
+        title=state.context.outline.title if state.context.outline else state.context.request.topic,
         rendered_units=units,
         style_guide=style_guide,
     )

@@ -55,7 +55,8 @@ class PersistentTaskService:
             # state = run_content_generation(request, request_id=task_id)
             final_state = None
             for update in stream_content_generation(
-                request, request_id=task_id, persist_unit_snapshot=self._save_unit_snapshot
+                request, request_id=task_id, persist_unit_snapshot=self._save_unit_snapshot,
+                persist_unit_execution=self.repository.save_unit_execution
             ):
                 partial_state = ContentGenerationState.model_validate(update)
                 self.repository.save_state(task_id, partial_state)

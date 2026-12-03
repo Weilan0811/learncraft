@@ -43,7 +43,7 @@ def _generate_outline_with_llm(state: ContentGenerationState) -> Outline:
 
 
 def _build_planner_prompt(state: ContentGenerationState) -> str:
-    template_path = _get_prompt_template_path(state.content_type)
+    template_path = _get_prompt_template_path(state.context.request.content_type)
 
     if not os.path.exists(template_path):
         raise FileNotFoundError(f"Prompt template not found: {template_path}")
@@ -51,12 +51,12 @@ def _build_planner_prompt(state: ContentGenerationState) -> str:
     with open(template_path, "r", encoding="utf-8") as f:
         template = f.read()
 
-    retrieval_results = format_retrieval_results(state.planning_chunks)
-    generation_options = json.dumps(state.normalized_request, ensure_ascii=False, indent=2)
+    retrieval_results = format_retrieval_results(state.context.planning_chunks)
+    generation_options = json.dumps(state.context.normalized_request, ensure_ascii=False, indent=2)
 
     return template.format(
-        topic=state.topic,
-        user_prompt=state.user_prompt,
+        topic=state.context.request.topic,
+        user_prompt=state.context.request.user_prompt,
         generation_options=generation_options,
         retrieval_results=retrieval_results,
     )
@@ -69,22 +69,22 @@ def _get_prompt_template_path(content_type: str) -> str:
 
 
 def _build_fallback_outline(state: ContentGenerationState, reason: str | None = None) -> Outline:
-    chunk_ids = [chunk.id for chunk in state.planning_chunks]
-    profile = get_content_type_profile(state.content_type)
+    chunk_ids = [chunk.id for chunk in state.context.planning_chunks]
+    profile = get_content_type_profile(state.context.request.content_type)
     unit_type = profile.unit_type
 
-    options = state.normalized_request or {}
-    fallback_default = 6 if state.content_type == "slide_deck" else 4
-    max_count_key = "max_slide_count" if state.content_type == "slide_deck" else "max_section_count"
-    legacy_count_key = "slide_count" if state.content_type == "slide_deck" else "section_count"
-    max_units = options.get(max_count_key) or options.get(legacy_count_key) or (12 if state.content_type == "slide_deck" else 8)
+    options = state.context.normalized_request or {}
+    fallback_default = 6 if state.context.request.content_type == "slide_deck" else 4
+    max_count_key = "max_slide_count" if state.context.request.content_type == "slide_deck" else "max_section_count"
+    legacy_count_key = "slide_count" if state.context.request.content_type == "slide_deck" else "section_count"
+    max_units = options.get(max_count_key) or options.get(legacy_count_key) or (12 if state.context.request.content_type == "slide_deck" else 8)
     units_count = max(1, min(int(max_units or fallback_default), fallback_default))
 
     units = []
     sections = []
 
     for i in range(1, units_count + 1):
-        unit_title = f"{state.topic} - part {i}" if units_count > 1 else state.topic
+        unit_title = f"{state.context.request.topic} - part {i}" if units_count > 1 else state.context.request.topic
         unit_id = f"unit_{str(i).zfill(3)}"
 
         unit = OutlineUnit(
@@ -93,10 +93,10 @@ def _build_fallback_outline(state: ContentGenerationState, reason: str | None = 
             unit_type=unit_type,
             title=unit_title,
             goal=f"Build understanding of {unit_title}.",
-            core_message=f"{unit_title} is an important part of understanding {state.topic}.",
+            core_message=f"{unit_title} is an important part of understanding {state.context.request.topic}.",
             key_points=[f"{unit_title} key point 1", f"{unit_title} key point 2", f"{unit_title} key point 3"],
             visual_strategy="title-content-visual",
-            retrieval_queries=[state.topic, unit_title],
+            retrieval_queries=[state.context.request.topic, unit_title],
             source_chunk_ids=chunk_ids,
         )
         units.append(unit)
@@ -106,7 +106,7 @@ def _build_fallback_outline(state: ContentGenerationState, reason: str | None = 
             title=unit_title,
             goal=unit.goal,
             key_points=unit.key_points,
-            estimated_minutes=5 if state.content_type == "lecture" else None,
+            estimated_minutes=5 if state.context.request.content_type == "lecture" else None,
             citations=chunk_ids,
         )
         sections.append(section)
@@ -117,10 +117,10 @@ def _build_fallback_outline(state: ContentGenerationState, reason: str | None = 
 
     return Outline(
         id=f"outline_{state.request_id}",
-        content_type=state.content_type,
-        title=state.topic,
+        content_type=state.context.request.content_type,
+        title=state.context.request.topic,
         audience=options.get("audience", "general learners"),
-        learning_objectives=[f"Understand the core concepts of {state.topic}", f"Apply basic ideas from {state.topic}"],
+        learning_objectives=[f"Understand the core concepts of {state.context.request.topic}", f"Apply basic ideas from {state.context.request.topic}"],
         units=units,
         sections=sections,
         metadata=metadata,
@@ -131,9 +131,9 @@ def _planner_success(state: ContentGenerationState, outline: Outline, source: st
     outline.metadata["planner_source"] = source
     for unit in outline.units:
         if not unit.retrieval_queries:
-            unit.retrieval_queries = [state.topic, unit.title]
+            unit.retrieval_queries = [state.context.request.topic, unit.title]
     return {
-        "outline": outline,
+        "context": state.context.model_copy(update={"outline": outline}),
         "current_node": "plan_outline",
         "progress": build_progress(stage="planning", current_node="plan_outline"),
     }
@@ -141,11 +141,7 @@ def _planner_success(state: ContentGenerationState, outline: Outline, source: st
 
 def _planner_success_with_warning(state: ContentGenerationState, outline: Outline, exc: Exception) -> dict[str, object]:
     result = _planner_success(state, outline, source="fallback")
-    if "workflow_errors" not in result:
-        result["workflow_errors"] = []
-    result["workflow_errors"].append(
-        fallback_detail("plan_outline", exc)
-    )
+
     return result
 
 

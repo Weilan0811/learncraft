@@ -62,10 +62,10 @@ class PodcastGenerator:
         )
 
     def _generate_fallback(self, state: ContentGenerationState) -> PodcastSpec:
-        topic = state.topic.strip() or "播客话题"
-        podcast_name = str((state.normalized_request or {}).get("podcast_name") or "未来学习电台")
-        podcast_tagline = str((state.normalized_request or {}).get("podcast_tagline") or "把复杂问题讲清楚")
-        output_language = str((state.normalized_request or {}).get("language") or "zh-CN")
+        topic = state.context.request.topic.strip() or "播客话题"
+        podcast_name = str((state.context.normalized_request or {}).get("podcast_name") or "未来学习电台")
+        podcast_tagline = str((state.context.normalized_request or {}).get("podcast_tagline") or "把复杂问题讲清楚")
+        output_language = str((state.context.normalized_request or {}).get("language") or "zh-CN")
         dialogue = "\n".join(
             [
                 f"<Person1>欢迎来到 {podcast_name} —— {podcast_tagline}。今天我们来聊一聊{topic}。</Person1>",
@@ -91,18 +91,18 @@ class PodcastGenerator:
     def _prompt(state: ContentGenerationState) -> str:
         path = os.path.join(os.path.dirname(__file__), "..", "prompts", "generator", "podcast_script.md")
         template = open(path, "r", encoding="utf-8").read()
-        chunks = state.planning_chunks or state.retrieved_chunks
-        input_texts = "\n\n".join([state.user_prompt, *[chunk.content for chunk in chunks]])
+        chunks = state.context.planning_chunks or state.context.planning_chunks
+        input_texts = "\n\n".join([state.context.request.user_prompt, *[chunk.content for chunk in chunks]])
         data = {
-            "user_request": json.dumps(state.raw_request or {}, ensure_ascii=False, indent=2),
-            "generation_options": json.dumps(state.normalized_request or {}, ensure_ascii=False, indent=2),
+            "user_request": json.dumps(state.context.request.model_dump(mode="json") or {}, ensure_ascii=False, indent=2),
+            "generation_options": json.dumps(state.context.normalized_request or {}, ensure_ascii=False, indent=2),
             "retrieved_chunks": json.dumps([chunk.model_dump(mode="json") for chunk in chunks], ensure_ascii=False, indent=2),
             "podcast_name": "未来学习电台",
             "podcast_tagline": "把复杂问题讲清楚",
-            "output_language": (state.normalized_request or {}).get("language", "zh-CN"),
+            "output_language": (state.context.normalized_request or {}).get("language", "zh-CN"),
             "roles_person1": "引导型主持人，负责推进结构、总结节点、照顾听众",
             "roles_person2": "分析型搭档，负责提出洞察、追问、补充或温和挑战",
-            "conversation_style": (state.normalized_request or {}).get("style", "自然、专业、有节奏感的中文双人播客"),
+            "conversation_style": (state.context.normalized_request or {}).get("style", "自然、专业、有节奏感的中文双人播客"),
             "dialogue_structure": "开场、主题展开、观点追问、关键 takeaway、自然结尾",
             "engagement_techniques": "追问、复述、类比、温和质疑、阶段性总结",
             "input_texts": input_texts,

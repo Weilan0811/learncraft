@@ -7,11 +7,11 @@ from app.generators.unit_specs.fallback_lecture import build_lecture_unit_spec_f
 from app.generators.unit_specs.lecture_policy import enforce_single_lecture_image
 from app.schemas.outline import OutlineUnit
 from app.schemas.specs import LectureSection
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import UnitGenerationInput
 from app.services.llm_service import get_llm_service
 
 
-def build_lecture_unit_spec(state: ContentGenerationState, unit: OutlineUnit, chunk_ids: list[str]) -> LectureSection:
+def build_lecture_unit_spec(state: UnitGenerationInput, unit: OutlineUnit, chunk_ids: list[str]) -> LectureSection:
     settings = get_settings()
     if settings.provider_mode == "stub":
         section = build_lecture_unit_spec_fallback(state, unit, chunk_ids)
@@ -27,7 +27,7 @@ def build_lecture_unit_spec(state: ContentGenerationState, unit: OutlineUnit, ch
 
 
 def generate_lecture_unit_spec_with_llm(
-    state: ContentGenerationState, unit: OutlineUnit, chunk_ids: list[str]
+    state: UnitGenerationInput, unit: OutlineUnit, chunk_ids: list[str]
 ) -> LectureSection:
     unit_spec_id = f"lecture_{unit.id}"
     prompt = build_unit_spec_prompt("lecture", state, unit, unit_spec_id, chunk_ids)

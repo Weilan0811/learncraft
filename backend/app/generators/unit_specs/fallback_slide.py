@@ -10,15 +10,15 @@ from app.schemas.specs import (
     SlideSpecPage,
     TITLE_MAX_CN,
 )
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import UnitGenerationInput
 
 
 def build_slide_unit_spec_fallback(
-    state: ContentGenerationState, unit: OutlineUnit, chunk_ids: list[str]
+    state: UnitGenerationInput, unit: OutlineUnit, chunk_ids: list[str]
 ) -> SlideSpecPage:
     slide_id = f"slide_{unit.id}"
     layout = choose_slide_layout(unit)
-    options = state.normalized_request or {}
+    options = state.context.normalized_request or {}
 
     if layout == "visual_summary":
         return _build_visual_summary_fallback(slide_id, unit, state, chunk_ids, options)
@@ -29,7 +29,7 @@ def build_slide_unit_spec_fallback(
 def _build_image_text_fallback(
     slide_id: str,
     unit: OutlineUnit,
-    state: ContentGenerationState,
+    state: UnitGenerationInput,
     chunk_ids: list[str],
     options: dict[str, object],
 ) -> SlideSpecPage:
@@ -106,7 +106,7 @@ def _build_image_text_fallback(
 def _build_visual_summary_fallback(
     slide_id: str,
     unit: OutlineUnit,
-    state: ContentGenerationState,
+    state: UnitGenerationInput,
     chunk_ids: list[str],
     options: dict[str, object],
 ) -> SlideSpecPage:

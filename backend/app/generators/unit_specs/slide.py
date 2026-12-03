@@ -7,11 +7,11 @@ from app.generators.unit_specs.fallback_slide import build_slide_unit_spec_fallb
 from app.generators.unit_specs.slide_normalizer import normalize_slide_spec
 from app.schemas.outline import OutlineUnit
 from app.schemas.specs import SlideSpecPage
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import UnitGenerationInput
 from app.services.llm_service import get_llm_service
 
 
-def build_slide_unit_spec(state: ContentGenerationState, unit: OutlineUnit, chunk_ids: list[str]) -> SlideSpecPage:
+def build_slide_unit_spec(state: UnitGenerationInput, unit: OutlineUnit, chunk_ids: list[str]) -> SlideSpecPage:
     settings = get_settings()
     if settings.provider_mode == "stub":
         return normalize_slide_spec(build_slide_unit_spec_fallback(state, unit, chunk_ids), unit, state)
@@ -26,7 +26,7 @@ def build_slide_unit_spec(state: ContentGenerationState, unit: OutlineUnit, chun
 
 
 def generate_slide_unit_spec_with_llm(
-    state: ContentGenerationState, unit: OutlineUnit, chunk_ids: list[str]
+    state: UnitGenerationInput, unit: OutlineUnit, chunk_ids: list[str]
 ) -> SlideSpecPage:
     unit_spec_id = f"slide_{unit.id}"
     prompt = build_unit_spec_prompt("slide_deck", state, unit, unit_spec_id, chunk_ids)

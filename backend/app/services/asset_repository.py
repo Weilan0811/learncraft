@@ -238,13 +238,12 @@ def _podcast_assets(
 
 
 def _element_assets(task_id: str, state: ContentGenerationState) -> list[AssetRegistration]:
-    elements = {element.id: element for element in state.elements}
     registrations: dict[str, AssetRegistration] = {}
-    for unit_id, result in state.unit_results.items():
+    for unit_id, result in state.unit_states.items():
         for request in result.element_requests.values():
             if request.type != "image":
                 continue
-            element = elements.get(request.element_id)
+            element = result.elements.get(request.element_id)
             if element is None:
                 continue
             fallback = bool(element.metadata.get("fallback"))
@@ -257,7 +256,7 @@ def _element_assets(task_id: str, state: ContentGenerationState) -> list[AssetRe
             error_message = element.metadata.get("reason") if (fallback or element.status == "failed") else None
             file_format = element.format or ""
             mime_type = "image/svg+xml" if file_format == "svg" else (f"image/{file_format}" if file_format else None)
-            base_asset_id = element.id
+            base_asset_id = f"{element.id}_a{result.attempt}"
             registrations[base_asset_id] = AssetRegistration(
                 asset_id=make_resource_id(task_id, base_asset_id),
                 asset_type="image",
@@ -268,9 +267,10 @@ def _element_assets(task_id: str, state: ContentGenerationState) -> list[AssetRe
                 error_message=str(error_message) if error_message else None,
                 retry_count=element.retry_count,
                 metadata={
-                    "content_type": state.content_type,
+                    "content_type": state.context.request.content_type,
                     "base_asset_id": base_asset_id,
                     "element_id": element.id,
+                    "unit_attempt": result.attempt,
                     "title": request.title,
                     "description": element.prompt or request.instruction,
                     "instruction": request.instruction,

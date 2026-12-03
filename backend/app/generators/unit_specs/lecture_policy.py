@@ -1,7 +1,7 @@
 from app.generators.unit_specs.element_requirements import image_spec_for_unit
 from app.schemas.outline import OutlineUnit
 from app.schemas.specs import ElementReferenceBlock, LectureSection, RequiredElementSpec
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import UnitGenerationInput
 
 LECTURE_IMAGE_ASPECT_RATIO = "4:3"
 LECTURE_IMAGE_DEFAULT_STYLE = "clean educational illustration"
@@ -36,12 +36,12 @@ def build_lecture_image_spec(
 
 def enforce_single_lecture_image(
     section: LectureSection,
-    state: ContentGenerationState,
+    state: UnitGenerationInput,
     unit: OutlineUnit,
     chunk_ids: list[str],
 ) -> LectureSection:
     """Keep exactly one image per lecture section; drop other element types."""
-    options = state.normalized_request or {}
+    options = state.context.normalized_request or {}
     image_elements = [item for item in section.required_elements if item.type == "image"][:1]
     if image_elements:
         image_spec = image_elements[0]

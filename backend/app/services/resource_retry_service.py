@@ -364,7 +364,7 @@ def _refresh_social_post(
             spec_metadata.pop("image_fallbacks", None)
     updated_spec = spec.model_copy(update={"image_assets": assets, "metadata": spec_metadata})
     artifacts.upsert_artifact(task.task_id, "content_spec", updated_spec.model_dump(mode="json"))
-    render_model = SocialPostRenderer().render(updated_spec, [])
+    render_model = SocialPostRenderer().render(updated_spec)
     payload = render_model.model_dump(mode="json")
     artifacts.upsert_artifact(
         task.task_id,

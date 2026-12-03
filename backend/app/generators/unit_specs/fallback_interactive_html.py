@@ -1,10 +1,10 @@
 from app.schemas.outline import OutlineUnit
 from app.schemas.specs import InteractiveHtmlSectionSpec
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import UnitGenerationInput
 
 
 def build_interactive_html_unit_spec_fallback(
-    state: ContentGenerationState, unit: OutlineUnit, chunk_ids: list[str]
+    state: UnitGenerationInput, unit: OutlineUnit, chunk_ids: list[str]
 ) -> InteractiveHtmlSectionSpec:
     """Stub fallback producing a valid teaching design spec (no HTML)."""
     from app.schemas.specs.interactive_html import (

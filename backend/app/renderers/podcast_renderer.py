@@ -4,7 +4,6 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from app.core.config import get_settings
-from app.schemas.elements import ContentElement
 from app.schemas.elements.audio import AudioFileElement
 from app.schemas.render.podcast import PodcastAudioSegment, PodcastExportFile, PodcastRenderModel
 from app.schemas.specs import PodcastSpec
@@ -33,7 +32,7 @@ class PodcastRenderer:
         self.tts_concurrency = settings.tts_generation_concurrency if tts_concurrency is None else tts_concurrency
         self.sleeper = sleeper or time.sleep
 
-    def render(self, spec: PodcastSpec, elements: list[ContentElement]) -> PodcastRenderModel:
+    def render(self, spec: PodcastSpec) -> PodcastRenderModel:
         warnings: list[str] = []
         segment_results: dict[int, PodcastAudioSegment] = {}
         asset_results: dict[int, AudioFileElement] = {}

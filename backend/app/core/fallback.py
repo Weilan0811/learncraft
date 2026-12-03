@@ -8,7 +8,7 @@ def allow_generation_fallback(
 ) -> bool:
     options = normalized_request
     if options is None and state is not None:
-        options = state.normalized_request
+        options = state.context.normalized_request
     return provider_mode == "stub" or bool((options or {}).get("allow_fallback", False))
 
 
