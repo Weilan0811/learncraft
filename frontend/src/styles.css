@@ -3187,3 +3187,13 @@ body {
   color: var(--warning-color);
   font-size: 12px;
 }
+.unit-recovery-panel { margin: 16px 0; padding: 16px; border: 1px solid var(--border-color, #dce3e9); border-radius: 12px; }
+.unit-recovery-heading, .unit-recovery-row { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.unit-recovery-row { padding: 12px 0; border-top: 1px solid #e7ecf0; margin-top: 10px; }
+.unit-recovery-row p { margin: 5px 0 0; font-size: 13px; }
+.unit-recovery-actions { display: flex; gap: 10px; flex-wrap: wrap; flex-shrink: 0; }
+.unit-recovery-note { color: #8b641d; }
+.unit-recovery-error { color: #a43e35; overflow-wrap: anywhere; }
+.unit-recovery-error small, .validation-details small { display: block; margin-top: 4px; }
+.validation-details { margin: 12px 0; font-size: 13px; }
+@media (max-width: 720px) { .unit-recovery-row { align-items: flex-start; flex-direction: column; } }

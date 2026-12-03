@@ -39,7 +39,7 @@ def generate_direct_content(state: ContentGenerationState) -> dict[str, object]:
         "content_spec": spec,
         "stream_events": [*state.stream_events, event],
         "current_node": "generate_direct_content",
-        "progress": ensure_monotonic_progress(state.progress, build_progress(stage="generating_direct_content", current_node="generate_direct_content")),
+        "progress": _direct_progress(state, "generating_direct_content", "generate_direct_content", spec=spec),
     }
 
 
@@ -116,7 +116,7 @@ def render_direct_content(state: ContentGenerationState) -> dict[str, object]:
             "task_errors": task_validation_errors(state, "direct_render", report_from_issues(report.issues)),
             "stream_events": [*state.stream_events, *segment_events, event],
             "current_node": "render_direct_content",
-            "progress": ensure_monotonic_progress(state.progress, build_progress(stage="rendering", current_node="render_direct_content")),
+            "progress": _direct_progress(state, "rendering", "render_direct_content", rendered=render_model),
         }
     if not isinstance(state.content_spec, SocialPostSpec):
         raise ValueError("SocialPostSpec is required for direct rendering")
@@ -140,7 +140,7 @@ def render_direct_content(state: ContentGenerationState) -> dict[str, object]:
         "task_errors": task_validation_errors(state, "direct_render", report_from_issues(final_report.issues)),
         "stream_events": [*state.stream_events, event],
         "current_node": "render_direct_content",
-        "progress": ensure_monotonic_progress(state.progress, build_progress(stage="rendering", current_node="render_direct_content")),
+        "progress": _direct_progress(state, "rendering", "render_direct_content", rendered=render_model),
     }
 
 
@@ -154,6 +154,18 @@ def _direct_spec_payload(spec: SocialPostSpec | PodcastSpec) -> dict[str, object
             "voices": {"Person1": spec.voice_config.person1_voice, "Person2": spec.voice_config.person2_voice},
         }
     return {"title": spec.title, "image_slots": len(spec.image_slots)}
+
+
+def _direct_progress(state, stage, node, spec=None, rendered=None):
+    progress = ensure_monotonic_progress(state.progress, build_progress(stage, node))
+    spec = spec or state.content_spec
+    if isinstance(spec, SocialPostSpec):
+        progress.total_resources = len(spec.image_assets)
+        progress.completed_resources = sum(asset.status in {"generated", "uploaded"} for asset in spec.image_assets)
+    elif isinstance(spec, PodcastSpec):
+        progress.total_resources = len(spec.segments)
+        progress.completed_resources = sum(segment.status == "generated" for segment in rendered.segments) if rendered else 0
+    return progress
 
 
 

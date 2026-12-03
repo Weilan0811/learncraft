@@ -1,6 +1,7 @@
 import axios, { AxiosError } from "axios";
 
 import type { ContentGenerationRequest } from "../types/content";
+import type { UnitExecutionsResponse, UnitRecoveryOperation } from "../types/export";
 import type {
   ExportRequest,
   ExportResult,
@@ -89,6 +90,16 @@ export async function getContentGenerationEvents(taskId: string): Promise<TaskEv
 
 export async function getContentGenerationUnits(taskId: string): Promise<TaskUnitsResponse> {
   return unwrapApiCall(api.get<TaskUnitsResponse>(`/api/content-generation/tasks/${taskId}/units`, { timeout: STREAM_REQUEST_TIMEOUT_MS }));
+}
+
+export async function getUnitExecutions(taskId: string): Promise<UnitExecutionsResponse> {
+  return unwrapApiCall(api.get<UnitExecutionsResponse>(`/api/content-generation/tasks/${taskId}/unit-executions`));
+}
+
+export async function recoverUnit(taskId: string, operation: UnitRecoveryOperation, unitId?: string): Promise<void> {
+  const path = operation === "finalization_retry" ? "finalize/retry"
+    : `units/${encodeURIComponent(unitId!)}/${operation === "unit_retry" ? "retry" : "regenerate"}`;
+  await unwrapApiCall(api.post(`/api/content-generation/tasks/${taskId}/${path}`));
 }
 
 export async function exportContentGenerationTask(taskId: string, request: ExportRequest): Promise<ExportResult> {

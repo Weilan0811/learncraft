@@ -9,6 +9,8 @@ import {
   getContentGenerationTask,
   getContentGenerationUnits,
   getTaskFailedResources,
+  getUnitExecutions,
+  recoverUnit,
   retryTaskResource,
   subscribeContentGenerationStream
 } from "../api/contentGenerationApi";
@@ -24,6 +26,7 @@ import type {
   TaskStreamEvent,
   TaskUnitsResponse
 } from "../types/export";
+import type { UnitExecutionsResponse, UnitRecoveryOperation } from "../types/export";
 
 interface ContentGenerationState {
   task?: TaskResult;
@@ -37,6 +40,11 @@ interface ContentGenerationState {
   failedResources: TaskResource[];
   resourceRetryError?: string;
   resourceUpdated: boolean;
+  unitExecutions?: UnitExecutionsResponse;
+  unitRecoveryError?: string;
+  unitOperationPending: boolean;
+  loadUnitExecutions: () => Promise<void>;
+  recoverUnit: (operation: UnitRecoveryOperation, unitId?: string) => Promise<void>;
   loading: boolean;
   previewLookupLoading: boolean;
   error?: string;
@@ -167,6 +175,34 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
   renderUnits: [],
   failedResources: [],
   resourceUpdated: false,
+  unitOperationPending: false,
+  async loadUnitExecutions() {
+    const taskId = get().task?.task_id;
+    if (!taskId) return;
+    try {
+      const result = await getUnitExecutions(taskId);
+      if (get().task?.task_id === taskId) set({ unitExecutions: result });
+    } catch (error) {
+      if (get().task?.task_id === taskId) set({ unitRecoveryError: error instanceof Error ? error.message : "无法加载章节状态。" });
+    }
+  },
+  async recoverUnit(operation, unitId) {
+    const taskId = get().task?.task_id;
+    if (!taskId || get().unitOperationPending) return;
+    set({ unitOperationPending: true, unitRecoveryError: undefined });
+    try {
+      await recoverUnit(taskId, operation, unitId);
+      const task = await getContentGenerationTask(taskId);
+      if (get().task?.task_id !== taskId) return;
+      set({ task, exportResult: undefined, error: undefined, resourceUpdated: true });
+      void get().loadUnitExecutions();
+      get().trackTask(taskId);
+    } catch (error) {
+      if (get().task?.task_id === taskId) set({ unitRecoveryError: error instanceof Error ? error.message : "提交章节操作失败。" });
+    } finally {
+      set({ unitOperationPending: false });
+    }
+  },
   interactiveSessionId: undefined,
   loading: false,
   previewLookupLoading: false,
@@ -211,6 +247,8 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
       failedResources: [],
       resourceRetryError: undefined,
       resourceUpdated: false,
+      unitExecutions: undefined,
+      unitRecoveryError: undefined,
       interactiveSessionId: undefined,
       exportResult: undefined
     });
@@ -390,6 +428,8 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
       failedResources: [],
       resourceRetryError: undefined,
       resourceUpdated: false,
+      unitExecutions: undefined,
+      unitRecoveryError: undefined,
       interactiveSessionId: undefined,
       exportResult: undefined
     });
@@ -412,6 +452,14 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
       let previewFailed = false;
       if (previewResult.status === "fulfilled") {
         set({ preview: previewResult.value, partialPreview: undefined });
+        if (task.status !== "completed" && ["lecture", "slide_deck", "interactive_html"].includes(task.content_type)) {
+          try {
+            const partial = await getContentGenerationPartialPreview(normalizedTaskId);
+            if (isCurrent()) set({ partialPreview: partial });
+          } catch {
+            previewFailed = true;
+          }
+        }
       } else {
         try {
           partialPreview = await getContentGenerationPartialPreview(normalizedTaskId);

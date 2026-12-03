@@ -80,6 +80,8 @@ def get_executions(repository, task_id: str) -> UnitExecutionsResponse:
             unit_id=item.id, title=item.title, order=item.order, status=unit.status if unit else "unavailable",
             attempt=unit.attempt if unit else None, completed_stage=unit.completed_stage if unit else None,
             next_stage=unit.next_stage if unit else None, errors=unit.errors if unit else [],
+            validation_issues=[issue for report in [unit.spec_validation_report, unit.unit_validation_report, unit.render_validation_report]
+                               if report for issue in report.issues] if unit else [],
             published_attempt=previous.published_attempt if previous else None,
             previous_content_available=previous_available,
             showing_previous_content=bool(previous and unit and previous.published_attempt != unit.attempt),

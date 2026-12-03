@@ -80,8 +80,12 @@ def build_progress(
 
 
 def ensure_monotonic_progress(previous: TaskProgress | None, current: TaskProgress) -> TaskProgress:
-    if previous is not None and previous.execution_attempt == current.execution_attempt:
+    if previous is not None:
+        current.execution_attempt = previous.execution_attempt
         current.percent = max(previous.percent, current.percent)
+        if current.total_resources is None:
+            current.total_resources = previous.total_resources
+            current.completed_resources = previous.completed_resources
     return current
 
 

@@ -15,6 +15,8 @@ class TaskResource(SchemaModel):
     asset_type: ResourceType
     status: ResourceStatus
     resource_key: str | None = None
+    element_id: str | None = None
+    asset_url: str | None = None
     unit_id: str | None = None
     slot_id: str | None = None
     segment_id: str | None = None

@@ -14,7 +14,8 @@ export function ImageElement({ title, assetUrl, altText, resourceKey }: ImageEle
   const issue = useContentGenerationStore((state) =>
     resourceKey
       ? state.failedResources.find(
-          (resource) => resource.asset_type === "image" && resource.resource_key === resourceKey
+          (resource) => resource.asset_type === "image" &&
+            (resource.element_id ?? resource.resource_key) === resourceKey && resource.asset_url === assetUrl
         )
       : undefined
   );

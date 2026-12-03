@@ -8,6 +8,7 @@ interface ResourceIssueNoticeProps {
 
 export function ResourceIssueNotice({ resource }: ResourceIssueNoticeProps) {
   const retryResource = useContentGenerationStore((state) => state.retryResource);
+  const taskBusy = useContentGenerationStore((state) => state.unitOperationPending || state.task?.status === "running" || state.task?.status === "queued");
   const anyRetrying = useContentGenerationStore((state) =>
     state.failedResources.some((item) => item.status === "retrying")
   );
@@ -27,7 +28,7 @@ export function ResourceIssueNotice({ resource }: ResourceIssueNoticeProps) {
         <button
           type="button"
           className="link-button"
-          disabled={!resource.retryable || anyRetrying}
+          disabled={!resource.retryable || anyRetrying || taskBusy}
           title={resource.retry_blocked_reason ?? undefined}
           onClick={() => void retryResource(resource.resource_id)}
         >

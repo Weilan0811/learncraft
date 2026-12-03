@@ -613,6 +613,8 @@ def _to_resource(task: ContentGenerationTask, asset: ContentGenerationAsset) -> 
         asset_type=asset.asset_type,
         status=asset.status,
         resource_key=str(metadata.get("base_asset_id")) if metadata.get("base_asset_id") else None,
+        element_id=str(metadata.get("element_id")) if metadata.get("element_id") else None,
+        asset_url=asset.uri,
         unit_id=asset.unit_id,
         slot_id=str(metadata.get("slot_id")) if metadata.get("slot_id") else None,
         segment_id=str(metadata.get("segment_id")) if metadata.get("segment_id") else None,

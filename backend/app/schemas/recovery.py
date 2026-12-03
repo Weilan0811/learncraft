@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import Field
 
 from app.schemas.base import SchemaModel
-from app.schemas.state import GenerationOperation, UnitStage, WorkflowError
+from app.schemas.state import GenerationOperation, UnitStage, WorkflowError, ValidationIssue
 
 
 class UnitExecutionView(SchemaModel):
@@ -15,6 +15,7 @@ class UnitExecutionView(SchemaModel):
     completed_stage: UnitStage | None = None
     next_stage: UnitStage | None = None
     errors: list[WorkflowError] = Field(default_factory=list)
+    validation_issues: list[ValidationIssue] = Field(default_factory=list)
     published_attempt: int | None = None
     previous_content_available: bool = False
     showing_previous_content: bool = False

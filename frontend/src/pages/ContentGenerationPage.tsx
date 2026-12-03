@@ -3,6 +3,7 @@ import { ExportActions } from "../components/generation/ExportActions";
 import { GenerationProgress } from "../components/generation/GenerationProgress";
 import { PreviewErrorBoundary } from "../components/generation/PreviewErrorBoundary";
 import { TaskPreviewLookup } from "../components/generation/TaskPreviewLookup";
+import { UnitRecoveryPanel } from "../components/generation/UnitRecoveryPanel";
 import { useContentGenerationStore } from "../stores/contentGenerationStore";
 import { ContentPreviewPage } from "./ContentPreviewPage";
 
@@ -25,6 +26,7 @@ export function ContentGenerationPage() {
           </div>
         </div>
         <GenerationProgress />
+        <UnitRecoveryPanel />
         <PreviewErrorBoundary taskId={taskId} preview={preview}>
           <ContentPreviewPage />
         </PreviewErrorBoundary>

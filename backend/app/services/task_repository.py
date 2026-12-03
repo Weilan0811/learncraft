@@ -447,6 +447,7 @@ class SQLModelTaskRepository:
 
     def to_task_result(self, task: ContentGenerationTask) -> TaskResult:
         progress = dict(task.progress or {})
+        execution = self.get_task_execution(task.task_id)
         export_files = [ExportFile.model_validate(file) for file in progress.get("export_files", []) if isinstance(file, dict)]
         knowledge_payload = progress.get("knowledge_base")
         knowledge_base = (
@@ -461,6 +462,7 @@ class SQLModelTaskRepository:
             preview_url=f"/api/content-generation/tasks/{task.task_id}/preview" if task.status == TaskStatus.completed else None,
             export_files=export_files,
             errors=[task.error_message] if task.error_message else [],
+            validation_report=(execution.content_validation_report or execution.outline_validation_report) if execution else None,
             current_node=str(progress.get("current_node")) if progress.get("current_node") else None,
             progress=progress,
             knowledge_base=knowledge_base,
