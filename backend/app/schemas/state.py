@@ -66,6 +66,7 @@ class TaskStreamEvent(SchemaModel):
         "outline_ready",
         "unit_started",
         "unit_failed",
+        "unit_retry_started",
         "unit_spec_ready",
         "element_ready",
         "unit_render_ready",

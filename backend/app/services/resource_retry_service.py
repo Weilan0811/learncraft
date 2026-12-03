@@ -22,7 +22,7 @@ from app.services.asset_repository import AssetRepository
 from app.services.audio_assembler_service import AudioAssemblerService
 from app.services.image_generation_service import get_image_generation_service
 from app.services.storage_service import LocalStorageService
-from app.services.task_repository import SQLModelTaskRepository, now_utc
+from app.services.task_repository import SQLModelTaskRepository, claim_task_mutation, now_utc
 from app.services.tts_service import get_tts_service
 
 
@@ -99,8 +99,8 @@ def submit_retry(
         blocked_reason = _blocked_reason(task, asset)
         if blocked_reason is not None:
             raise RetryNotAllowed(blocked_reason)
-        if assets.count_retrying(task_id) > 0:
-            raise RetryConflict("该任务已有资源正在重试，请稍后再试。")
+        if not claim_task_mutation(session, task_id):
+            raise RetryConflict("该任务已有操作正在执行，请稍后再试。")
         if not assets.mark_retrying(task_id, resource_id):
             raise RetryConflict("资源状态已变化，请刷新后重试。")
         _refresh_summary(session, task)

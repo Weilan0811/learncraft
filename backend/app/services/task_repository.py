@@ -8,12 +8,13 @@ from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from pydantic import TypeAdapter
-from sqlalchemy import func, inspect
+from sqlalchemy import func, inspect, update
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from app.core.config import ensure_sqlite_parent_directory, get_settings
 from app.core.task import TaskStatus, TERMINAL_TASK_STATUSES
 from app.models import ContentGenerationArtifact, ContentGenerationReference, ContentGenerationTask, KnowledgeChunkCache
+from app.models.content_generation_asset import ContentGenerationAsset
 from app.schemas.export import ExportFile
 from app.schemas.request import ContentGenerationRequest
 from app.schemas.render import RenderModel
@@ -27,6 +28,21 @@ from app.workflows.nodes.helpers import build_progress
 
 def now_utc() -> datetime:
     return datetime.now(UTC)
+
+
+def claim_task_mutation(session: Session, task_id: str, *, status: TaskStatus | None = None) -> bool:
+    retrying = select(ContentGenerationAsset.asset_id).where(
+        ContentGenerationAsset.task_id == task_id, ContentGenerationAsset.status == "retrying"
+    ).exists()
+    values = {"updated_at": now_utc()}
+    if status is not None:
+        values["status"] = status.value
+    result = session.execute(update(ContentGenerationTask).where(
+        ContentGenerationTask.task_id == task_id,
+        ContentGenerationTask.status.in_([item.value for item in TERMINAL_TASK_STATUSES]),
+        ~retrying,
+    ).values(**values))
+    return bool(result.rowcount)
 
 
 class SQLModelTaskRepository:

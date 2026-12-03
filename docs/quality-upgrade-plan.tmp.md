@@ -335,7 +335,8 @@
 
 ### 单元 06：增加章节重试、章节重新生成和最终组装重试接口
 
-- [ ] 建议提交：`feat: add unit retry and regeneration endpoints`（增加章节重试与重新生成接口）。
+- [x] 建议提交：`feat: add unit retry and regeneration endpoints`（增加章节重试与重新生成接口）。
+- 检查结果：独立数据库的任务互斥、中断恢复检查以及真实应用 HTTP 路由检查均通过；覆盖 202、404、409、原任务 ID、直接类型拒绝章节操作、重试从保存的渲染阶段继续。真实模型参与的主动重新生成和资源恢复组合在单元 12 集中验收。
 - 目的：把恢复能力变成可调用、可查询的产品操作。
 - 修改范围：`api/content_generation.py`、任务服务、章节查询响应和执行资格申请逻辑。
 - 计划接口：第 3.8 节的 `GET /tasks/{task_id}/unit-executions`、三个章节修改 POST 接口，均位于现有 `/api/content-generation` 前缀下。

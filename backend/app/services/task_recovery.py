@@ -5,6 +5,9 @@ from app.core.task import TaskStatus
 from app.models.content_generation_asset import ContentGenerationAsset
 from app.models.content_generation_task import ContentGenerationTask
 from app.services.asset_repository import AssetRepository
+from app.services.artifact_repository import ArtifactRepository
+from app.schemas.state import UnitExecutionState
+from app.models.content_generation_artifact import ContentGenerationArtifact
 from app.services.task_repository import SQLModelTaskRepository, now_utc
 
 
@@ -34,6 +37,16 @@ def recover_interrupted_tasks(
             ).all()
         )
         for task in tasks:
+            artifacts = ArtifactRepository(session)
+            unit_artifacts = session.exec(select(ContentGenerationArtifact).where(
+                ContentGenerationArtifact.task_id == task.task_id,
+                ContentGenerationArtifact.artifact_type == "unit_state",
+            )).all()
+            for artifact in unit_artifacts:
+                unit = UnitExecutionState.model_validate(artifact.payload)
+                if unit.status in {"pending", "running"}:
+                    unit.status = "interrupted"
+                    artifacts.upsert_artifact(task.task_id, "unit_state", unit.model_dump(mode="json"), unit_id=unit.unit_id)
             progress = dict(task.progress or {})
             progress.update(
                 {
