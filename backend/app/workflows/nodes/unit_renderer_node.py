@@ -71,7 +71,7 @@ def build_render_unit_update(
 
     render_units[unit_id] = RenderUnitSnapshot(
         unit_id=unit_id,
-        order=int(getattr(state.current_unit_spec, "order", None) or len(render_units) + 1),
+        order=next(unit.order for unit in state.outline.units if unit.id == unit_id),
         content_type=state.content_type,
         status="rendered",
         render_fragment=fragment,
