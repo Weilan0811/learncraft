@@ -17,6 +17,7 @@ from app.schemas.elements import AudioFileElement
 from app.schemas.render import PodcastExportFile, PodcastRenderModel
 from app.schemas.resources import FailedResourceListResponse, ResourceRetryResponse, TaskResource
 from app.schemas.specs import ImageAsset, SocialPostSpec
+from app.schemas.state import ElementStatus, GenerationContext, PublishedUnit, TaskExecution, UnitExecutionState, UnitGenerationInput
 from app.services.artifact_repository import ArtifactRepository
 from app.services.asset_repository import AssetRepository
 from app.services.audio_assembler_service import AudioAssemblerService
@@ -29,6 +30,7 @@ from app.services.tts_service import get_tts_service
 RETRYABLE_TASK_STATUSES = {
     TaskStatus.completed.value,
     TaskStatus.failed.value,
+    TaskStatus.partial_failed.value,
     TaskStatus.interrupted.value,
 }
 RETRYABLE_ASSET_STATUSES = {AssetStatus.failed.value, AssetStatus.missing.value}
@@ -94,6 +96,8 @@ def submit_retry(
         asset = assets.get(task_id, resource_id)
         if asset is None:
             raise ResourceNotFound("Resource not found")
+        if asset not in assets.list_assets(task_id):
+            raise RetryConflict("该素材已由后续章节结果替换，请刷新任务。")
         if asset.status not in RETRYABLE_ASSET_STATUSES:
             raise RetryConflict("该资源当前不是失败状态，无需重试。")
         blocked_reason = _blocked_reason(task, asset)
@@ -103,6 +107,14 @@ def submit_retry(
             raise RetryConflict("该任务已有操作正在执行，请稍后再试。")
         if not assets.mark_retrying(task_id, resource_id):
             raise RetryConflict("资源状态已变化，请刷新后重试。")
+        artifacts = ArtifactRepository(session)
+        previous = artifacts.get_latest_artifact(task_id, "task_execution")
+        execution = TaskExecution.model_validate(previous.payload) if previous else TaskExecution()
+        execution.operation, execution.target_resource_id = "resource_retry", resource_id
+        execution.target_unit_ids = []
+        execution.execution_attempt += 1
+        artifacts.upsert_artifact(task_id, "task_execution", execution.model_dump(mode="json"))
+        task.progress = {**(task.progress or {}), "execution_attempt": execution.execution_attempt}
         _refresh_summary(session, task)
         session.commit()
         retry_count = int(asset.retry_count or 0)
@@ -132,7 +144,8 @@ def execute_retry(repository: SQLModelTaskRepository, task_id: str, resource_id:
         _mark_failed(repository, task_id, resource_id, retry_count, str(exc))
         return
 
-    _apply_success(repository, task_id, resource_id, retry_count, asset_type, metadata, result)
+    if _apply_success(repository, task_id, resource_id, retry_count, asset_type, metadata, result):
+        _complete_resource_operation(repository, task_id, metadata)
 
 
 def _generate_image(metadata: dict[str, Any], asset_id: str) -> ImageRetryResult:
@@ -198,12 +211,12 @@ def _apply_success(
     asset_type: str,
     metadata: dict[str, Any],
     result: ImageRetryResult | AudioRetryResult,
-) -> None:
+) -> bool:
     with Session(repository.engine) as session:
         asset = AssetRepository(session).get(task_id, resource_id)
         task = session.get(ContentGenerationTask, task_id)
         if asset is None or task is None or asset.status != AssetStatus.retrying.value:
-            return
+            return False
         try:
             if asset_type == "image":
                 assert isinstance(result, ImageRetryResult)
@@ -230,10 +243,16 @@ def _apply_success(
             session.add(asset)
             _invalidate_exports(session, task)
             _refresh_summary(session, task)
+            if ArtifactRepository(session).get_latest_artifact(task_id, "generation_context"):
+                task.status = TaskStatus.running.value
+                task.progress = {**task.progress, "stage": "restoring_content", "percent": 80}
+                session.add(task)
             session.commit()
+            return True
         except Exception as exc:
             session.rollback()
             _record_preview_failure(session, task_id, resource_id, retry_count, exc)
+            return False
 
 
 def _record_preview_failure(
@@ -269,6 +288,10 @@ def _apply_image_retry(
     if task.content_type == "social_post":
         _refresh_social_post(task, artifacts, base_asset_id, str(metadata.get("slot_id") or ""), result)
         return
+    context_artifact = artifacts.get_latest_artifact(task.task_id, "generation_context")
+    if context_artifact and asset.unit_id:
+        _update_unit_image(artifacts, task, asset, metadata, result, GenerationContext.model_validate(context_artifact.payload))
+        return
     targets: list[tuple[str, str | None]] = []
     if asset.unit_id:
         targets.append(("unit_render", asset.unit_id))
@@ -278,7 +301,7 @@ def _apply_image_retry(
         if artifact is None:
             continue
         payload = copy.deepcopy(artifact.payload)
-        if _replace_image_reference(payload, base_asset_id, result):
+        if _replace_image_reference(payload, str(metadata.get("element_id") or base_asset_id), result):
             artifacts.upsert_artifact(task.task_id, artifact_type, payload, unit_id=unit_id)
 
 
@@ -311,6 +334,84 @@ def _replace_image_reference(payload: Any, base_asset_id: str, result: ImageRetr
             if _replace_image_reference(item, base_asset_id, result):
                 changed = True
     return changed
+
+
+def _update_unit_image(artifacts, task, asset, metadata, result, context):
+    from app.workflows.nodes.unit_renderer_node import render_unit
+
+    unit_id = asset.unit_id
+    element_id = metadata["element_id"]
+    attempt = metadata["unit_attempt"]
+    unit_artifact = artifacts.get_latest_artifact(task.task_id, "unit_state", unit_id)
+    published_artifact = artifacts.get_latest_artifact(task.task_id, "published_unit", unit_id)
+    unit = UnitExecutionState.model_validate(unit_artifact.payload) if unit_artifact else None
+    published = PublishedUnit.model_validate(published_artifact.payload) if published_artifact else None
+
+    def updated_element(element):
+        return element.model_copy(update={
+            "asset_url": result.url, "status": "completed", "format": result.format,
+            "width": result.width, "height": result.height, "model": result.model,
+            "metadata": {**element.metadata, "fallback": False, "reason": None,
+                         "format": result.format, "width": result.width, "height": result.height},
+        })
+
+    if unit and unit.attempt == attempt:
+        unit.elements[element_id] = updated_element(unit.elements[element_id])
+        unit.element_status[element_id] = ElementStatus(element_id=element_id, type="image", status="completed")
+        if unit.status == "completed" or unit.next_stage in {"elements", "render", "publish"}:
+            unit.next_stage = "elements" if unit.next_stage == "elements" else "render"
+            unit.completed_stage = "spec" if unit.next_stage == "elements" else "elements"
+            unit.status, unit.errors = "pending", []
+            unit.render_snapshot, unit.render_validation_report = None, None
+        artifacts.upsert_artifact(task.task_id, "unit_state", unit.model_dump(mode="json"), unit_id=unit_id)
+    if published and published.published_attempt == attempt:
+        published.elements[element_id] = updated_element(published.elements[element_id])
+        render_input = UnitGenerationInput(request_id=task.task_id, context=context, unit=UnitExecutionState(
+            unit_id=unit_id, order=published.order, unit_spec=published.unit_spec, elements=published.elements,
+        ))
+        published.render_snapshot = render_unit(render_input)["render_snapshot"]
+        artifacts.upsert_artifact(task.task_id, "published_unit", published.model_dump(mode="json"), unit_id=unit_id)
+        artifacts.upsert_artifact(task.task_id, "unit_spec", published.unit_spec.model_dump(mode="json"), unit_id=unit_id)
+        artifacts.upsert_artifact(task.task_id, "unit_render", published.render_snapshot.model_dump(mode="json"), unit_id=unit_id)
+        for artifact_type in ["partial_render", "final_render"]:
+            artifact = artifacts.get_latest_artifact(task.task_id, artifact_type)
+            if artifact:
+                payload = copy.deepcopy(artifact.payload)
+                if _replace_image_reference(payload, element_id, result):
+                    artifacts.upsert_artifact(task.task_id, artifact_type, payload)
+
+
+def _complete_resource_operation(repository, task_id, metadata):
+    from app.services.task_event_store import TaskEventStore
+    from app.services.unit_recovery_service import execute_operation
+    from app.workflows.nodes.direct_content_node import validate_direct_content
+    from app.workflows.nodes.finalizer_node import finalize_task
+    from app.workflows.nodes.helpers import report_from_issues, task_validation_errors
+    from app.validators.podcast_validator import PodcastValidator
+    from app.validators.social_post_validator import SocialPostValidator
+
+    state = repository.load_state(task_id)
+    if state is None:
+        return
+    events = TaskEventStore()
+    if state.context.outline:
+        state.target_unit_ids = [key for key, unit in state.unit_states.items()
+                                 if unit.status == "pending" and unit.attempt == metadata.get("unit_attempt")
+                                 and metadata.get("element_id") in unit.elements]
+        execution = TaskExecution(**{key: getattr(state, key) for key in TaskExecution.model_fields})
+        repository.save_task_execution(task_id, execution)
+        execute_operation(repository, events, task_id)
+    else:
+        state = state.model_copy(update=validate_direct_content(state))
+        if isinstance(state.content_spec, SocialPostSpec):
+            report = SocialPostValidator().validate_final(state.content_spec, html=state.render_model.html)
+        else:
+            report = PodcastValidator().validate_final_render(state.render_model)
+        state.content_validation_report = report_from_issues(report.issues)
+        state.task_errors = task_validation_errors(state, "direct_render", state.content_validation_report)
+        state = state.model_copy(update=finalize_task(state))
+        repository.save_state(task_id, state)
+        events.save_events(task_id, state.stream_events)
 
 
 def _refresh_social_post(
@@ -363,8 +464,9 @@ def _refresh_social_post(
         else:
             spec_metadata.pop("image_fallbacks", None)
     updated_spec = spec.model_copy(update={"image_assets": assets, "metadata": spec_metadata})
-    artifacts.upsert_artifact(task.task_id, "content_spec", updated_spec.model_dump(mode="json"))
     render_model = SocialPostRenderer().render(updated_spec)
+    updated_spec = updated_spec.model_copy(update={"article_json": render_model.article_json})
+    artifacts.upsert_artifact(task.task_id, "content_spec", updated_spec.model_dump(mode="json"))
     payload = render_model.model_dump(mode="json")
     artifacts.upsert_artifact(
         task.task_id,
@@ -494,6 +596,10 @@ def _invalidate_exports(session: Session, task: ContentGenerationTask) -> None:
 def _refresh_summary(session: Session, task: ContentGenerationTask) -> None:
     progress = dict(task.progress or {})
     progress["resource_summary"] = AssetRepository(session).summary(task.task_id)
+    if progress["resource_summary"]["retrying"]:
+        progress.update(stage="retrying_resource", percent=0)
+    elif task.status in RETRYABLE_TASK_STATUSES:
+        progress.update(stage=task.status, percent=100)
     task.progress = progress
     task.updated_at = now_utc()
     session.add(task)

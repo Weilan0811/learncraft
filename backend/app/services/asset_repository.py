@@ -10,6 +10,7 @@ from sqlmodel import Session, select
 
 from app.core.asset import AssetStatus
 from app.models.content_generation_asset import ContentGenerationAsset
+from app.models.content_generation_artifact import ContentGenerationArtifact
 from app.schemas.render import PodcastRenderModel
 from app.schemas.specs import PodcastSpec, SocialPostSpec
 from app.schemas.state import ContentGenerationState
@@ -85,15 +86,22 @@ class AssetRepository:
         if statuses:
             statement = statement.where(ContentGenerationAsset.status.in_(sorted(statuses)))
         statement = statement.order_by(ContentGenerationAsset.created_at, ContentGenerationAsset.asset_id)
-        return list(self.session.exec(statement).all())
+        rows = list(self.session.exec(statement).all())
+        attempts: dict[str, set[int]] = {}
+        for artifact in self.session.exec(select(ContentGenerationArtifact).where(
+            ContentGenerationArtifact.task_id == task_id,
+            ContentGenerationArtifact.artifact_type.in_(["unit_state", "published_unit"]),
+        )).all():
+            field = "attempt" if artifact.artifact_type == "unit_state" else "published_attempt"
+            attempts.setdefault(artifact.unit_id, set()).add(artifact.payload[field])
+        return [row for row in rows if row.unit_id not in attempts or
+                row.metadata_json.get("unit_attempt") is None or
+                row.metadata_json["unit_attempt"] in attempts[row.unit_id]]
 
     def summary(self, task_id: str) -> dict[str, int]:
-        rows = self.session.execute(
-            select(ContentGenerationAsset.status, func.count(ContentGenerationAsset.asset_id))
-            .where(ContentGenerationAsset.task_id == task_id)
-            .group_by(ContentGenerationAsset.status)
-        ).all()
-        counts = {str(status): int(count) for status, count in rows}
+        counts: dict[str, int] = {}
+        for row in self.list_assets(task_id):
+            counts[row.status] = counts.get(row.status, 0) + 1
         return {
             "total": sum(counts.values()),
             "failed": counts.get(AssetStatus.failed.value, 0) + counts.get(AssetStatus.missing.value, 0),
