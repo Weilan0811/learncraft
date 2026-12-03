@@ -104,7 +104,6 @@ def validate_outline(state: ContentGenerationState) -> dict[str, object]:
     return result
 
 
-
 def route_after_outline_validation(state: ContentGenerationState) -> str:
     report = state.outline_validation_report
     if report is not None and report.passed:
@@ -112,7 +111,6 @@ def route_after_outline_validation(state: ContentGenerationState) -> str:
     if state.context.outline is not None and state.retry_counts.get("outline_repair", 0) < 1:
         return "repair"
     return "fail"
-
 
 
 def validate_unit_spec(state: UnitGenerationInput) -> dict[str, object]:
@@ -306,15 +304,8 @@ def _validate_mindmap_markdown(markdown: str) -> list[str]:
     return errors
 
 
-
 def _has_summary_prefix(text: str) -> bool:
     return bool(re.match(r"^\s*(核心点|总结|结论)\s*[:：]", text))
-
-
-
-def route_after_unit_validation(state: UnitGenerationInput) -> str:
-    report = state.unit.unit_validation_report
-    return "pass" if report is not None and report.passed else "fail"
 
 
 def validate_content(state: ContentGenerationState) -> dict[str, object]:
@@ -416,20 +407,11 @@ def validate_content(state: ContentGenerationState) -> dict[str, object]:
     }
 
 
-
-def route_after_content_validation(state: ContentGenerationState) -> str:
-    report = state.content_validation_report
-    return "pass" if report is not None and report.passed else "fail"
-
-
-
 __all__ = [
     "validate_outline",
     "route_after_outline_validation",
     "validate_unit_spec",
     "route_after_unit_spec_validation",
     "validate_unit",
-    "route_after_unit_validation",
     "validate_content",
-    "route_after_content_validation",
 ]

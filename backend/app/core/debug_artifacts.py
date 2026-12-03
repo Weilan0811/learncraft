@@ -28,9 +28,8 @@ class WorkflowDebugArtifacts:
             _write_json(self.output_dir / "content_spec.json", state["content_spec"])
         if state.get("render_model") is not None:
             _write_json(self.output_dir / "render_model.json", state["render_model"])
-        if state.get("elements") is not None:
-            _write_json(self.output_dir / "elements.json", state["elements"])
-        _write_json(self.output_dir / "generated_assets.json", {"asset_ids": state.get("asset_ids", [])})
+        elements = [element for unit in state.get("unit_states", {}).values() for element in unit["elements"].values()]
+        _write_json(self.output_dir / "elements.json", elements)
 
 
 def _write_json(path: Path, value: object) -> None:

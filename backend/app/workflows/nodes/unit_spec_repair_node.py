@@ -56,8 +56,4 @@ def _current_spec_errors(state: UnitGenerationInput) -> list[str]:
     return [str(error) for error in report_errors(state.unit.spec_validation_report)]
 
 
-def _without_current_spec_errors(state: UnitGenerationInput) -> list[str]:
-    return []
-
-
 __all__ = ["repair_unit_spec", "fallback_unit_spec"]

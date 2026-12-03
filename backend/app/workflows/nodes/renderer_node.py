@@ -7,14 +7,6 @@ from app.workflows.nodes.helpers import build_progress, ensure_monotonic_progres
 from app.workflows.nodes.unit_renderer_node import get_or_build_style_guide
 
 
-def route_renderer(state: ContentGenerationState) -> dict[str, object]:
-    return {"current_node": "route_renderer"}
-
-
-def route_renderer_choice(state: ContentGenerationState) -> str:
-    return get_content_type_profile(state.context.request.content_type).content_type
-
-
 def lecture_renderer(state: ContentGenerationState) -> dict[str, object]:
     if not isinstance(state.content_spec, LectureSpec):
         raise ValueError("LectureSpec is required for lecture rendering")
@@ -62,4 +54,4 @@ def get_renderer(content_type: str):
     return get_content_type_profile(content_type).renderer_factory()
 
 
-__all__ = ["route_renderer", "route_renderer_choice", "lecture_renderer", "slide_renderer", "interactive_html_renderer", "get_renderer"]
+__all__ = ["lecture_renderer", "slide_renderer", "interactive_html_renderer", "get_renderer"]

@@ -11,10 +11,6 @@ from app.services.storage_service import LocalStorageService
 SUPPORTED_WORKFLOW_ELEMENTS = {"image", "mindmap"}
 
 
-def request_from_state(state: ContentGenerationState) -> ContentGenerationRequest:
-    return state.context.request
-
-
 def current_outline_unit(state: UnitGenerationInput) -> OutlineUnit:
     return next(unit for unit in state.context.outline.units if unit.id == state.unit.unit_id)
 
@@ -157,36 +153,6 @@ def _percent_for_stage(stage: str, completed_units: int = 0, total_units: int = 
     if stage in {"completed", "failed"}:
         return 100
     return 5
-
-
-def _display_stage(stage: str) -> str:
-    labels = {
-        "queued": "queued",
-        "running": "running",
-        "normalizing": "normalizing request",
-        "retrieving": "retrieving knowledge",
-        "planning": "planning outline",
-        "generating_direct_content": "generating direct content",
-        "validating_direct_content": "validating direct content",
-        "validating_outline": "validating outline",
-        "initializing_units": "initializing units",
-        "retrieving_unit": "retrieving unit context",
-        "generating_unit": "generating unit spec",
-        "validating_unit_spec": "validating unit spec",
-        "collecting_elements": "collecting elements",
-        "generating_elements": "generating elements",
-        "merging_elements": "merging elements",
-        "validating_unit": "validating unit",
-        "rendering_unit": "rendering unit",
-        "unit_render_ready": "unit render ready",
-        "unit_completed": "unit completed",
-        "assembling_content": "assembling content",
-        "validating_content": "validating content",
-        "rendering": "rendering preview",
-        "completed": "completed",
-        "failed": "failed",
-    }
-    return labels.get(stage, stage)
 
 
 def report_from_messages(messages: list[str]) -> ValidationReport:

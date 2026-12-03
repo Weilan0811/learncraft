@@ -12,7 +12,6 @@ from app.core.telemetry import build_node_metric, drain_provider_metrics, monoto
 from app.schemas.request import ContentGenerationRequest
 from app.schemas.state import ContentGenerationState, GenerationContext, TaskStreamEvent
 from app.workflows.nodes.helpers import build_progress
-from app.workflows.nodes.assembler_node import assemble_content_spec
 from app.workflows.nodes.finalizer_node import fail_task, finalize_task
 from app.workflows.nodes.direct_content_node import (
     generate_direct_content,
@@ -20,22 +19,15 @@ from app.workflows.nodes.direct_content_node import (
     route_after_direct_validation,
     validate_direct_content,
 )
-from app.workflows.nodes.generation_mode_node import route_generation_mode, route_generation_mode_choice
+from app.workflows.nodes.generation_mode_node import route_generation_mode_choice
 from app.workflows.nodes.normalize_request_node import normalize_request
 from app.workflows.nodes.planner_node import plan_outline
 from app.workflows.nodes.outline_repair_node import repair_outline
-from app.workflows.nodes.renderer_node import (
-    interactive_html_renderer,
-    lecture_renderer,
-    route_renderer,
-    route_renderer_choice,
-    slide_renderer,
-)
-from app.workflows.nodes.retriever_node import retrieve_for_planning, retrieve_for_unit
-from app.workflows.nodes.unit_loop_node import initialize_interactive_html_units, initialize_section_units, initialize_slide_units, route_content_type, route_content_type_choice
+from app.workflows.nodes.retriever_node import retrieve_for_planning
+from app.workflows.nodes.unit_loop_node import initialize_units
 from app.workflows.parallel_units import generate_units_parallel
 from app.workflows.finalization import finalize_units
-from app.workflows.nodes.validator_node import route_after_content_validation, route_after_outline_validation, validate_content, validate_outline
+from app.workflows.nodes.validator_node import route_after_outline_validation, validate_outline
 
 
 def run_content_generation(
@@ -124,7 +116,6 @@ def stream_content_generation(
             drain_provider_metrics(
                 task_id=str(current.get("request_id")),
                 node=node_name,
-                unit_id=str(current.get("current_unit_id")) if current.get("current_unit_id") else None,
             ),
             start=1,
         ):
@@ -137,7 +128,6 @@ def stream_content_generation(
             build_node_metric(
                 task_id=str(current.get("request_id")),
                 node=node_name,
-                unit_id=str(current.get("current_unit_id")) if current.get("current_unit_id") else None,
                 duration_ms=max(0, now_ms - previous_node_started_at),
                 metadata={
                     "status": str(getattr(current.get("status"), "value", current.get("status"))),
@@ -165,12 +155,10 @@ def _append_stream_log(current: dict[str, object], debug_artifact_path: str | No
         message=f"Workflow node completed: {node or 'unknown'}.",
         level="info",
         node=str(node) if node else None,
-        unit_id=str(current.get("current_unit_id")) if current.get("current_unit_id") else None,
         detail={
             "status": str(status_value),
             "progress": current.get("progress") or {},
-            "errors": current.get("task_errors") or [],
-            "workflow_errors": current.get("task_errors") or [],
+            "task_errors": current.get("task_errors") or [],
             **({"debug_artifact_path": debug_artifact_path} if debug_artifact_path else {}),
         },
     )
@@ -184,11 +172,10 @@ def _append_stream_log(current: dict[str, object], debug_artifact_path: str | No
             message="Content generation task completed." if terminal_event == "task_completed" else "Content generation task failed.",
             level="error" if terminal_event == "task_failed" else "info",
             node=str(node) if node else None,
-            unit_id=str(current.get("current_unit_id")) if current.get("current_unit_id") else None,
             detail={
                 "status": str(status_value),
                 "progress": current.get("progress") or {},
-                "errors": current.get("task_errors") or [],
+                "task_errors": current.get("task_errors") or [],
             },
         )
     return current
@@ -210,80 +197,32 @@ def _merge_stream_events(existing: object, incoming: object) -> list[object]:
 @lru_cache(maxsize=1)
 def build_content_generation_graph():
     workflow = StateGraph(ContentGenerationState)
-
-    workflow.add_node("normalize_request", normalize_request)
-    workflow.add_node("retrieve_for_planning", retrieve_for_planning)
-    workflow.add_node("route_generation_mode", route_generation_mode)
-    workflow.add_node("generate_direct_content", generate_direct_content)
-    workflow.add_node("validate_direct_content", validate_direct_content)
-    workflow.add_node("render_direct_content", render_direct_content)
-    workflow.add_node("plan_outline", plan_outline)
-    workflow.add_node("validate_outline", validate_outline)
-    workflow.add_node("repair_outline", repair_outline)
-    workflow.add_node("route_content_type", route_content_type)
-    workflow.add_node("initialize_section_units", initialize_section_units)
-    workflow.add_node("initialize_slide_units", initialize_slide_units)
-    workflow.add_node("initialize_interactive_html_units", initialize_interactive_html_units)
-    workflow.add_node("generate_units_parallel", generate_units_parallel)
-    workflow.add_node("finalize_units", finalize_units)
-    workflow.add_node("assemble_content_spec", assemble_content_spec)
-    workflow.add_node("validate_content", validate_content)
-    workflow.add_node("route_renderer", route_renderer)
-    workflow.add_node("lecture_renderer", lecture_renderer)
-    workflow.add_node("slide_renderer", slide_renderer)
-    workflow.add_node("interactive_html_renderer", interactive_html_renderer)
-    workflow.add_node("finalize_task", finalize_task)
-    workflow.add_node("fail_task", fail_task)
-
+    for name, node in {
+        "normalize_request": normalize_request, "retrieve_for_planning": retrieve_for_planning,
+        "generate_direct_content": generate_direct_content, "validate_direct_content": validate_direct_content,
+        "render_direct_content": render_direct_content, "plan_outline": plan_outline,
+        "validate_outline": validate_outline, "repair_outline": repair_outline,
+        "initialize_units": initialize_units, "generate_units_parallel": generate_units_parallel,
+        "finalize_units": finalize_units, "finalize_task": finalize_task, "fail_task": fail_task,
+    }.items():
+        workflow.add_node(name, node)
     workflow.add_edge(START, "normalize_request")
     workflow.add_edge("normalize_request", "retrieve_for_planning")
-    workflow.add_edge("retrieve_for_planning", "route_generation_mode")
-    workflow.add_conditional_edges(
-        "route_generation_mode",
-        route_generation_mode_choice,
-        {"unit_loop": "plan_outline", "direct": "generate_direct_content"},
-    )
+    workflow.add_conditional_edges("retrieve_for_planning", route_generation_mode_choice,
+                                   {"unit_loop": "plan_outline", "direct": "generate_direct_content"})
     workflow.add_edge("generate_direct_content", "validate_direct_content")
-    workflow.add_conditional_edges(
-        "validate_direct_content",
-        route_after_direct_validation,
-        {"pass": "render_direct_content", "fail": "fail_task"},
-    )
+    workflow.add_conditional_edges("validate_direct_content", route_after_direct_validation,
+                                   {"pass": "render_direct_content", "fail": "fail_task"})
     workflow.add_edge("render_direct_content", "finalize_task")
     workflow.add_edge("plan_outline", "validate_outline")
-    workflow.add_conditional_edges(
-        "validate_outline",
-        route_after_outline_validation,
-        {"pass": "route_content_type", "repair": "repair_outline", "fail": "fail_task"},
-    )
+    workflow.add_conditional_edges("validate_outline", route_after_outline_validation,
+                                   {"pass": "initialize_units", "repair": "repair_outline", "fail": "fail_task"})
     workflow.add_edge("repair_outline", "validate_outline")
-    workflow.add_conditional_edges(
-        "route_content_type",
-        route_content_type_choice,
-        {"lecture": "initialize_section_units", "slide_deck": "initialize_slide_units", "interactive_html": "initialize_interactive_html_units"},
-    )
-    workflow.add_edge("initialize_section_units", "generate_units_parallel")
-    workflow.add_edge("initialize_slide_units", "generate_units_parallel")
-    workflow.add_edge("initialize_interactive_html_units", "generate_units_parallel")
+    workflow.add_edge("initialize_units", "generate_units_parallel")
     workflow.add_edge("generate_units_parallel", "finalize_units")
     workflow.add_edge("finalize_units", END)
-    workflow.add_edge("assemble_content_spec", "validate_content")
-    workflow.add_conditional_edges(
-        "validate_content",
-        route_after_content_validation,
-        {"pass": "route_renderer", "fail": "fail_task"},
-    )
-    workflow.add_conditional_edges(
-        "route_renderer",
-        route_renderer_choice,
-        {"lecture": "lecture_renderer", "slide_deck": "slide_renderer", "interactive_html": "interactive_html_renderer"},
-    )
-    workflow.add_edge("lecture_renderer", "finalize_task")
-    workflow.add_edge("slide_renderer", "finalize_task")
-    workflow.add_edge("interactive_html_renderer", "finalize_task")
     workflow.add_edge("finalize_task", END)
     workflow.add_edge("fail_task", END)
-
     return workflow.compile()
 
 

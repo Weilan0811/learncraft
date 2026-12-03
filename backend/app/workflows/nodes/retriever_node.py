@@ -9,11 +9,11 @@ from app.schemas.retrieval import KnowledgeQueryPlan
 from app.schemas.state import ContentGenerationState, UnitGenerationInput
 from app.services.llm_service import get_llm_service
 from app.services.rag_service import get_rag_service
-from app.workflows.nodes.helpers import build_progress, current_outline_unit, request_from_state, unit_progress
+from app.workflows.nodes.helpers import build_progress, current_outline_unit, unit_progress
 
 
 def retrieve_for_planning(state: ContentGenerationState) -> dict[str, object]:
-    request = request_from_state(state)
+    request = state.context.request
     plan = None
     plan_metadata = {}
     if get_settings().kb_provider == "local":

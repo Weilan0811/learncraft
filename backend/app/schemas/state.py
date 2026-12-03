@@ -90,16 +90,6 @@ class ElementStatus(SchemaModel):
     error: str | None = None
 
 
-class UnitGenerationResult(SchemaModel):
-    unit_id: str
-    status: Literal["pending", "completed", "failed"] = "pending"
-    unit_spec: LectureSection | SlideSpecPage | InteractiveHtmlSectionSpec | None = None
-    element_requests: dict[str, ElementRequest] = Field(default_factory=dict)
-    elements: dict[str, ContentElement] = Field(default_factory=dict)
-    validation_report: dict[str, object] | None = None
-    errors: list[WorkflowError] = Field(default_factory=list)
-
-
 UnitStage = Literal["retrieval", "spec", "elements", "render", "publish"]
 UnitSpec = LectureSection | SlideSpecPage | InteractiveHtmlSectionSpec
 GenerationOperation = Literal["initial_generation", "unit_retry", "unit_regeneration", "finalization_retry", "resource_retry"]
