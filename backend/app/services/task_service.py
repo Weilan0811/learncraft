@@ -21,7 +21,7 @@ from app.services.provider_readiness import ensure_request_providers_ready
 from app.services.audio_assembler_service import AudioAssemblerService, AudioAssemblyError
 from app.services.storage_service import LocalStorageService
 from app.services.unit_text_service import build_unit_text_response
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import ContentGenerationState, TaskExecution, WorkflowError
 from app.workflows.content_generation_graph import run_content_generation, stream_content_generation
 from app.workflows.routers import get_exporter
 from app.content_types.registry import get_content_type_profile
@@ -74,6 +74,12 @@ class PersistentTaskService:
                 progress=progress,
                 errors=[redact_secrets(str(exc))],
             )
+            execution = self.repository.get_task_execution(task_id) or TaskExecution()
+            execution.task_errors.append(WorkflowError(
+                stage=str(progress.get("current_node") or "run_task"), code=type(exc).__name__,
+                message=redact_secrets(str(exc)),
+            ))
+            self.repository.save_task_execution(task_id, execution)
             return
             
         # self.repository.save_state(task_id, state)
@@ -235,6 +241,9 @@ class PersistentTaskService:
         render_payload = _render_payload(final_render.payload if final_render else None)
         if task is None or render_payload is None:
             return None
+        if task.content_type in {"lecture", "slide_deck", "interactive_html"} and task.status != TaskStatus.completed:
+            return ExportResult(export_type=request.export_type, file_url="", status="failed",
+                                metadata={"task_id": task_id, "error": "章节修改完成并通过校验后才能导出。"})
         profile = get_content_type_profile(task.content_type)
         if request.export_type not in profile.exporter_types:
             return ExportResult(

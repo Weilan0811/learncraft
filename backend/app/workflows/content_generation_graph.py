@@ -34,6 +34,7 @@ from app.workflows.nodes.renderer_node import (
 from app.workflows.nodes.retriever_node import retrieve_for_planning, retrieve_for_unit
 from app.workflows.nodes.unit_loop_node import initialize_interactive_html_units, initialize_section_units, initialize_slide_units, route_content_type, route_content_type_choice
 from app.workflows.parallel_units import generate_units_parallel
+from app.workflows.finalization import finalize_units
 from app.workflows.nodes.validator_node import route_after_content_validation, route_after_outline_validation, validate_content, validate_outline
 
 
@@ -173,8 +174,8 @@ def _append_stream_log(current: dict[str, object], debug_artifact_path: str | No
             **({"debug_artifact_path": debug_artifact_path} if debug_artifact_path else {}),
         },
     )
-    if status_value in {TaskStatus.completed, TaskStatus.failed}:
-        terminal_event = "task_completed" if status_value == TaskStatus.completed else "task_failed"
+    if status_value in {TaskStatus.completed, TaskStatus.failed, TaskStatus.partial_failed}:
+        terminal_event = {TaskStatus.completed: "task_completed", TaskStatus.failed: "task_failed", TaskStatus.partial_failed: "task_partial_failed"}[status_value]
         current["logs"] = append_workflow_log(
             [dict(entry) for entry in current.get("logs", [])],
             task_id=str(current.get("request_id")),
@@ -224,6 +225,7 @@ def build_content_generation_graph():
     workflow.add_node("initialize_slide_units", initialize_slide_units)
     workflow.add_node("initialize_interactive_html_units", initialize_interactive_html_units)
     workflow.add_node("generate_units_parallel", generate_units_parallel)
+    workflow.add_node("finalize_units", finalize_units)
     workflow.add_node("assemble_content_spec", assemble_content_spec)
     workflow.add_node("validate_content", validate_content)
     workflow.add_node("route_renderer", route_renderer)
@@ -263,7 +265,8 @@ def build_content_generation_graph():
     workflow.add_edge("initialize_section_units", "generate_units_parallel")
     workflow.add_edge("initialize_slide_units", "generate_units_parallel")
     workflow.add_edge("initialize_interactive_html_units", "generate_units_parallel")
-    workflow.add_edge("generate_units_parallel", "assemble_content_spec")
+    workflow.add_edge("generate_units_parallel", "finalize_units")
+    workflow.add_edge("finalize_units", END)
     workflow.add_edge("assemble_content_spec", "validate_content")
     workflow.add_conditional_edges(
         "validate_content",

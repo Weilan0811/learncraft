@@ -12,7 +12,7 @@ from sqlalchemy import func, inspect
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from app.core.config import ensure_sqlite_parent_directory, get_settings
-from app.core.task import TaskStatus
+from app.core.task import TaskStatus, TERMINAL_TASK_STATUSES
 from app.models import ContentGenerationArtifact, ContentGenerationReference, ContentGenerationTask, KnowledgeChunkCache
 from app.schemas.export import ExportFile
 from app.schemas.request import ContentGenerationRequest
@@ -132,6 +132,9 @@ class SQLModelTaskRepository:
                 return None
 
             artifacts = ArtifactRepository(session)
+            if state.status == TaskStatus.completed and task_row.status != TaskStatus.completed:
+                artifacts.upsert_artifact(task_id, "export_manifest", {"files": []})
+                progress["export_files"] = []
             if outline:
                 artifacts.upsert_artifact(task_id, "outline", outline)
             if content_spec:
@@ -148,8 +151,9 @@ class SQLModelTaskRepository:
 
             task_row.status = str(state.status)
             task_row.progress = progress
-            task_row.error_message = state.task_errors[-1].message if state.task_errors else None
-            if state.status in {TaskStatus.completed, TaskStatus.failed}:
+            unresolved = [*state.task_errors, *[error for unit in state.unit_states.values() for error in unit.errors]]
+            task_row.error_message = unresolved[-1].message if unresolved else None
+            if state.status in TERMINAL_TASK_STATUSES:
                 task_row.completed_at = now_utc()
             task_row.updated_at = now_utc()
             session.add(task_row)

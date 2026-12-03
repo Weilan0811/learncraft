@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 
-from app.core.task import TaskStatus
+from app.core.task import TaskStatus, TERMINAL_TASK_STATUSES
 from app.schemas.artifacts import (
     ContentArtifactDetailResponse,
     ContentArtifactListResponse,
@@ -238,7 +238,7 @@ def stream_content_generation_task(task_id: str) -> StreamingResponse:
             units_count = len(units.units) if units else 0
             events_count = len(events.events) if events else 0
             progress = task.progress or {}
-            terminal = task.status in {TaskStatus.completed, TaskStatus.failed, TaskStatus.interrupted}
+            terminal = task.status in TERMINAL_TASK_STATUSES
             signature = (
                 str(task.status),
                 json.dumps(progress, sort_keys=True, default=str),

@@ -88,11 +88,11 @@ def ensure_monotonic_progress(previous: TaskProgress | None, current: TaskProgre
 def unit_progress(state: ContentGenerationState, current_stage: str, percent: int | None = None, current_node: str | None = None) -> TaskProgress:
     progress = build_progress(
         current_stage, current_node or state.current_node,
-        completed_units=sum(unit.status == "completed" for unit in state.unit_states.values()),
+        completed_units=sum(unit.status == "completed" for unit in state.unit_states.values()) if state.context.outline else None,
         total_units=len(state.context.outline.units) if state.context.outline else None,
     )
     progress.execution_attempt = state.execution_attempt
-    progress.failed_units = sum(unit.status in {"failed", "interrupted"} for unit in state.unit_states.values())
+    progress.failed_units = sum(unit.status in {"failed", "interrupted"} for unit in state.unit_states.values()) if state.context.outline else None
     progress.target_units = len(state.target_unit_ids)
     progress.processed_target_units = sum(state.unit_states[key].status in {"completed", "failed", "interrupted"} for key in state.target_unit_ids)
     if percent is not None:

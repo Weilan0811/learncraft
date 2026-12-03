@@ -43,7 +43,7 @@ export interface KnowledgeBaseStatus {
   message: string;
 }
 
-export type TaskStatus = "queued" | "running" | "completed" | "failed" | "interrupted";
+export type TaskStatus = "queued" | "running" | "completed" | "failed" | "partial_failed" | "interrupted";
 
 export interface TaskResult {
   task_id: string;
@@ -130,6 +130,7 @@ export interface TaskStreamEvent {
     | "task_started"
     | "outline_ready"
     | "unit_started"
+    | "unit_failed"
     | "unit_spec_ready"
     | "element_ready"
     | "unit_render_ready"
@@ -137,7 +138,8 @@ export interface TaskStreamEvent {
     | "direct_spec_ready"
     | "direct_render_ready"
     | "task_completed"
-    | "task_failed";
+    | "task_failed"
+    | "task_partial_failed";
   unit_id?: string | null;
   payload: Record<string, unknown>;
   created_at: string;

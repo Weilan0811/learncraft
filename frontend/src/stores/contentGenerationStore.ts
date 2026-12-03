@@ -78,7 +78,7 @@ async function waitForCompletedTask(
   await onProgress?.(task);
 
   while (true) {
-    if (task.status === "completed" || task.status === "failed" || task.status === "interrupted") {
+    if (task.status === "completed" || task.status === "failed" || task.status === "partial_failed" || task.status === "interrupted") {
       return task;
     }
     await sleep(POLL_INTERVAL_MS);
@@ -317,7 +317,7 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
       set({ task: completedTask });
       void get().loadFailedResources();
 
-      if (completedTask.status === "failed" || completedTask.status === "interrupted") {
+      if (completedTask.status === "failed" || completedTask.status === "partial_failed" || completedTask.status === "interrupted") {
         const availablePreview = await getContentGenerationPreview(completedTask.task_id)
           .catch(() => getContentGenerationPartialPreview(completedTask.task_id))
           .catch(() => undefined);
@@ -327,6 +327,10 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
             ? { partialPreview: availablePreview }
             : { preview: availablePreview, partialPreview: undefined });
         }
+      }
+
+      if (completedTask.status === "partial_failed") {
+        throw new Error(completedTask.errors.join("; ") || "部分章节待重试。");
       }
 
       if (completedTask.status === "failed") {
@@ -544,7 +548,7 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
         }
         set({ task });
         await refreshDetails();
-        if (task.status === "completed" || task.status === "failed" || task.status === "interrupted") {
+        if (task.status === "completed" || task.status === "failed" || task.status === "partial_failed" || task.status === "interrupted") {
           finishing = true;
           await finish();
           return;

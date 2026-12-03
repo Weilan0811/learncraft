@@ -74,6 +74,7 @@ class TaskStreamEvent(SchemaModel):
         "direct_render_ready",
         "task_completed",
         "task_failed",
+        "task_partial_failed",
     ]
     unit_id: str | None = None
     payload: dict[str, object] = Field(default_factory=dict)

@@ -26,6 +26,7 @@ const stageLabels: Record<string, string> = {
   rendering: "渲染预览",
   completed: "生成完成",
   failed: "生成失败",
+  partial_failed: "部分章节待重试",
   interrupted: "任务已中断"
 };
 
@@ -40,6 +41,8 @@ const eventLabels: Record<string, string> = {
   direct_spec_ready: "内容结构完成",
   direct_render_ready: "预览渲染完成",
   task_completed: "任务完成",
+  task_partial_failed: "部分章节待重试",
+  unit_failed: "章节失败",
   task_failed: "任务失败"
 };
 
@@ -48,6 +51,7 @@ const statusMeta = {
   queued: { label: "排队中", icon: "clock" as const },
   running: { label: "生成中", icon: "clock" as const },
   completed: { label: "已完成", icon: "check" as const },
+  partial_failed: { label: "部分章节待重试", icon: "alert" as const },
   failed: { label: "生成失败", icon: "alert" as const },
   interrupted: { label: "已中断", icon: "alert" as const }
 };
@@ -108,7 +112,7 @@ export function GenerationProgress() {
   const currentNode = task?.current_node || progress?.current_node || "-";
   const knowledgeMessage =
     progress?.knowledge_base?.message || task?.knowledge_base?.message || "未使用知识库资料";
-  const taskError = status === "failed" || status === "interrupted" || !task ? error : undefined;
+  const taskError = status === "failed" || status === "partial_failed" || status === "interrupted" || !task ? error : undefined;
   const isRunning = status === "queued" || status === "running";
   const label = status === "idle" && taskError ? "请求失败" : meta.label;
   const icon = status === "idle" && taskError ? "alert" : meta.icon;
