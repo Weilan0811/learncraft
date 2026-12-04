@@ -145,6 +145,8 @@ function useScopedStyles(sections: InteractiveHtmlRenderedUnit[]) {
 
 export const InteractiveHtmlRenderer: React.FC<Props> = ({ model, fullscreen = false, onRegenerateStart }) => {
   const lessonId = normalizeLessonId(model.lesson_id);
+  const contentRevision = Object.entries(model.meta.regenerated_units ?? {}).sort(([a], [b]) => a.localeCompare(b))
+    .map(([unitId, attempt]) => `${unitId}:${attempt}`).join(",");
   const [session, setSession] = useState<CreateSessionResponse | null>(null);
   const setInteractiveSessionId = useContentGenerationStore((state) => state.setInteractiveSessionId);
   const submitTask = useContentGenerationStore((state) => state.submitTask);
@@ -160,12 +162,17 @@ export const InteractiveHtmlRenderer: React.FC<Props> = ({ model, fullscreen = f
 
   useEffect(() => {
     let cancelled = false;
+    setSession(null);
+    setSummary(null);
+    setCompletedSections(new Set());
+    selectedOptionsRef.current.clear();
+    setInteractiveSessionId(undefined);
 
     const useSession = (nextSession: CreateSessionResponse) => {
       if (cancelled) return;
       setSession(nextSession);
       setInteractiveSessionId(nextSession.session_id);
-      storeSession(nextSession);
+      storeSession(nextSession, contentRevision);
     };
 
     const createAndUseSession = async () => {
@@ -173,7 +180,7 @@ export const InteractiveHtmlRenderer: React.FC<Props> = ({ model, fullscreen = f
       useSession(createdSession);
     };
 
-    const storedSession = readStoredSession(lessonId);
+    const storedSession = readStoredSession(lessonId, contentRevision);
     if (storedSession) {
       getSessionState(lessonId, storedSession.session_id)
         .then(() => useSession(storedSession))
@@ -188,7 +195,7 @@ export const InteractiveHtmlRenderer: React.FC<Props> = ({ model, fullscreen = f
     return () => {
       cancelled = true;
     };
-  }, [lessonId, setInteractiveSessionId]);
+  }, [lessonId, contentRevision, setInteractiveSessionId]);
 
   useEffect(() => {
     return () => setInteractiveSessionId(undefined);

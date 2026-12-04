@@ -18,8 +18,11 @@ class TaskEventStore:
     def save_events(self, task_id: str, events: list[TaskStreamEvent]) -> None:
         if not events:
             return
-        existing = {event.event_id: event for event in self.get_events(task_id)}
+        previous = self.get_events(task_id)
+        existing = {event.event_id: event for event in previous}
         existing.update({event.event_id: event for event in events})
+        if list(existing.values()) == previous:
+            return
         self.directory.mkdir(parents=True, exist_ok=True)
         path = self.directory / f"{task_id}.events.json"
         temporary = path.with_suffix(".tmp")

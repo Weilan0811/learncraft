@@ -275,10 +275,15 @@
         },
         "sections": {
           "items": {
-            "$ref": "#/$defs/InteractiveHtmlRenderSection"
+            "$ref": "#/$defs/InteractiveHtmlRenderedUnit"
           },
           "title": "Sections",
           "type": "array"
+        },
+        "style_guide": {
+          "additionalProperties": true,
+          "title": "Style Guide",
+          "type": "object"
         },
         "citations": {
           "items": {
@@ -296,7 +301,7 @@
       "title": "InteractiveHtmlRenderModel",
       "type": "object"
     },
-    "InteractiveHtmlRenderSection": {
+    "InteractiveHtmlRenderedUnit": {
       "additionalProperties": false,
       "properties": {
         "section_id": {
@@ -311,25 +316,47 @@
           "title": "Learning Goal",
           "type": "string"
         },
+        "style_scope_id": {
+          "title": "Style Scope Id",
+          "type": "string"
+        },
         "html_fragment": {
           "title": "Html Fragment",
           "type": "string"
         },
-        "block_refs": {
+        "css_fragment": {
+          "title": "Css Fragment",
+          "type": "string"
+        },
+        "block_manifest": {
           "items": {
             "$ref": "#/$defs/InteractiveHtmlRenderBlockRef"
           },
-          "title": "Block Refs",
+          "title": "Block Manifest",
           "type": "array"
+        },
+        "interaction_manifest": {
+          "items": {
+            "$ref": "#/$defs/InteractionRenderRef"
+          },
+          "title": "Interaction Manifest",
+          "type": "array"
+        },
+        "render_notes": {
+          "additionalProperties": true,
+          "title": "Render Notes",
+          "type": "object"
         }
       },
       "required": [
         "section_id",
         "title",
         "learning_goal",
-        "html_fragment"
+        "style_scope_id",
+        "html_fragment",
+        "css_fragment"
       ],
-      "title": "InteractiveHtmlRenderSection",
+      "title": "InteractiveHtmlRenderedUnit",
       "type": "object"
     },
     "InteractiveRuntimeConfig": {
@@ -1547,6 +1574,39 @@
       "title": "KitTheme",
       "type": "object"
     },
+    "KnowledgeBaseStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "used": {
+          "default": false,
+          "title": "Used",
+          "type": "boolean"
+        },
+        "status": {
+          "default": "disabled",
+          "enum": [
+            "disabled",
+            "ok",
+            "empty",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "chunk_count": {
+          "default": 0,
+          "title": "Chunk Count",
+          "type": "integer"
+        },
+        "message": {
+          "default": "知识库检索当前已关闭，未使用知识库资料。",
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "title": "KnowledgeBaseStatus",
+      "type": "object"
+    },
     "LectureRenderModel": {
       "additionalProperties": false,
       "properties": {
@@ -1841,6 +1901,18 @@
           ],
           "default": null,
           "title": "Final Audio Url"
+        },
+        "final_audio_duration_seconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Audio Duration Seconds"
         },
         "export_files": {
           "items": {
@@ -2194,6 +2266,17 @@
         }
       ],
       "title": "Render Model"
+    },
+    "knowledge_base": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KnowledgeBaseStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

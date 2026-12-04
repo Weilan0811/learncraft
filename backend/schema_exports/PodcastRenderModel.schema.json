@@ -341,6 +341,18 @@
       "default": null,
       "title": "Final Audio Url"
     },
+    "final_audio_duration_seconds": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Final Audio Duration Seconds"
+    },
     "export_files": {
       "items": {
         "$ref": "#/$defs/PodcastExportFile"

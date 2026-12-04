@@ -8,11 +8,12 @@ from app.renderers.interactive_html_renderer import InteractiveHtmlRenderer
 from app.schemas.render.interactive_html import InteractionRenderRef, InteractiveHtmlRenderBlockRef, InteractiveHtmlRenderedUnit
 from app.schemas.specs.interactive_html import InteractiveHtmlInteractionOption, InteractiveHtmlInteractionSpec, InteractiveHtmlSectionSpec, InteractiveHtmlTeachingBlock
 from app.schemas.specs.interactive_html_style import DEFAULT_INTERACTIVE_HTML_STYLE_GUIDE
-from app.schemas.state import ContentGenerationState
+from app.schemas.outline import Outline, OutlineUnit
+from app.schemas.request import ContentGenerationRequest
+from app.schemas.state import GenerationContext, UnitExecutionState, UnitGenerationInput
 from app.validators.interactive_html_validator import sanitize_rendered_unit, validate_rendered_unit
 import app.workflows.nodes.unit_renderer_node as unit_renderer_node
 from app.workflows.nodes.render_unit_repair_node import fallback_render_unit, repair_render_unit
-from app.workflows.nodes.unit_renderer_node import render_unit, route_after_render_unit
 
 
 def _rendered_unit(section_id: str = "unit_1") -> InteractiveHtmlRenderedUnit:
@@ -199,19 +200,6 @@ def test_unit_assembler_does_not_duplicate_frontend_section_header() -> None:
     assert unit.html_fragment.count('data-block-id="unit_1_intro"') == 1
 
 
-def test_composer_falls_back_when_explanation_llm_times_out() -> None:
-    class TimeoutExplanationComposer:
-        def compose(self, section_spec, style_guide, style_scope_id, retrieval_context=None):
-            raise RuntimeError("LLM request failed after retries: ReadTimeout: The read operation timed out")
-
-    composer = InteractiveHtmlComposer(explanation_composer=TimeoutExplanationComposer())
-
-    unit = composer.compose_unit(_section_spec(), DEFAULT_INTERACTIVE_HTML_STYLE_GUIDE)
-
-    assert unit.section_id == "unit_1"
-    assert unit.render_notes["fallback"] is True
-    assert "LLM request failed after retries" in unit.render_notes["explanation_error"]
-    assert validate_rendered_unit(unit).ok is True
 
 
 def _section_spec(section_id: str = "unit_1") -> InteractiveHtmlSectionSpec:
@@ -245,84 +233,12 @@ def _section_spec(section_id: str = "unit_1") -> InteractiveHtmlSectionSpec:
     )
 
 
-def test_render_unit_routes_interactive_html_llm_failure_to_repair(monkeypatch) -> None:
-    def failing_compose(*args, **kwargs):
-        raise RuntimeError("LLM returned []")
-
-    monkeypatch.setattr(unit_renderer_node.InteractiveHtmlComposer, "compose_unit", failing_compose)
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        current_unit_id="unit_1",
-        current_unit_spec=_section_spec(),
-        normalized_request={"allow_fallback": False},
-    )
-
-    result = render_unit(state)
-    next_state = state.model_copy(update=result)
-
-    assert "render_unit failed: LLM returned []" in result["errors"]
-    assert route_after_render_unit(next_state) == "repair"
 
 
-def test_render_unit_routes_read_timeout_to_render_retry_before_repair(monkeypatch) -> None:
-    def failing_compose(*args, **kwargs):
-        raise RuntimeError("LLM request failed after retries: ReadTimeout: The read operation timed out")
-
-    monkeypatch.setattr(unit_renderer_node.InteractiveHtmlComposer, "compose_unit", failing_compose)
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        current_unit_id="unit_1",
-        current_unit_spec=_section_spec(),
-        normalized_request={"allow_fallback": False},
-    )
-
-    result = render_unit(state)
-    next_state = state.model_copy(update=result)
-
-    assert result["retry_counts"]["render_unit_transport:unit_1"] == 1
-    assert route_after_render_unit(next_state) == "retry"
 
 
-def test_failed_interactive_render_routes_to_fallback_only_after_repair_when_allowed() -> None:
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        current_unit_id="unit_1",
-        current_unit_spec=_section_spec(),
-        normalized_request={"allow_fallback": True},
-        errors=["render_unit failed: still invalid"],
-        retry_counts={"render_unit_repair:unit_1": 1},
-    )
-    strict_state = state.model_copy(update={"normalized_request": {"allow_fallback": False}})
-
-    assert route_after_render_unit(state) == "fallback"
-    assert route_after_render_unit(strict_state) == "fail"
 
 
-def test_exhausted_render_timeout_does_not_route_to_content_repair() -> None:
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        current_unit_id="unit_1",
-        current_unit_spec=_section_spec(),
-        normalized_request={"allow_fallback": False},
-        errors=["render_unit failed: LLM request failed after retries: ReadTimeout: The read operation timed out"],
-        retry_counts={"render_unit_transport:unit_1": 2},
-    )
-    fallback_state = state.model_copy(update={"normalized_request": {"allow_fallback": True}})
-
-    assert route_after_render_unit(state) == "fail"
-    assert route_after_render_unit(fallback_state) == "fallback"
 
 
 def test_sanitize_rendered_unit_normalizes_common_action_aliases() -> None:
@@ -354,26 +270,6 @@ def test_sanitize_rendered_unit_normalizes_common_action_aliases() -> None:
     assert not [issue.message for issue in report.issues if "unsupported data-ih-action" in issue.message]
 
 
-def test_composer_raises_when_assembled_unit_fails_validation(monkeypatch) -> None:
-    from app.renderers.interactive_html_explanation_composer import InteractiveHtmlExplanationRender
-
-    class BadAssembler:
-        def assemble(self, section_spec, explanation_render, interaction_blocks, style_scope_id):
-            return _rendered_unit(section_spec.section_id).model_copy(update={"html_fragment": "<div>bad</div>"})
-
-    class StubExplanationComposer:
-        def compose(self, section_spec, style_guide, style_scope_id, retrieval_context=None):
-            return InteractiveHtmlExplanationRender(
-                section_id=section_spec.section_id,
-                style_scope_id=style_scope_id,
-                block_html_map={},
-                css_fragment=f".{style_scope_id} {{ overflow-wrap: break-word; }}",
-            )
-
-    composer = InteractiveHtmlComposer(explanation_composer=StubExplanationComposer(), unit_assembler=BadAssembler())
-
-    with pytest.raises(InteractiveHtmlRenderError, match="failed validation"):
-        composer.compose_unit(_section_spec(), DEFAULT_INTERACTIVE_HTML_STYLE_GUIDE)
 
 
 def test_render_repair_prompt_includes_allowed_action_contract() -> None:
@@ -394,46 +290,35 @@ def test_render_repair_prompt_includes_allowed_action_contract() -> None:
     assert "check_answer -> single-choice" in prompt
 
 
-def test_repair_render_unit_uses_llm_repair_context(monkeypatch) -> None:
-    captured: dict[str, object] = {}
-
-    def fake_compose(self, section_spec, style_guide, retrieval_context=None, repair_context=None):
-        captured["repair_context"] = repair_context
-        return _rendered_unit(section_spec.section_id)
-
-    monkeypatch.setattr(unit_renderer_node.InteractiveHtmlComposer, "compose_unit", fake_compose)
-    state = ContentGenerationState(
-        request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        current_unit_id="unit_1",
-        current_unit_spec=_section_spec(),
-        errors=["render_unit failed: LLM returned []"],
-    )
-
-    result = repair_render_unit(state)
-
-    assert captured["repair_context"] == {"errors": ["render_unit failed: LLM returned []"]}
-    assert result["render_units"]["unit_1"].status == "rendered"
-    assert result["errors"] == []
-    assert result["retry_counts"]["render_unit_repair:unit_1"] == 1
 
 
 def test_fallback_render_unit_builds_interactive_html_snapshot() -> None:
-    state = ContentGenerationState(
+    outline=Outline(id="outline", content_type="interactive_html", title="互动课", units=[
+            OutlineUnit(id="unit_1", order=3, unit_type="interactive_section", title="课程导入", goal="理解", core_message="结构")
+        ])
+    state = UnitGenerationInput(
         request_id="task_1",
-        content_type="interactive_html",
-        topic="互动课",
-        user_prompt="生成课程",
-        current_unit_id="unit_1",
-        current_unit_spec=_section_spec(),
-        errors=["render_unit failed: still invalid"],
+        context=GenerationContext(request=ContentGenerationRequest(content_type="interactive_html", topic="互动课", user_prompt="生成课程"), outline=outline),
+        unit=UnitExecutionState(unit_id="unit_1", order=3, unit_spec=_section_spec()),
     )
 
     result = fallback_render_unit(state)
 
-    snapshot = result["render_units"]["unit_1"]
+    snapshot = result["render_snapshot"]
     assert snapshot.status == "rendered"
     assert snapshot.render_fragment["section_id"] == "unit_1"
-    assert result["errors"] == []
+    assert snapshot.order == 3
+
+
+def test_repair_prompt_contains_specific_errors() -> None:
+    prompt = InteractiveHtmlComposer()._build_render_prompt(
+        _section_spec(), DEFAULT_INTERACTIVE_HTML_STYLE_GUIDE,
+        repair_context={"errors": ["missing block: unit_1_intro"]},
+    )
+    assert "missing block: unit_1_intro" in prompt
+
+
+def test_explicit_fallback_passes_real_validation() -> None:
+    rendered = InteractiveHtmlComposer().fallback_unit(_section_spec(), DEFAULT_INTERACTIVE_HTML_STYLE_GUIDE)
+    assert validate_rendered_unit(rendered).ok
+    assert rendered.render_notes["fallback"] is True

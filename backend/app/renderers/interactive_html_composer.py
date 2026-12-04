@@ -39,15 +39,13 @@ class InteractiveHtmlComposer:
     ) -> InteractiveHtmlRenderedUnit:
         style_scope_id = f"ih-scope-{section_spec.section_id}"
         interaction_blocks = self.interaction_renderer.render(section_spec, style_scope_id)
-        try:
-            explanation_render = self.explanation_composer.compose(
-                section_spec=section_spec,
-                style_guide=style_guide,
-                style_scope_id=style_scope_id,
-                retrieval_context=retrieval_context,
-            )
-        except Exception as exc:
-            explanation_render = self._fallback_explanation_render(section_spec, style_guide, style_scope_id, exc)
+        explanation_render = self.explanation_composer.compose(
+            section_spec=section_spec,
+            style_guide=style_guide,
+            style_scope_id=style_scope_id,
+            retrieval_context=retrieval_context,
+            repair_context=repair_context,
+        )
         rendered = self.unit_assembler.assemble(
             section_spec=section_spec,
             explanation_render=explanation_render,
@@ -76,6 +74,7 @@ class InteractiveHtmlComposer:
             style_guide=style_guide,
             style_scope_id=style_scope_id,
             retrieval_context=retrieval_context,
+            repair_context=repair_context,
         )
 
     def _fallback_explanation_render(
@@ -140,4 +139,10 @@ class InteractiveHtmlComposer:
         style_scope_id = f"ih-scope-{section_spec.section_id}"
         explanation_render = self._fallback_explanation_render(section_spec, style_guide, style_scope_id)
         interaction_blocks = self.interaction_renderer.render(section_spec, style_scope_id)
-        return self.unit_assembler.assemble(section_spec, explanation_render, interaction_blocks, style_scope_id)
+        rendered = sanitize_rendered_unit(
+            self.unit_assembler.assemble(section_spec, explanation_render, interaction_blocks, style_scope_id)
+        )
+        report = validate_rendered_unit(rendered)
+        if not report.ok:
+            raise InteractiveHtmlRenderError("; ".join(f"{issue.path}: {issue.message}" for issue in report.issues))
+        return rendered

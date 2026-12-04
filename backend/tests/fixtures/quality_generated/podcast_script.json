@@ -1,0 +1,1383 @@
+{
+  "request_id": "task_617ac835234e",
+  "context": {
+    "request": {
+      "content_type": "podcast_script",
+      "topic": "数据库事务入门",
+      "user_prompt": "为初学者讲解事务如何避免保存一半的数据，给出一个转账例子。按该内容类型生成完整内容。篇幅简洁，讲义分为四个章节，幻灯片和互动讲义只需一页或一章；播客控制在一分钟以内。",
+      "system_prompt": null,
+      "knowledge_base_ids": [],
+      "attachments": [],
+      "kb_mode": "platform",
+      "generation_options": {
+        "language": "zh-CN",
+        "audience": null,
+        "difficulty": "introductory",
+        "style": "educational",
+        "duration_minutes": null,
+        "section_count": 1,
+        "slide_count": 1,
+        "max_section_count": 8,
+        "max_slide_count": 12,
+        "output_depth": "brief",
+        "image_style": null,
+        "citation_policy": "light",
+        "allow_fallback": false,
+        "slide_theme": null,
+        "speaker_notes": true,
+        "pdf_options": {}
+      },
+      "generation_options_fields_set": [
+        "allow_fallback",
+        "output_depth",
+        "section_count",
+        "slide_count"
+      ]
+    },
+    "normalized_request": {
+      "content_type": "podcast_script",
+      "topic": "数据库事务入门",
+      "user_prompt": "为初学者讲解事务如何避免保存一半的数据，给出一个转账例子。按该内容类型生成完整内容。篇幅简洁，讲义分为四个章节，幻灯片和互动讲义只需一页或一章；播客控制在一分钟以内。",
+      "language": "zh-CN",
+      "audience": null,
+      "difficulty": "introductory",
+      "style": "educational",
+      "duration_minutes": null,
+      "section_count": 1,
+      "slide_count": 1,
+      "max_section_count": 8,
+      "max_slide_count": 12,
+      "output_depth": "brief",
+      "include_images": false,
+      "include_charts": false,
+      "include_mindmap": false,
+      "image_style": null,
+      "citation_policy": "light",
+      "allow_fallback": false,
+      "slide_theme": null,
+      "speaker_notes": true
+    },
+    "outline": null,
+    "planning_query_plan": {},
+    "planning_chunks": [],
+    "planning_retrieval_record": {
+      "queries": [],
+      "results": [],
+      "status": {
+        "state": "disabled",
+        "chunk_count": 0,
+        "message": "知识库检索当前已关闭，未使用知识库资料。"
+      },
+      "query_planning": {},
+      "context": []
+    },
+    "retrieval_status": {
+      "state": "disabled",
+      "chunk_count": 0,
+      "message": "知识库检索当前已关闭，未使用知识库资料。"
+    },
+    "style_guide": null
+  },
+  "operation": "initial_generation",
+  "execution_attempt": 1,
+  "target_unit_ids": [],
+  "target_resource_id": null,
+  "unit_states": {},
+  "published_units": {},
+  "content_spec": {
+    "id": "podcast_task_617ac835234e",
+    "version": "content.spec/v1",
+    "metadata": {
+      "language": "zh-CN",
+      "generation_mode": "llm"
+    },
+    "type": "podcast_script",
+    "content_type": "podcast_script",
+    "title": "数据库事务入门：别让数据只保存一半",
+    "podcast_name": "未来学习电台",
+    "podcast_tagline": "把复杂问题讲清楚",
+    "output_language": "zh-CN",
+    "roles_person1": "引导型主持人，负责推进结构、总结节点、照顾听众",
+    "roles_person2": "分析型搭档，负责提出洞察、追问、补充或温和挑战",
+    "conversation_style": "自然、专业、有节奏感的中文双人播客",
+    "dialogue_structure": "开场、主题展开、观点追问、关键 takeaway、自然结尾",
+    "engagement_techniques": [
+      "追问",
+      "复述",
+      "类比",
+      "温和质疑",
+      "阶段性总结"
+    ],
+    "voice_config": {
+      "person1_voice": "Ethan",
+      "person2_voice": "Cherry",
+      "model": "qwen3-tts-instruct-flash"
+    },
+    "raw_dialogue": "<Person1>欢迎来到 未来学习电台 —— 把复杂问题讲清楚。今天用一分钟聊数据库事务，重点是：怎么避免只保存一半的数据。</Person1>\n<Person2>我先给个定义：事务是一组操作，要么全部成功，要么全部失败。它不是单条语句，而是一串步骤打包。</Person2>\n<Person1>那“只存一半”具体怕什么？</Person1>\n<Person2>看转账：A 扣一百，B 加一百。如果扣完系统崩了，B 没加，就出现一半。<break time=\"0.2s\"/>这就是事务要防的事。</Person2>\n<Person1>所以靠的是原子性？</Person1>\n<Person2>对，原子性让扣款和入账成为一个整体。都成功才提交；中途失败就回滚，把改动撤掉。</Person2>\n<Person1><prosody rate=\"slow\">我温和追问一句：是不是加了事务就万无一失？</prosody></Person1>\n<Person2>不一定。还得看事务边界：哪些操作放进同一个事务。转账扣款和入账要放一起；日志、通知一般别硬塞进去。</Person2>\n<Person1>阶段性总结一下：提交前别算完成，失败要能回滚。</Person1>\n<Person2>再补一个关键点：事务像打包绳，防止数据只保存一半。但边界设计不好，也可能拖慢系统。</Person2>\n<Person1>所以初学者先记住四件事：是什么、原子性、转账例子、提交和回滚。</Person1>\n<Person2>没错。下次看到“保存了一半”，先问：这些步骤有没有放进同一个事务里？</Person2>",
+    "segments": [
+      {
+        "segment_id": "seg-001",
+        "order": 1,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "欢迎来到 未来学习电台 —— 把复杂问题讲清楚。今天用一分钟聊数据库事务，重点是：怎么避免只保存一半的数据。",
+        "ssml_text": "欢迎来到 未来学习电台 —— 把复杂问题讲清楚。今天用一分钟聊数据库事务，重点是：怎么避免只保存一半的数据。",
+        "citation_refs": []
+      },
+      {
+        "segment_id": "seg-002",
+        "order": 2,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "我先给个定义：事务是一组操作，要么全部成功，要么全部失败。它不是单条语句，而是一串步骤打包。",
+        "ssml_text": "我先给个定义：事务是一组操作，要么全部成功，要么全部失败。它不是单条语句，而是一串步骤打包。",
+        "citation_refs": []
+      },
+      {
+        "segment_id": "seg-003",
+        "order": 3,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "那“只存一半”具体怕什么？",
+        "ssml_text": "那“只存一半”具体怕什么？",
+        "citation_refs": []
+      },
+      {
+        "segment_id": "seg-004",
+        "order": 4,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "看转账：A 扣一百，B 加一百。如果扣完系统崩了，B 没加，就出现一半。这就是事务要防的事。",
+        "ssml_text": "看转账：A 扣一百，B 加一百。如果扣完系统崩了，B 没加，就出现一半。<break time=\"0.2s\"/>这就是事务要防的事。",
+        "citation_refs": []
+      },
+      {
+        "segment_id": "seg-005",
+        "order": 5,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "所以靠的是原子性？",
+        "ssml_text": "所以靠的是原子性？",
+        "citation_refs": []
+      },
+      {
+        "segment_id": "seg-006",
+        "order": 6,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "对，原子性让扣款和入账成为一个整体。都成功才提交；中途失败就回滚，把改动撤掉。",
+        "ssml_text": "对，原子性让扣款和入账成为一个整体。都成功才提交；中途失败就回滚，把改动撤掉。",
+        "citation_refs": []
+      },
+      {
+        "segment_id": "seg-007",
+        "order": 7,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "我温和追问一句：是不是加了事务就万无一失？",
+        "ssml_text": "<prosody rate=\"slow\">我温和追问一句：是不是加了事务就万无一失？</prosody>",
+        "citation_refs": []
+      },
+      {
+        "segment_id": "seg-008",
+        "order": 8,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "不一定。还得看事务边界：哪些操作放进同一个事务。转账扣款和入账要放一起；日志、通知一般别硬塞进去。",
+        "ssml_text": "不一定。还得看事务边界：哪些操作放进同一个事务。转账扣款和入账要放一起；日志、通知一般别硬塞进去。",
+        "citation_refs": []
+      },
+      {
+        "segment_id": "seg-009",
+        "order": 9,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "阶段性总结一下：提交前别算完成，失败要能回滚。",
+        "ssml_text": "阶段性总结一下：提交前别算完成，失败要能回滚。",
+        "citation_refs": []
+      },
+      {
+        "segment_id": "seg-010",
+        "order": 10,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "再补一个关键点：事务像打包绳，防止数据只保存一半。但边界设计不好，也可能拖慢系统。",
+        "ssml_text": "再补一个关键点：事务像打包绳，防止数据只保存一半。但边界设计不好，也可能拖慢系统。",
+        "citation_refs": []
+      },
+      {
+        "segment_id": "seg-011",
+        "order": 11,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "所以初学者先记住四件事：是什么、原子性、转账例子、提交和回滚。",
+        "ssml_text": "所以初学者先记住四件事：是什么、原子性、转账例子、提交和回滚。",
+        "citation_refs": []
+      },
+      {
+        "segment_id": "seg-012",
+        "order": 12,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "没错。下次看到“保存了一半”，先问：这些步骤有没有放进同一个事务里？",
+        "ssml_text": "没错。下次看到“保存了一半”，先问：这些步骤有没有放进同一个事务里？",
+        "citation_refs": []
+      }
+    ],
+    "validation_report": {
+      "ok": true,
+      "issues": []
+    }
+  },
+  "partial_render_model": {
+    "render_type": "podcast_script",
+    "content_type": "podcast_script",
+    "title": "数据库事务入门：别让数据只保存一半",
+    "podcast_name": "未来学习电台",
+    "podcast_tagline": "把复杂问题讲清楚",
+    "script_text": "<Person1>欢迎来到 未来学习电台 —— 把复杂问题讲清楚。今天用一分钟聊数据库事务，重点是：怎么避免只保存一半的数据。</Person1>\n<Person2>我先给个定义：事务是一组操作，要么全部成功，要么全部失败。它不是单条语句，而是一串步骤打包。</Person2>\n<Person1>那“只存一半”具体怕什么？</Person1>\n<Person2>看转账：A 扣一百，B 加一百。如果扣完系统崩了，B 没加，就出现一半。<break time=\"0.2s\"/>这就是事务要防的事。</Person2>\n<Person1>所以靠的是原子性？</Person1>\n<Person2>对，原子性让扣款和入账成为一个整体。都成功才提交；中途失败就回滚，把改动撤掉。</Person2>\n<Person1><prosody rate=\"slow\">我温和追问一句：是不是加了事务就万无一失？</prosody></Person1>\n<Person2>不一定。还得看事务边界：哪些操作放进同一个事务。转账扣款和入账要放一起；日志、通知一般别硬塞进去。</Person2>\n<Person1>阶段性总结一下：提交前别算完成，失败要能回滚。</Person1>\n<Person2>再补一个关键点：事务像打包绳，防止数据只保存一半。但边界设计不好，也可能拖慢系统。</Person2>\n<Person1>所以初学者先记住四件事：是什么、原子性、转账例子、提交和回滚。</Person1>\n<Person2>没错。下次看到“保存了一半”，先问：这些步骤有没有放进同一个事务里？</Person2>",
+    "segments": [
+      {
+        "segment_id": "seg-001",
+        "order": 1,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "欢迎来到 未来学习电台 —— 把复杂问题讲清楚。今天用一分钟聊数据库事务，重点是：怎么避免只保存一半的数据。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_001/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-002",
+        "order": 2,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "我先给个定义：事务是一组操作，要么全部成功，要么全部失败。它不是单条语句，而是一串步骤打包。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_002/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-003",
+        "order": 3,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "那“只存一半”具体怕什么？",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_003/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-004",
+        "order": 4,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "看转账：A 扣一百，B 加一百。如果扣完系统崩了，B 没加，就出现一半。这就是事务要防的事。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_004/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-005",
+        "order": 5,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "所以靠的是原子性？",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_005/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-006",
+        "order": 6,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "对，原子性让扣款和入账成为一个整体。都成功才提交；中途失败就回滚，把改动撤掉。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_006/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-007",
+        "order": 7,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "我温和追问一句：是不是加了事务就万无一失？",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_007/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-008",
+        "order": 8,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "不一定。还得看事务边界：哪些操作放进同一个事务。转账扣款和入账要放一起；日志、通知一般别硬塞进去。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_008/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-009",
+        "order": 9,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "阶段性总结一下：提交前别算完成，失败要能回滚。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_009/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-010",
+        "order": 10,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "再补一个关键点：事务像打包绳，防止数据只保存一半。但边界设计不好，也可能拖慢系统。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_010/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-011",
+        "order": 11,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "所以初学者先记住四件事：是什么、原子性、转账例子、提交和回滚。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_011/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-012",
+        "order": 12,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "没错。下次看到“保存了一半”，先问：这些步骤有没有放进同一个事务里？",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_012/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      }
+    ],
+    "audio_assets": [
+      {
+        "id": "podcast_task_617ac835234e_001",
+        "type": "audio_file",
+        "title": "Ethan audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Ethan",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_001/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 449324,
+        "order": 1
+      },
+      {
+        "id": "podcast_task_617ac835234e_002",
+        "type": "audio_file",
+        "title": "Cherry audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Cherry",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_002/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 441644,
+        "order": 2
+      },
+      {
+        "id": "podcast_task_617ac835234e_003",
+        "type": "audio_file",
+        "title": "Ethan audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Ethan",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_003/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 99884,
+        "order": 3
+      },
+      {
+        "id": "podcast_task_617ac835234e_004",
+        "type": "audio_file",
+        "title": "Cherry audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Cherry",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_004/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 426284,
+        "order": 4
+      },
+      {
+        "id": "podcast_task_617ac835234e_005",
+        "type": "audio_file",
+        "title": "Ethan audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Ethan",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_005/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 61484,
+        "order": 5
+      },
+      {
+        "id": "podcast_task_617ac835234e_006",
+        "type": "audio_file",
+        "title": "Cherry audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Cherry",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_006/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 395564,
+        "order": 6
+      },
+      {
+        "id": "podcast_task_617ac835234e_007",
+        "type": "audio_file",
+        "title": "Ethan audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Ethan",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_007/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 153644,
+        "order": 7
+      },
+      {
+        "id": "podcast_task_617ac835234e_008",
+        "type": "audio_file",
+        "title": "Cherry audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Cherry",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_008/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 491564,
+        "order": 8
+      },
+      {
+        "id": "podcast_task_617ac835234e_009",
+        "type": "audio_file",
+        "title": "Ethan audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Ethan",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_009/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 211244,
+        "order": 9
+      },
+      {
+        "id": "podcast_task_617ac835234e_010",
+        "type": "audio_file",
+        "title": "Cherry audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Cherry",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_010/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 399404,
+        "order": 10
+      },
+      {
+        "id": "podcast_task_617ac835234e_011",
+        "type": "audio_file",
+        "title": "Ethan audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Ethan",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_011/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 284204,
+        "order": 11
+      },
+      {
+        "id": "podcast_task_617ac835234e_012",
+        "type": "audio_file",
+        "title": "Cherry audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Cherry",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_012/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 280364,
+        "order": 12
+      }
+    ],
+    "audio_manifest_url": "/api/assets/podcast_task_617ac835234e_audio_manifest/download",
+    "final_audio_url": "/api/assets/podcast_task_617ac835234e_final_audio/download",
+    "final_audio_duration_seconds": 76.96,
+    "export_files": [
+      {
+        "file_type": "audio",
+        "path": null,
+        "url": "/api/assets/podcast_task_617ac835234e_final_audio/download",
+        "label": "Full audio"
+      },
+      {
+        "file_type": "manifest",
+        "path": null,
+        "url": "/api/assets/podcast_task_617ac835234e_audio_manifest/download",
+        "label": "Audio manifest"
+      }
+    ],
+    "warnings": []
+  },
+  "render_model": {
+    "render_type": "podcast_script",
+    "content_type": "podcast_script",
+    "title": "数据库事务入门：别让数据只保存一半",
+    "podcast_name": "未来学习电台",
+    "podcast_tagline": "把复杂问题讲清楚",
+    "script_text": "<Person1>欢迎来到 未来学习电台 —— 把复杂问题讲清楚。今天用一分钟聊数据库事务，重点是：怎么避免只保存一半的数据。</Person1>\n<Person2>我先给个定义：事务是一组操作，要么全部成功，要么全部失败。它不是单条语句，而是一串步骤打包。</Person2>\n<Person1>那“只存一半”具体怕什么？</Person1>\n<Person2>看转账：A 扣一百，B 加一百。如果扣完系统崩了，B 没加，就出现一半。<break time=\"0.2s\"/>这就是事务要防的事。</Person2>\n<Person1>所以靠的是原子性？</Person1>\n<Person2>对，原子性让扣款和入账成为一个整体。都成功才提交；中途失败就回滚，把改动撤掉。</Person2>\n<Person1><prosody rate=\"slow\">我温和追问一句：是不是加了事务就万无一失？</prosody></Person1>\n<Person2>不一定。还得看事务边界：哪些操作放进同一个事务。转账扣款和入账要放一起；日志、通知一般别硬塞进去。</Person2>\n<Person1>阶段性总结一下：提交前别算完成，失败要能回滚。</Person1>\n<Person2>再补一个关键点：事务像打包绳，防止数据只保存一半。但边界设计不好，也可能拖慢系统。</Person2>\n<Person1>所以初学者先记住四件事：是什么、原子性、转账例子、提交和回滚。</Person1>\n<Person2>没错。下次看到“保存了一半”，先问：这些步骤有没有放进同一个事务里？</Person2>",
+    "segments": [
+      {
+        "segment_id": "seg-001",
+        "order": 1,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "欢迎来到 未来学习电台 —— 把复杂问题讲清楚。今天用一分钟聊数据库事务，重点是：怎么避免只保存一半的数据。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_001/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-002",
+        "order": 2,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "我先给个定义：事务是一组操作，要么全部成功，要么全部失败。它不是单条语句，而是一串步骤打包。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_002/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-003",
+        "order": 3,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "那“只存一半”具体怕什么？",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_003/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-004",
+        "order": 4,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "看转账：A 扣一百，B 加一百。如果扣完系统崩了，B 没加，就出现一半。这就是事务要防的事。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_004/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-005",
+        "order": 5,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "所以靠的是原子性？",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_005/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-006",
+        "order": 6,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "对，原子性让扣款和入账成为一个整体。都成功才提交；中途失败就回滚，把改动撤掉。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_006/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-007",
+        "order": 7,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "我温和追问一句：是不是加了事务就万无一失？",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_007/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-008",
+        "order": 8,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "不一定。还得看事务边界：哪些操作放进同一个事务。转账扣款和入账要放一起；日志、通知一般别硬塞进去。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_008/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-009",
+        "order": 9,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "阶段性总结一下：提交前别算完成，失败要能回滚。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_009/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-010",
+        "order": 10,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "再补一个关键点：事务像打包绳，防止数据只保存一半。但边界设计不好，也可能拖慢系统。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_010/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-011",
+        "order": 11,
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "text": "所以初学者先记住四件事：是什么、原子性、转账例子、提交和回滚。",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_011/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      },
+      {
+        "segment_id": "seg-012",
+        "order": 12,
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "text": "没错。下次看到“保存了一半”，先问：这些步骤有没有放进同一个事务里？",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_012/download",
+        "status": "generated",
+        "error_message": null,
+        "retry_count": 0
+      }
+    ],
+    "audio_assets": [
+      {
+        "id": "podcast_task_617ac835234e_001",
+        "type": "audio_file",
+        "title": "Ethan audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Ethan",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_001/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 449324,
+        "order": 1
+      },
+      {
+        "id": "podcast_task_617ac835234e_002",
+        "type": "audio_file",
+        "title": "Cherry audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Cherry",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_002/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 441644,
+        "order": 2
+      },
+      {
+        "id": "podcast_task_617ac835234e_003",
+        "type": "audio_file",
+        "title": "Ethan audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Ethan",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_003/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 99884,
+        "order": 3
+      },
+      {
+        "id": "podcast_task_617ac835234e_004",
+        "type": "audio_file",
+        "title": "Cherry audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Cherry",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_004/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 426284,
+        "order": 4
+      },
+      {
+        "id": "podcast_task_617ac835234e_005",
+        "type": "audio_file",
+        "title": "Ethan audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Ethan",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_005/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 61484,
+        "order": 5
+      },
+      {
+        "id": "podcast_task_617ac835234e_006",
+        "type": "audio_file",
+        "title": "Cherry audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Cherry",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_006/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 395564,
+        "order": 6
+      },
+      {
+        "id": "podcast_task_617ac835234e_007",
+        "type": "audio_file",
+        "title": "Ethan audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Ethan",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_007/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 153644,
+        "order": 7
+      },
+      {
+        "id": "podcast_task_617ac835234e_008",
+        "type": "audio_file",
+        "title": "Cherry audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Cherry",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_008/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 491564,
+        "order": 8
+      },
+      {
+        "id": "podcast_task_617ac835234e_009",
+        "type": "audio_file",
+        "title": "Ethan audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Ethan",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_009/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 211244,
+        "order": 9
+      },
+      {
+        "id": "podcast_task_617ac835234e_010",
+        "type": "audio_file",
+        "title": "Cherry audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Cherry",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_010/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 399404,
+        "order": 10
+      },
+      {
+        "id": "podcast_task_617ac835234e_011",
+        "type": "audio_file",
+        "title": "Ethan audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Ethan",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_011/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 284204,
+        "order": 11
+      },
+      {
+        "id": "podcast_task_617ac835234e_012",
+        "type": "audio_file",
+        "title": "Cherry audio",
+        "status": "completed",
+        "source_unit_id": null,
+        "source_outline_unit_id": null,
+        "source_chunk_ids": [],
+        "metadata": {
+          "provider": "bailian",
+          "model": "qwen3-tts-flash",
+          "voice": "Cherry",
+          "retry_count": 0
+        },
+        "generation_info": {},
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_012/download",
+        "format": "wav",
+        "duration_seconds": null,
+        "byte_size": 280364,
+        "order": 12
+      }
+    ],
+    "audio_manifest_url": "/api/assets/podcast_task_617ac835234e_audio_manifest/download",
+    "final_audio_url": "/api/assets/podcast_task_617ac835234e_final_audio/download",
+    "final_audio_duration_seconds": 76.96,
+    "export_files": [
+      {
+        "file_type": "audio",
+        "path": null,
+        "url": "/api/assets/podcast_task_617ac835234e_final_audio/download",
+        "label": "Full audio"
+      },
+      {
+        "file_type": "manifest",
+        "path": null,
+        "url": "/api/assets/podcast_task_617ac835234e_audio_manifest/download",
+        "label": "Audio manifest"
+      }
+    ],
+    "warnings": []
+  },
+  "outline_validation_report": null,
+  "content_validation_report": {
+    "issues": []
+  },
+  "retry_counts": {},
+  "task_errors": [],
+  "status": "completed",
+  "current_node": "finalize_task",
+  "progress": {
+    "stage": "completed",
+    "percent": 100,
+    "execution_attempt": 1,
+    "current_node": "finalize_task",
+    "total_units": null,
+    "completed_units": null,
+    "failed_units": null,
+    "active_unit_ids": [],
+    "target_units": 0,
+    "processed_target_units": 0,
+    "resource_summary": {},
+    "total_resources": 12,
+    "completed_resources": 12
+  },
+  "stream_events": [
+    {
+      "event_id": "event_4e5ce91e6508",
+      "task_id": "task_617ac835234e",
+      "type": "task_started",
+      "unit_id": null,
+      "payload": {
+        "topic": "数据库事务入门"
+      },
+      "created_at": "2026-12-03T09:57:13.289522+00:00"
+    },
+    {
+      "event_id": "event_c50199110c1a",
+      "task_id": "task_617ac835234e",
+      "type": "direct_spec_ready",
+      "unit_id": null,
+      "payload": {
+        "title": "数据库事务入门：别让数据只保存一半",
+        "segment_count": 12,
+        "voices": {
+          "Person1": "Ethan",
+          "Person2": "Cherry"
+        }
+      },
+      "created_at": "2026-12-03T09:57:24.431178+00:00"
+    },
+    {
+      "event_id": "event_b72bbce05754",
+      "task_id": "task_617ac835234e",
+      "type": "audio_segment_ready",
+      "unit_id": "seg-001",
+      "payload": {
+        "segment_id": "seg-001",
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_001/download",
+        "status": "generated",
+        "retry_count": 0
+      },
+      "created_at": "2026-12-03T09:57:40.271252+00:00"
+    },
+    {
+      "event_id": "event_f7ae84a7c5c4",
+      "task_id": "task_617ac835234e",
+      "type": "audio_segment_ready",
+      "unit_id": "seg-002",
+      "payload": {
+        "segment_id": "seg-002",
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_002/download",
+        "status": "generated",
+        "retry_count": 0
+      },
+      "created_at": "2026-12-03T09:57:40.271278+00:00"
+    },
+    {
+      "event_id": "event_a369d602a70b",
+      "task_id": "task_617ac835234e",
+      "type": "audio_segment_ready",
+      "unit_id": "seg-003",
+      "payload": {
+        "segment_id": "seg-003",
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_003/download",
+        "status": "generated",
+        "retry_count": 0
+      },
+      "created_at": "2026-12-03T09:57:40.271288+00:00"
+    },
+    {
+      "event_id": "event_50a3bafa1005",
+      "task_id": "task_617ac835234e",
+      "type": "audio_segment_ready",
+      "unit_id": "seg-004",
+      "payload": {
+        "segment_id": "seg-004",
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_004/download",
+        "status": "generated",
+        "retry_count": 0
+      },
+      "created_at": "2026-12-03T09:57:40.271297+00:00"
+    },
+    {
+      "event_id": "event_cb358fe5be3f",
+      "task_id": "task_617ac835234e",
+      "type": "audio_segment_ready",
+      "unit_id": "seg-005",
+      "payload": {
+        "segment_id": "seg-005",
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_005/download",
+        "status": "generated",
+        "retry_count": 0
+      },
+      "created_at": "2026-12-03T09:57:40.271305+00:00"
+    },
+    {
+      "event_id": "event_86087ae297da",
+      "task_id": "task_617ac835234e",
+      "type": "audio_segment_ready",
+      "unit_id": "seg-006",
+      "payload": {
+        "segment_id": "seg-006",
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_006/download",
+        "status": "generated",
+        "retry_count": 0
+      },
+      "created_at": "2026-12-03T09:57:40.271316+00:00"
+    },
+    {
+      "event_id": "event_afc1d83bf6dd",
+      "task_id": "task_617ac835234e",
+      "type": "audio_segment_ready",
+      "unit_id": "seg-007",
+      "payload": {
+        "segment_id": "seg-007",
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_007/download",
+        "status": "generated",
+        "retry_count": 0
+      },
+      "created_at": "2026-12-03T09:57:40.271323+00:00"
+    },
+    {
+      "event_id": "event_93c4b0b61c12",
+      "task_id": "task_617ac835234e",
+      "type": "audio_segment_ready",
+      "unit_id": "seg-008",
+      "payload": {
+        "segment_id": "seg-008",
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_008/download",
+        "status": "generated",
+        "retry_count": 0
+      },
+      "created_at": "2026-12-03T09:57:40.271330+00:00"
+    },
+    {
+      "event_id": "event_8d447103a38d",
+      "task_id": "task_617ac835234e",
+      "type": "audio_segment_ready",
+      "unit_id": "seg-009",
+      "payload": {
+        "segment_id": "seg-009",
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_009/download",
+        "status": "generated",
+        "retry_count": 0
+      },
+      "created_at": "2026-12-03T09:57:40.271337+00:00"
+    },
+    {
+      "event_id": "event_b0c79fbaf83b",
+      "task_id": "task_617ac835234e",
+      "type": "audio_segment_ready",
+      "unit_id": "seg-010",
+      "payload": {
+        "segment_id": "seg-010",
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_010/download",
+        "status": "generated",
+        "retry_count": 0
+      },
+      "created_at": "2026-12-03T09:57:40.271345+00:00"
+    },
+    {
+      "event_id": "event_fad1b0a1396c",
+      "task_id": "task_617ac835234e",
+      "type": "audio_segment_ready",
+      "unit_id": "seg-011",
+      "payload": {
+        "segment_id": "seg-011",
+        "speaker": "Person1",
+        "voice": "Ethan",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_011/download",
+        "status": "generated",
+        "retry_count": 0
+      },
+      "created_at": "2026-12-03T09:57:40.271351+00:00"
+    },
+    {
+      "event_id": "event_ed368943786e",
+      "task_id": "task_617ac835234e",
+      "type": "audio_segment_ready",
+      "unit_id": "seg-012",
+      "payload": {
+        "segment_id": "seg-012",
+        "speaker": "Person2",
+        "voice": "Cherry",
+        "audio_url": "/api/assets/podcast_task_617ac835234e_012/download",
+        "status": "generated",
+        "retry_count": 0
+      },
+      "created_at": "2026-12-03T09:57:40.271358+00:00"
+    },
+    {
+      "event_id": "event_7489a74a5519",
+      "task_id": "task_617ac835234e",
+      "type": "direct_render_ready",
+      "unit_id": null,
+      "payload": {
+        "title": "数据库事务入门：别让数据只保存一半",
+        "audio_segment_count": 12,
+        "final_audio_url": "/api/assets/podcast_task_617ac835234e_final_audio/download"
+      },
+      "created_at": "2026-12-03T09:57:40.271367+00:00"
+    },
+    {
+      "event_id": "event_a767887a0a74",
+      "task_id": "task_617ac835234e",
+      "type": "task_completed",
+      "unit_id": null,
+      "payload": {
+        "status": "completed",
+        "errors": []
+      },
+      "created_at": "2026-12-03T09:57:40.319261+00:00"
+    }
+  ],
+  "logs": [],
+  "metrics": [
+    {
+      "task_id": "task_617ac835234e",
+      "node": "finalize_task",
+      "unit_id": null,
+      "provider": null,
+      "model": null,
+      "duration_ms": 49,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "retry_count": 0,
+      "fallback_used": false,
+      "fallback_reason": null,
+      "error_type": null,
+      "metadata": {
+        "status": "completed",
+        "stream_index": 7
+      }
+    }
+  ]
+}

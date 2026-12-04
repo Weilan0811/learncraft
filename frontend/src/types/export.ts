@@ -18,8 +18,12 @@ export interface TaskProgress {
   current_stage?: string;
   current_node?: string | null;
   current_unit_id?: string | null;
-  completed_units?: number;
-  total_units?: number;
+  completed_units?: number | null;
+  total_units?: number | null;
+  execution_attempt?: number;
+  failed_units?: number | null;
+  total_resources?: number | null;
+  completed_resources?: number | null;
   percent?: number;
   knowledge_base?: {
     used?: boolean;
@@ -43,7 +47,7 @@ export interface KnowledgeBaseStatus {
   message: string;
 }
 
-export type TaskStatus = "queued" | "running" | "completed" | "failed" | "interrupted";
+export type TaskStatus = "queued" | "running" | "completed" | "failed" | "partial_failed" | "interrupted";
 
 export interface TaskResult {
   task_id: string;
@@ -52,6 +56,7 @@ export interface TaskResult {
   preview_url?: string | null;
   export_files: ExportFile[];
   errors: string[];
+  validation_report?: { issues: ValidationIssue[] } | null;
   current_node?: string | null;
   progress?: TaskProgress;
   knowledge_base?: KnowledgeBaseStatus | null;
@@ -91,6 +96,8 @@ export interface TaskResource {
   asset_type: ResourceAssetType;
   status: ResourceStatus;
   resource_key?: string | null;
+  element_id?: string | null;
+  asset_url?: string | null;
   unit_id?: string | null;
   slot_id?: string | null;
   segment_id?: string | null;
@@ -130,6 +137,7 @@ export interface TaskStreamEvent {
     | "task_started"
     | "outline_ready"
     | "unit_started"
+    | "unit_failed"
     | "unit_spec_ready"
     | "element_ready"
     | "unit_render_ready"
@@ -137,7 +145,8 @@ export interface TaskStreamEvent {
     | "direct_spec_ready"
     | "direct_render_ready"
     | "task_completed"
-    | "task_failed";
+    | "task_failed"
+    | "task_partial_failed";
   unit_id?: string | null;
   payload: Record<string, unknown>;
   created_at: string;
@@ -173,4 +182,38 @@ export interface ExportResult {
   file_url: string;
   status: "success" | "failed";
   metadata: Record<string, unknown>;
+}
+
+export interface ValidationIssue {
+  severity: "error" | "warning";
+  path?: string | null;
+  message: string;
+  suggestion?: string | null;
+}
+
+export type UnitRecoveryOperation = "unit_retry" | "unit_regeneration" | "finalization_retry";
+
+export interface UnitExecutionView {
+  unit_id: string;
+  title: string;
+  order: number;
+  status: string;
+  attempt?: number | null;
+  next_stage?: string | null;
+  errors: Array<{ stage: string; message: string }>;
+  validation_issues: ValidationIssue[];
+  published_attempt?: number | null;
+  previous_content_available: boolean;
+  showing_previous_content: boolean;
+  can_retry: boolean;
+  can_regenerate: boolean;
+  retry_blocked_reason?: string | null;
+  regenerate_blocked_reason?: string | null;
+}
+
+export interface UnitExecutionsResponse {
+  task_id: string;
+  units: UnitExecutionView[];
+  can_finalize: boolean;
+  finalization_blocked_reason?: string | null;
 }

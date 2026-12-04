@@ -61,7 +61,7 @@ class SocialPostGenerator:
             spec = self._generate_fallback(state)
             spec = spec.model_copy(update={"metadata": {**spec.metadata, "generation_mode": "stub_fallback"}})
         spec = self._normalize_citation_refs(state, spec)
-        if not bool((state.normalized_request or {}).get("include_images", True)):
+        if not bool((state.context.normalized_request or {}).get("include_images", True)):
             # Keep slots/assets/validator consistent when images are disabled:
             # empty slots mean validate_final has nothing to require and no image
             # calls happen downstream. (Fixes the "include_images=false but required
@@ -81,12 +81,12 @@ class SocialPostGenerator:
             draft = cast(WechatArticleDraft, llm_service.generate_structured(draft_prompt, WechatArticleDraft))
         except Exception as exc:
             raise SocialPostGenerationError("social_post_draft_generation", exc) from exc
-        if not bool((state.normalized_request or {}).get("include_images", True)):
+        if not bool((state.context.normalized_request or {}).get("include_images", True)):
             # Skip the image-slot planning LLM call entirely when images are disabled.
             return SocialPostSpec(
                 id=f"social_{state.request_id}",
                 title=draft.meta.title,
-                metadata={"language": (state.normalized_request or {}).get("language", "zh-CN"), "generation_mode": "llm"},
+                metadata={"language": (state.context.normalized_request or {}).get("language", "zh-CN"), "generation_mode": "llm"},
                 outline=outline,
                 draft=draft,
                 image_slots=[],
@@ -99,16 +99,16 @@ class SocialPostGenerator:
         return SocialPostSpec(
             id=f"social_{state.request_id}",
             title=draft.meta.title,
-            metadata={"language": (state.normalized_request or {}).get("language", "zh-CN"), "generation_mode": "llm"},
+            metadata={"language": (state.context.normalized_request or {}).get("language", "zh-CN"), "generation_mode": "llm"},
             outline=outline,
             draft=draft,
             image_slots=slot_plan.image_slots,
         )
 
     def _generate_fallback(self, state: ContentGenerationState) -> SocialPostSpec:
-        chunks = state.planning_chunks or state.retrieved_chunks
+        chunks = state.context.planning_chunks or state.context.planning_chunks
         refs = self._citation_refs(chunks)
-        topic = state.topic.strip()
+        topic = state.context.request.topic.strip()
         safe_title = _truncate(topic or "Social post", 28)
         digest = _truncate(f"A structured WeChat article about {topic}, generated through the direct workflow.", 120)
         sections = [
@@ -232,7 +232,7 @@ class SocialPostGenerator:
         return SocialPostSpec(
             id=f"social_{state.request_id}",
             title=safe_title,
-            metadata={"language": (state.normalized_request or {}).get("language", "zh-CN")},
+            metadata={"language": (state.context.normalized_request or {}).get("language", "zh-CN")},
             outline=outline,
             draft=draft,
             image_slots=slots,
@@ -329,7 +329,7 @@ class SocialPostGenerator:
         )
 
     def _normalize_citation_refs(self, state: ContentGenerationState, spec: SocialPostSpec) -> SocialPostSpec:
-        refs = self._citation_refs(state.planning_chunks or state.retrieved_chunks)
+        refs = self._citation_refs(state.context.planning_chunks or state.context.planning_chunks)
         draft = spec.draft.model_copy(deep=True)
         outline = spec.outline.model_copy(deep=True)
         if not refs:
@@ -383,9 +383,9 @@ class SocialPostGenerator:
         path = os.path.join(os.path.dirname(__file__), "..", "prompts", group, filename)
         template = open(path, "r", encoding="utf-8").read()
         data = {
-            "user_request": json.dumps(state.raw_request or {}, ensure_ascii=False, indent=2),
-            "generation_options": json.dumps(state.normalized_request or {}, ensure_ascii=False, indent=2),
-            "retrieved_chunks": json.dumps([chunk.model_dump(mode="json") for chunk in state.planning_chunks], ensure_ascii=False, indent=2),
+            "user_request": json.dumps(state.context.request.model_dump(mode="json") or {}, ensure_ascii=False, indent=2),
+            "generation_options": json.dumps(state.context.normalized_request or {}, ensure_ascii=False, indent=2),
+            "retrieved_chunks": json.dumps([chunk.model_dump(mode="json") for chunk in state.context.planning_chunks], ensure_ascii=False, indent=2),
             **payload,
         }
         return template.format(**data)

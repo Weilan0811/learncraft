@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy.engine import make_url
 from sqlmodel import Session, select
 
-from app.core.config import PROJECT_ROOT, Settings
+from app.core.config import PROJECT_ROOT, Settings, get_settings
 from app.core.provider_config import ProviderConfigurationError, check_capability, redact_secrets
 from app.models import ContentGenerationTask
 from app.schemas.request import ContentGenerationRequest
@@ -141,8 +141,9 @@ def test_missing_providers_only_block_related_content_types(clean_provider_env: 
 def test_create_task_is_rejected_before_persisting_when_provider_missing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, clean_provider_env: None
 ) -> None:
-    settings = Settings(_env_file=None, provider_mode="real", text_provider="deepseek")
-    monkeypatch.setattr("app.services.provider_readiness.get_settings", lambda: settings)
+    monkeypatch.setenv("CONTENT_GENERATOR_PROVIDER_MODE", "real")
+    monkeypatch.setenv("CONTENT_GENERATOR_TEXT_PROVIDER", "deepseek")
+    get_settings.cache_clear()
     repository = SQLModelTaskRepository(database_url=f"sqlite:///{tmp_path / 'tasks.db'}", echo=False)
     service = PersistentTaskService(repository=repository)
 
@@ -151,6 +152,7 @@ def test_create_task_is_rejected_before_persisting_when_provider_missing(
 
     with Session(repository.engine) as session:
         assert session.exec(select(ContentGenerationTask)).all() == []
+    get_settings.cache_clear()
 
 
 def test_redact_secrets_removes_configured_keys(clean_provider_env: None) -> None:

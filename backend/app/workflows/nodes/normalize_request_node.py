@@ -7,20 +7,20 @@ from app.workflows.nodes.helpers import build_progress
 
 
 def normalize_request(state: ContentGenerationState) -> dict[str, object]:
-    options = state.raw_request.get("generation_options", {}) if state.raw_request else {}
-    explicit_option_fields = set(state.raw_request.get("generation_options_fields_set", []) if state.raw_request else [])
+    options = state.context.request.model_dump(mode="json").get("generation_options", {}) if state.context.request.model_dump(mode="json") else {}
+    explicit_option_fields = set(state.context.request.model_dump(mode="json").get("generation_options_fields_set", []) if state.context.request.model_dump(mode="json") else [])
     settings = get_settings()
     allow_fallback = (
         bool(options.get("allow_fallback", settings.allow_fallback))
         if isinstance(options, dict) and "allow_fallback" in explicit_option_fields
         else settings.allow_fallback
     )
-    element_flags = fixed_element_flags(get_content_type_profile(state.content_type).element_policy)
+    element_flags = fixed_element_flags(get_content_type_profile(state.context.request.content_type).element_policy)
     
     normalized = {
-        "content_type": state.content_type,
-        "topic": state.topic.strip(),
-        "user_prompt": state.user_prompt.strip(),
+        "content_type": state.context.request.content_type,
+        "topic": state.context.request.topic.strip(),
+        "user_prompt": state.context.request.user_prompt.strip(),
         "language": str(options.get("language", "zh-CN")) if isinstance(options, dict) else "zh-CN",
         "audience": options.get("audience") if isinstance(options, dict) else None,
         "difficulty": str(options.get("difficulty", "introductory")) if isinstance(options, dict) else "introductory",
@@ -39,19 +39,19 @@ def normalize_request(state: ContentGenerationState) -> dict[str, object]:
         "speaker_notes": bool(options.get("speaker_notes", True)) if isinstance(options, dict) else True,
     }
     
-    if state.content_type == "slide_deck":
+    if state.context.request.content_type == "slide_deck":
         if normalized["slide_count"] is not None:
             normalized["max_slide_count"] = normalized["slide_count"]
         if normalized["max_slide_count"] is None:
             normalized["max_slide_count"] = 12
-    elif state.content_type == "lecture":
+    elif state.context.request.content_type == "lecture":
         if normalized["section_count"] is not None:
             normalized["max_section_count"] = normalized["section_count"]
         if normalized["max_section_count"] is None:
             normalized["max_section_count"] = 8
     
     return {
-        "normalized_request": normalized,
+        "context": state.context.model_copy(update={"normalized_request": normalized}),
         "current_node": "normalize_request",
         "status": TaskStatus.running,
         "progress": build_progress(stage="normalizing", current_node="normalize_request"),

@@ -13,6 +13,11 @@ from app.schemas.render import LectureRenderModel, PodcastRenderModel, RenderBlo
 from app.schemas.request import ContentGenerationRequest, GenerationOptions
 from app.schemas.specs import ElementReferenceBlock, LectureSection, LectureSpec, PodcastSpec, SlideDeckSpec, SlideSpecPage, SocialPostSpec, TextBlock
 from app.schemas.task import PartialPreviewResponse, PreviewResponse, TaskEventsResponse, TaskResult, TaskUnitsResponse, UnitPreviewResponse
+from app.schemas.recovery import UnitExecutionsResponse, UnitExecutionView, UnitRecoveryResponse
+from app.schemas.resources import FailedResourceListResponse, ResourceRetryResponse, TaskResource
+from app.schemas.state import ContentGenerationState, GenerationContext, UnitExecutionState, PublishedUnit, TaskExecution, TaskProgress, ValidationReport
+from app.schemas.specs import InteractiveHtmlSectionSpec, InteractiveHtmlSpec
+from app.schemas.render import InteractiveHtmlRenderModel, InteractiveHtmlRenderedUnit
 
 
 SCHEMA_MODELS = [
@@ -50,6 +55,23 @@ SCHEMA_MODELS = [
     TaskUnitsResponse,
     UnitPreviewResponse,
     TaskResult,
+    ContentGenerationState,
+    GenerationContext,
+    UnitExecutionState,
+    PublishedUnit,
+    TaskExecution,
+    TaskProgress,
+    ValidationReport,
+    UnitExecutionView,
+    UnitExecutionsResponse,
+    UnitRecoveryResponse,
+    TaskResource,
+    FailedResourceListResponse,
+    ResourceRetryResponse,
+    InteractiveHtmlSectionSpec,
+    InteractiveHtmlSpec,
+    InteractiveHtmlRenderedUnit,
+    InteractiveHtmlRenderModel,
 ]
 
 

@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from app.schemas.outline import Outline
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import GenerationContext, ContentGenerationState
 from app.schemas.request import ContentGenerationRequest, AttachmentDoc
 from app.generators.common.retrieval_formatter import retrieval_snapshot
 from app.services.local_kb_service import LocalKBService
@@ -16,10 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def recorded_state():
     snapshot = json.loads((ROOT / "backend/tests/fixtures/interactive_learning_snapshot.json").read_text(encoding="utf-8"))
-    return ContentGenerationState(request_id=snapshot["task_id"],
-        content_type=snapshot["request"]["content_type"], topic=snapshot["request"]["topic"],
-        user_prompt=snapshot["request"]["user_prompt"], outline=Outline.model_validate(snapshot["outline"]),
-        normalized_request={"max_section_count": 4})
+    return ContentGenerationState(request_id=snapshot["task_id"], context=GenerationContext(request=ContentGenerationRequest(content_type=snapshot["request"]["content_type"], topic=snapshot["request"]["topic"], user_prompt=snapshot["request"]["user_prompt"]), outline=Outline.model_validate(snapshot["outline"]), normalized_request={"max_section_count": 4}))
 
 
 def test_public_documents_have_unique_positional_chunk_ids():
@@ -34,7 +31,7 @@ def test_public_documents_have_unique_positional_chunk_ids():
 def test_actual_outline_is_published_only_after_validation():
     state = recorded_state()
     result = validate_outline(state)
-    assert result["outline_validation_report"]["passed"]
+    assert result["outline_validation_report"].passed
     assert len(result["stream_events"]) == 1
     state = state.model_copy(update=result)
     assert route_after_outline_validation(state) == "pass"
@@ -42,9 +39,10 @@ def test_actual_outline_is_published_only_after_validation():
 
 
 def test_actual_outline_exceeding_requested_limit_gets_only_one_repair():
-    state = recorded_state().model_copy(update={"normalized_request": {"max_section_count": 3}})
+    state = recorded_state()
+    state.context.normalized_request["max_section_count"] = 3
     result = validate_outline(state)
-    assert not result["outline_validation_report"]["passed"]
+    assert not result["outline_validation_report"].passed
     assert "stream_events" not in result
     state = state.model_copy(update=result)
     assert route_after_outline_validation(state) == "repair"
@@ -55,12 +53,12 @@ def test_actual_outline_exceeding_requested_limit_gets_only_one_repair():
 def test_unprovided_reference_and_blank_query_are_rejected():
     state = recorded_state()
     chunk = kb.chunk_markdown(ROOT / "knowledge/examples/workbench-guide.md")[0]
-    state.outline.units[0].source_chunk_ids = [chunk.chunk_id]
-    state.outline.units[0].retrieval_queries = [" "]
+    state.context.outline.units[0].source_chunk_ids = [chunk.chunk_id]
+    state.context.outline.units[0].retrieval_queries = [" "]
     result = validate_outline(state)
-    assert not result["outline_validation_report"]["passed"]
-    assert any("unavailable chunks" in error for error in result["errors"])
-    assert any("retrieval_queries" in error for error in result["errors"])
+    assert not result["outline_validation_report"].passed
+    assert any("unavailable chunks" in error for error in [issue.message for issue in result["outline_validation_report"].issues])
+    assert any("retrieval_queries" in error for error in [issue.message for issue in result["outline_validation_report"].issues])
 
 
 def test_actual_retrieval_snapshot_and_text_cache_survive_sqlite_restart(tmp_path):
@@ -74,9 +72,11 @@ def test_actual_retrieval_snapshot_and_text_cache_survive_sqlite_restart(tmp_pat
     database_url = "sqlite:///" + (tmp_path / "tasks.db").as_posix()
     repository = SQLModelTaskRepository(database_url=database_url)
     task = repository.create_task(request)
-    state = recorded_state().model_copy(update={"request_id": task.task_id, "outline": None,
-        "planning_chunks": result.chunks, "retrieval_records": {"planning": {
-            "results": result.query_results, "context": retrieval_snapshot(result.chunks)}}})
+    state = recorded_state()
+    state.request_id = task.task_id
+    state.context.outline = None
+    state.context.planning_chunks = result.chunks
+    state.context.planning_retrieval_record = {"results": result.query_results, "context": retrieval_snapshot(result.chunks)}
     repository.save_state(task.task_id, state)
     repository.engine.dispose()
     restarted = SQLModelTaskRepository(database_url=database_url)

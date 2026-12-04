@@ -5,7 +5,7 @@ from app.schemas.outline import Outline, OutlineUnit
 from app.schemas.render import LectureRenderModel, LectureRenderSection, RenderBlock
 from app.schemas.request import ContentGenerationRequest
 from app.schemas.specs import LectureSection, LectureSpec, TextBlock
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import GenerationContext, ContentGenerationState
 from app.services.task_repository import SQLModelTaskRepository
 
 
@@ -55,18 +55,7 @@ def test_repository_saves_generation_artifacts_without_losing_task_summary(tmp_p
             )
         ],
     )
-    state = ContentGenerationState(
-        request_id=created.task_id,
-        content_type="lecture",
-        topic="AI basics",
-        user_prompt="Generate a lecture",
-        outline=outline,
-        content_spec=content_spec,
-        render_model=render_model,
-        status=TaskStatus.completed,
-        current_node="finalize_task",
-        progress={"stage": "completed", "percent": 100},
-    )
+    state = ContentGenerationState(request_id=created.task_id, content_spec=content_spec, render_model=render_model, status=TaskStatus.completed, current_node="finalize_task", progress={"stage": "completed", "percent": 100}, context=GenerationContext(request=ContentGenerationRequest(content_type="lecture", topic="AI basics", user_prompt="Generate a lecture"), outline=outline))
 
     saved = repository.save_state(created.task_id, state)
     loaded = repository.get_task(created.task_id)

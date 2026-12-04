@@ -92,3 +92,6 @@
 
 - 检索上下文:
 {retrieval_context}
+
+- 本次修复必须解决的问题:
+{repair_context}

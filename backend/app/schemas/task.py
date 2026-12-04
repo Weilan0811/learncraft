@@ -7,7 +7,7 @@ from app.core.task import TaskStatus
 from app.schemas.base import ContentType, SchemaModel
 from app.schemas.export import ExportFile, ExportResult
 from app.schemas.render import RenderModel
-from app.schemas.state import RenderUnitSnapshot, TaskStreamEvent
+from app.schemas.state import RenderUnitSnapshot, TaskStreamEvent, ValidationReport
 
 
 class KnowledgeBaseStatus(SchemaModel):
@@ -24,6 +24,7 @@ class TaskResult(SchemaModel):
     preview_url: str | None = None
     export_files: list[ExportFile] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)
+    validation_report: ValidationReport | None = None
     current_node: str | None = None
     progress: dict[str, object] = Field(default_factory=dict)
     knowledge_base: KnowledgeBaseStatus | None = None

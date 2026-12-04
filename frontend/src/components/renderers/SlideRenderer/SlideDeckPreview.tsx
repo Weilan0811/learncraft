@@ -139,8 +139,8 @@ export function SlideDeckPreview({ model }: SlideDeckPreviewProps) {
   const slideIssues = failedResources.filter(
     (resource) =>
       resource.asset_type === "image" &&
-      resource.resource_key != null &&
-      pageElementIds.has(resource.resource_key)
+      (resource.element_id ?? resource.resource_key) != null &&
+      pageElementIds.has((resource.element_id ?? resource.resource_key)!)
   );
 
   if (!currentPage) {

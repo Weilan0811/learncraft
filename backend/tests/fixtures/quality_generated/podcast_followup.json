@@ -1,0 +1,224 @@
+{
+  "id": "podcast_task_52976004693f",
+  "version": "content.spec/v1",
+  "metadata": {
+    "language": "zh-CN",
+    "generation_mode": "llm"
+  },
+  "type": "podcast_script",
+  "content_type": "podcast_script",
+  "title": "数据库事务入门：转账为什么不能只完成一半",
+  "podcast_name": "未来学习电台",
+  "podcast_tagline": "把复杂问题讲清楚",
+  "output_language": "zh-CN",
+  "roles_person1": "引导型主持人，负责推进结构、总结节点、照顾听众",
+  "roles_person2": "分析型搭档，负责提出洞察、追问、补充或温和挑战",
+  "conversation_style": "自然、专业、有节奏感的中文双人播客",
+  "dialogue_structure": "开场、主题展开、观点追问、关键 takeaway、自然结尾",
+  "engagement_techniques": [
+    "追问",
+    "复述",
+    "类比",
+    "温和质疑",
+    "阶段性总结"
+  ],
+  "voice_config": {
+    "person1_voice": "Ethan",
+    "person2_voice": "Cherry",
+    "model": "qwen3-tts-instruct-flash"
+  },
+  "raw_dialogue": "<Person1>欢迎来到 未来学习电台 —— 把复杂问题讲清楚。今天聊数据库事务。</Person1>\n<Person2>好，重点是怎样避免只保存一半数据。</Person2>\n<Person1>能先用一句话说清吗？</Person1>\n<Person2>事务就是：要么全做完，要么全不做。</Person2>\n<Person1>听起来像开关？</Person1>\n<Person2>对，是保护整体操作的开关。<break time=\"0.2s\"/></Person2>\n<Person1>请举个转账例子。</Person1>\n<Person2>甲转给乙一百元，有扣款和入账两步。</Person2>\n<Person1>如果只扣款就断电呢？</Person1>\n<Person2>那就会出问题：钱少了，乙也没收到。</Person2>\n<Person1>事务怎么避免？</Person1>\n<Person2>它把两步包成一个整体。</Person2>\n<Person1>中途失败就怎么办？</Person1>\n<Person2>回滚，恢复原状；都成功才提交。</Person2>\n<Person1>那它是不是绝对安全？</Person1>\n<Person2>不是。它防的是逻辑上只保存一半，崩溃和并发还要另处理。</Person2>\n<Person1>所以核心是原子性？</Person1>\n<Person2>对，全成功或全回滚，数据才一致。</Person2>\n<Person1>记住转账例子就够了。</Person1>\n<Person2><prosody rate=\"slow\">对，事务守住一致性的底线。</prosody></Person2>",
+  "segments": [
+    {
+      "segment_id": "seg-001",
+      "order": 1,
+      "speaker": "Person1",
+      "voice": "Ethan",
+      "text": "欢迎来到 未来学习电台 —— 把复杂问题讲清楚。今天聊数据库事务。",
+      "ssml_text": "欢迎来到 未来学习电台 —— 把复杂问题讲清楚。今天聊数据库事务。",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-002",
+      "order": 2,
+      "speaker": "Person2",
+      "voice": "Cherry",
+      "text": "好，重点是怎样避免只保存一半数据。",
+      "ssml_text": "好，重点是怎样避免只保存一半数据。",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-003",
+      "order": 3,
+      "speaker": "Person1",
+      "voice": "Ethan",
+      "text": "能先用一句话说清吗？",
+      "ssml_text": "能先用一句话说清吗？",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-004",
+      "order": 4,
+      "speaker": "Person2",
+      "voice": "Cherry",
+      "text": "事务就是：要么全做完，要么全不做。",
+      "ssml_text": "事务就是：要么全做完，要么全不做。",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-005",
+      "order": 5,
+      "speaker": "Person1",
+      "voice": "Ethan",
+      "text": "听起来像开关？",
+      "ssml_text": "听起来像开关？",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-006",
+      "order": 6,
+      "speaker": "Person2",
+      "voice": "Cherry",
+      "text": "对，是保护整体操作的开关。",
+      "ssml_text": "对，是保护整体操作的开关。<break time=\"0.2s\"/>",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-007",
+      "order": 7,
+      "speaker": "Person1",
+      "voice": "Ethan",
+      "text": "请举个转账例子。",
+      "ssml_text": "请举个转账例子。",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-008",
+      "order": 8,
+      "speaker": "Person2",
+      "voice": "Cherry",
+      "text": "甲转给乙一百元，有扣款和入账两步。",
+      "ssml_text": "甲转给乙一百元，有扣款和入账两步。",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-009",
+      "order": 9,
+      "speaker": "Person1",
+      "voice": "Ethan",
+      "text": "如果只扣款就断电呢？",
+      "ssml_text": "如果只扣款就断电呢？",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-010",
+      "order": 10,
+      "speaker": "Person2",
+      "voice": "Cherry",
+      "text": "那就会出问题：钱少了，乙也没收到。",
+      "ssml_text": "那就会出问题：钱少了，乙也没收到。",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-011",
+      "order": 11,
+      "speaker": "Person1",
+      "voice": "Ethan",
+      "text": "事务怎么避免？",
+      "ssml_text": "事务怎么避免？",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-012",
+      "order": 12,
+      "speaker": "Person2",
+      "voice": "Cherry",
+      "text": "它把两步包成一个整体。",
+      "ssml_text": "它把两步包成一个整体。",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-013",
+      "order": 13,
+      "speaker": "Person1",
+      "voice": "Ethan",
+      "text": "中途失败就怎么办？",
+      "ssml_text": "中途失败就怎么办？",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-014",
+      "order": 14,
+      "speaker": "Person2",
+      "voice": "Cherry",
+      "text": "回滚，恢复原状；都成功才提交。",
+      "ssml_text": "回滚，恢复原状；都成功才提交。",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-015",
+      "order": 15,
+      "speaker": "Person1",
+      "voice": "Ethan",
+      "text": "那它是不是绝对安全？",
+      "ssml_text": "那它是不是绝对安全？",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-016",
+      "order": 16,
+      "speaker": "Person2",
+      "voice": "Cherry",
+      "text": "不是。它防的是逻辑上只保存一半，崩溃和并发还要另处理。",
+      "ssml_text": "不是。它防的是逻辑上只保存一半，崩溃和并发还要另处理。",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-017",
+      "order": 17,
+      "speaker": "Person1",
+      "voice": "Ethan",
+      "text": "所以核心是原子性？",
+      "ssml_text": "所以核心是原子性？",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-018",
+      "order": 18,
+      "speaker": "Person2",
+      "voice": "Cherry",
+      "text": "对，全成功或全回滚，数据才一致。",
+      "ssml_text": "对，全成功或全回滚，数据才一致。",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-019",
+      "order": 19,
+      "speaker": "Person1",
+      "voice": "Ethan",
+      "text": "记住转账例子就够了。",
+      "ssml_text": "记住转账例子就够了。",
+      "citation_refs": []
+    },
+    {
+      "segment_id": "seg-020",
+      "order": 20,
+      "speaker": "Person2",
+      "voice": "Cherry",
+      "text": "对，事务守住一致性的底线。",
+      "ssml_text": "<prosody rate=\"slow\">对，事务守住一致性的底线。</prosody>",
+      "citation_refs": []
+    }
+  ],
+  "validation_report": {
+    "ok": false,
+    "issues": [
+      {
+        "severity": "error",
+        "path": "raw_dialogue",
+        "message": "Podcast dialogue must include at least one respectful challenge, follow-up, or reservation.",
+        "suggestion": null
+      }
+    ]
+  }
+}

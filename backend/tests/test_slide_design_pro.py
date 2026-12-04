@@ -6,7 +6,8 @@ from app.schemas.elements import ImageElement
 from app.schemas.outline import OutlineUnit
 from app.schemas.request import ContentGenerationRequest
 from app.schemas.specs import RequiredElementSpec, SlideDeckSpec, SlideSpecElement, SlideSpecPage
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import GenerationContext, UnitGenerationInput, UnitExecutionState
+from app.schemas.outline import Outline
 from app.services.image_generation_service import APIMartImageGenerationService
 from app.workflows.nodes.normalize_request_node import normalize_request
 from app.workflows.nodes.validator_node import validate_unit_spec
@@ -29,26 +30,11 @@ def _unit() -> OutlineUnit:
     )
 
 
-def _state() -> ContentGenerationState:
-    request = ContentGenerationRequest(
-        content_type="slide_deck",
-        topic="智能体协作",
-        user_prompt="生成教学幻灯片",
-    )
-    state = ContentGenerationState(
-        request_id="req_1",
-        content_type=request.content_type,
-        topic=request.topic,
-        user_prompt=request.user_prompt,
-        raw_request=request.model_dump(mode="json"),
-        status=TaskStatus.running,
-    )
-    state.normalized_request = normalize_request(state)["normalized_request"]  # type: ignore[assignment]
-    state.current_unit_index = 0
-    state.current_unit_id = "unit_1"
-    state.pending_unit_ids = ["unit_1"]
-    state.outline = None
-    return state
+def _state() -> UnitGenerationInput:
+    request = ContentGenerationRequest(content_type="slide_deck", topic="智能体协作", user_prompt="生成教学幻灯片")
+    context = GenerationContext(request=request, outline=Outline(id="outline", content_type="slide_deck", title=request.topic, units=[_unit()]),
+                                normalized_request={"language": "zh-CN", "include_images": True})
+    return UnitGenerationInput(request_id="req_1", context=context, unit=UnitExecutionState(unit_id="unit_1", order=1))
 
 
 def _image_required(element_id: str = "image_req_1") -> RequiredElementSpec:
@@ -382,8 +368,7 @@ def test_apimart_prompts_match_slide_layout_image_density_rules() -> None:
 def test_validator_reports_extra_text_cards_and_prefixed_summaries() -> None:
     state = _state()
     unit = _unit()
-    state.outline = type("OutlineStub", (), {"units": [unit]})()  # type: ignore[assignment]
-    state.current_unit_spec = SlideSpecPage.model_construct(
+    state.unit.unit_spec = SlideSpecPage.model_construct(
         id="slide_unit_1",
         outline_unit_id="unit_1",
         order=1,
@@ -405,6 +390,6 @@ def test_validator_reports_extra_text_cards_and_prefixed_summaries() -> None:
 
     report = validate_unit_spec(state)["spec_validation_report"]
 
-    assert report["passed"] is False
-    assert any("visual_summary layout has extra text card roles" in error for error in report["errors"])
-    assert any("must not include fixed summary prefix" in error for error in report["errors"])
+    assert report.passed is False
+    assert any("visual_summary layout has extra text card roles" in error for error in [issue.message for issue in report.issues])
+    assert any("must not include fixed summary prefix" in error for error in [issue.message for issue in report.issues])

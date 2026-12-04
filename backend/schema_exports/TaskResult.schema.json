@@ -28,15 +28,111 @@
       "title": "ExportFile",
       "type": "object"
     },
+    "KnowledgeBaseStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "used": {
+          "default": false,
+          "title": "Used",
+          "type": "boolean"
+        },
+        "status": {
+          "default": "disabled",
+          "enum": [
+            "disabled",
+            "ok",
+            "empty",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "chunk_count": {
+          "default": 0,
+          "title": "Chunk Count",
+          "type": "integer"
+        },
+        "message": {
+          "default": "知识库检索当前已关闭，未使用知识库资料。",
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "title": "KnowledgeBaseStatus",
+      "type": "object"
+    },
     "TaskStatus": {
       "enum": [
         "queued",
         "running",
         "completed",
-        "failed"
+        "failed",
+        "partial_failed",
+        "interrupted"
       ],
       "title": "TaskStatus",
       "type": "string"
+    },
+    "ValidationIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "default": "error",
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "suggestion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suggestion"
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "title": "ValidationIssue",
+      "type": "object"
+    },
+    "ValidationReport": {
+      "additionalProperties": false,
+      "properties": {
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/ValidationIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "title": "ValidationReport",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -89,6 +185,17 @@
       "title": "Errors",
       "type": "array"
     },
+    "validation_report": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ValidationReport"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "current_node": {
       "anyOf": [
         {
@@ -105,6 +212,17 @@
       "additionalProperties": true,
       "title": "Progress",
       "type": "object"
+    },
+    "knowledge_base": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KnowledgeBaseStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "created_at": {
       "anyOf": [

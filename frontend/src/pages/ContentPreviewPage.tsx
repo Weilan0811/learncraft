@@ -12,7 +12,7 @@ export function ContentPreviewPage() {
   const task = useContentGenerationStore((state) => state.task);
   const loading = useContentGenerationStore((state) => state.loading);
   const previewLookupLoading = useContentGenerationStore((state) => state.previewLookupLoading);
-  const activePreview = preview ?? partialPreview;
+  const activePreview = task?.status === "completed" ? preview ?? partialPreview : partialPreview ?? preview;
 
   if (!activePreview) {
     const running = loading || task?.status === "queued" || task?.status === "running";

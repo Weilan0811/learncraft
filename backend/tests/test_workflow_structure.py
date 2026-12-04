@@ -1,78 +1,44 @@
-from app.workflows.content_generation_graph import build_content_generation_graph, run_content_generation
-from app.workflows.nodes.assembler_node import assemble_content_spec
-from app.workflows.nodes.element_flow_node import collect_unit_required_elements, dispatch_element_generation, merge_unit_elements
-from app.workflows.nodes.finalizer_node import fail_task, finalize_task
-from app.workflows.nodes.image_element_node import generate_image_element
-from app.workflows.nodes.mindmap_element_node import generate_mindmap_element
-from app.workflows.nodes.planner_node import plan_outline
-from app.workflows.nodes.renderer_node import lecture_renderer, slide_renderer
-from app.workflows.nodes.render_unit_repair_node import fallback_render_unit, repair_render_unit
-from app.workflows.nodes.retriever_node import retrieve_for_planning, retrieve_for_unit
-from app.workflows.nodes.unit_spec_repair_node import fallback_unit_spec, repair_unit_spec
-from app.workflows.nodes.unit_loop_node import initialize_section_units, initialize_slide_units, merge_unit_result
-from app.workflows.nodes.unit_spec_generator_node import generate_unit_spec
-from app.workflows.nodes.validator_node import validate_content, validate_outline, validate_unit, validate_unit_spec
+import pytest
+
+from app.schemas.outline import Outline, OutlineUnit
+from app.schemas.request import ContentGenerationRequest
+from app.schemas.state import ContentGenerationState, GenerationContext
+from app.workflows.content_generation_graph import build_content_generation_graph
+from app.workflows.nodes.generation_mode_node import route_generation_mode_choice
+from app.workflows.nodes.unit_loop_node import initialize_units
 
 
-def test_workflow_nodes_are_importable_from_focused_modules() -> None:
-    nodes = [
-        assemble_content_spec,
-        collect_unit_required_elements,
-        dispatch_element_generation,
-        merge_unit_elements,
-        fail_task,
-        finalize_task,
-        generate_image_element,
-        generate_mindmap_element,
-        plan_outline,
-        lecture_renderer,
-        slide_renderer,
-        repair_render_unit,
-        fallback_render_unit,
-        retrieve_for_planning,
-        retrieve_for_unit,
-        repair_unit_spec,
-        fallback_unit_spec,
-        initialize_section_units,
-        initialize_slide_units,
-        merge_unit_result,
-        generate_unit_spec,
-        validate_content,
-        validate_outline,
-        validate_unit,
-        validate_unit_spec,
-    ]
-
-    assert all(callable(node) for node in nodes)
+def test_graph_has_no_unreachable_workflow_nodes():
+    graph = build_content_generation_graph().get_graph()
+    reached = {"__start__"}
+    while True:
+        following = reached | {edge.target for edge in graph.edges if edge.source in reached}
+        if following == reached:
+            break
+        reached = following
+    assert reached == set(graph.nodes)
+    assert "__end__" in reached
 
 
-def test_content_generation_graph_exports_public_entrypoints_only() -> None:
-    assert callable(run_content_generation)
-    assert callable(build_content_generation_graph)
+@pytest.mark.parametrize("content_type", ["lecture", "slide_deck", "interactive_html", "social_post", "podcast_script"])
+def test_registered_content_types_route_to_their_generation_mode(content_type):
+    state = ContentGenerationState(request_id="route", context=GenerationContext(
+        request=ContentGenerationRequest(content_type=content_type, topic="事务", user_prompt="解释事务"),
+    ))
+    assert route_generation_mode_choice(state) == ("direct" if content_type in {"social_post", "podcast_script"} else "unit_loop")
 
 
-def test_legacy_node_shims_are_removed() -> None:
-    import importlib.util
-
-    removed_modules = [
-        "app.workflows.nodes.element_collector_node",
-        "app.workflows.nodes.element_dispatcher_node",
-        "app.workflows.nodes.element_merger_node",
-        "app.workflows.nodes.exporter_node",
-        "app.workflows.nodes.generator_node",
-        "app.workflows.nodes.unit_initializer_node",
-        "app.workflows.nodes.unit_result_node",
-    ]
-
-    assert all(importlib.util.find_spec(module_name) is None for module_name in removed_modules)
-
-
-def test_unit_spec_legacy_transition_layer_is_removed() -> None:
-    import importlib.util
-    from pathlib import Path
-
-    assert importlib.util.find_spec("app.generators.unit_specs._legacy") is None
-
-    unit_specs_dir = Path("backend/app/generators/unit_specs")
-    for path in unit_specs_dir.glob("*.py"):
-        assert "_legacy" not in path.read_text(encoding="utf-8")
+@pytest.mark.parametrize("content_type,unit_type", [("lecture", "section"), ("slide_deck", "slide"), ("interactive_html", "interactive_section")])
+def test_common_initializer_preserves_outline_and_interactive_style(content_type, unit_type):
+    outline = Outline(id="outline", content_type=content_type, title="事务", units=[
+        OutlineUnit(id="unit_1", order=1, unit_type=unit_type, title="原子性", goal="完整提交", core_message="一起提交"),
+    ])
+    state = ContentGenerationState(request_id="initialize", context=GenerationContext(
+        request=ContentGenerationRequest(content_type=content_type, topic="事务", user_prompt="解释事务"), outline=outline,
+    ))
+    update = initialize_units(state)
+    assert update["target_unit_ids"] == ["unit_1"]
+    assert update["unit_states"]["unit_1"].next_stage == "retrieval"
+    if content_type == "interactive_html":
+        assert update["context"].style_guide
+    assert state.context.outline == outline

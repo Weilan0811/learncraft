@@ -6,6 +6,11 @@
 输出必须是 **合法 JSON**，并且能够通过后端 `SlideSpecPage` schema 校验。
 不要输出 Markdown 代码块，不要输出解释文字。
 
+本页身份字段必须使用输入中的原值：
+- `id` 必须完全等于 "{unit_spec_id}"，即使其中出现重复的 `slide_` 前缀也保留原值。
+- `outline_unit_id` 必须完全等于 `outline_unit.id`；`order` 必须等于 `outline_unit.order`。
+- `required_elements` 中的 `source_unit_id` 必须等于本页 `id`，`source_outline_unit_id` 必须等于 `outline_unit_id`。
+
 ---
 
 ## 一、总体目标

@@ -1,0 +1,132 @@
+{
+  "$defs": {
+    "InteractionRenderRef": {
+      "additionalProperties": false,
+      "properties": {
+        "interaction_id": {
+          "title": "Interaction Id",
+          "type": "string"
+        },
+        "section_id": {
+          "title": "Section Id",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "target_concepts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Target Concepts",
+          "type": "array"
+        },
+        "event_type": {
+          "title": "Event Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "interaction_id",
+        "section_id",
+        "type",
+        "event_type"
+      ],
+      "title": "InteractionRenderRef",
+      "type": "object"
+    },
+    "InteractiveHtmlRenderBlockRef": {
+      "additionalProperties": false,
+      "properties": {
+        "block_id": {
+          "title": "Block Id",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "teaching_role": {
+          "title": "Teaching Role",
+          "type": "string"
+        },
+        "interaction_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Interaction Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "block_id",
+        "type",
+        "title",
+        "teaching_role"
+      ],
+      "title": "InteractiveHtmlRenderBlockRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "section_id": {
+      "title": "Section Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "learning_goal": {
+      "title": "Learning Goal",
+      "type": "string"
+    },
+    "style_scope_id": {
+      "title": "Style Scope Id",
+      "type": "string"
+    },
+    "html_fragment": {
+      "title": "Html Fragment",
+      "type": "string"
+    },
+    "css_fragment": {
+      "title": "Css Fragment",
+      "type": "string"
+    },
+    "block_manifest": {
+      "items": {
+        "$ref": "#/$defs/InteractiveHtmlRenderBlockRef"
+      },
+      "title": "Block Manifest",
+      "type": "array"
+    },
+    "interaction_manifest": {
+      "items": {
+        "$ref": "#/$defs/InteractionRenderRef"
+      },
+      "title": "Interaction Manifest",
+      "type": "array"
+    },
+    "render_notes": {
+      "additionalProperties": true,
+      "title": "Render Notes",
+      "type": "object"
+    }
+  },
+  "required": [
+    "section_id",
+    "title",
+    "learning_goal",
+    "style_scope_id",
+    "html_fragment",
+    "css_fragment"
+  ],
+  "title": "InteractiveHtmlRenderedUnit",
+  "type": "object"
+}

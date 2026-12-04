@@ -48,7 +48,8 @@ class PodcastValidator:
             issues.append(_error("raw_dialogue", "Both Person1 and Person2 must speak."))
         if len(turns) < 6:
             issues.append(_error("raw_dialogue", "Podcast dialogue must contain at least 6 turns."))
-        if not any(hint in text for _, text in turns for hint in CHALLENGE_HINTS):
+        has_followup = any("？" in text or "?" in text for _, text in turns[2:])
+        if not has_followup and not any(hint in text for _, text in turns for hint in CHALLENGE_HINTS):
             issues.append(_error("raw_dialogue", "Podcast dialogue must include at least one respectful challenge, follow-up, or reservation."))
 
         for segment in spec.segments:

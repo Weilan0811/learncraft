@@ -15,7 +15,7 @@ from app.schemas.specs import (
     SlideSpecPage,
     VISUAL_SUMMARY_REQUIRED_ROLES,
 )
-from app.schemas.state import ContentGenerationState, TaskStreamEvent
+from app.schemas.state import ContentGenerationState, TaskStreamEvent, UnitGenerationInput, ValidationReport
 from app.validators.interactive_html_validator import (
     validate_content as validate_interactive_html_content,
 )
@@ -23,51 +23,50 @@ from app.validators.interactive_html_validator import (
     validate_unit_spec as validate_interactive_html_unit_spec,
 )
 from app.workflows.nodes.helpers import (
-    SUPPORTED_WORKFLOW_ELEMENTS,
+    SUPPORTED_WORKFLOW_ELEMENTS, report_from_messages, report_from_issues, task_validation_errors, published_elements,
     build_progress,
     content_element_ref_ids,
     current_outline_unit,
     element_ref_ids,
     ensure_monotonic_progress,
-    unit_progress,
 )
 
 
 def validate_outline(state: ContentGenerationState) -> dict[str, object]:
     errors: list[str] = []
-    if state.outline is None:
+    if state.context.outline is None:
         errors.append("outline is missing")
     else:
-        unit_ids = [unit.id for unit in state.outline.units]
+        unit_ids = [unit.id for unit in state.context.outline.units]
 
-        if not state.outline.units:
+        if not state.context.outline.units:
             errors.append("outline.units is empty")
-        options = state.normalized_request or {}
-        count_key = "max_slide_count" if state.content_type == "slide_deck" else "max_section_count"
+        options = state.context.normalized_request or {}
+        count_key = "max_slide_count" if state.context.request.content_type == "slide_deck" else "max_section_count"
         limit = options.get(count_key)
-        if limit is not None and len(state.outline.units) > int(limit):
+        if limit is not None and len(state.context.outline.units) > int(limit):
             errors.append(f"outline.units exceeds {count_key}={limit}")
-        available_ids = {chunk.id for chunk in state.planning_chunks}
-        if state.outline.metadata.get("insufficient_knowledge"):
-            errors.append(f"资料不足：{state.outline.metadata['insufficient_knowledge']}")
+        available_ids = {chunk.id for chunk in state.context.planning_chunks}
+        if state.context.outline.metadata.get("insufficient_knowledge"):
+            errors.append(f"资料不足：{state.context.outline.metadata['insufficient_knowledge']}")
 
         if len(unit_ids) != len(set(unit_ids)):
             errors.append("outline unit ids must be unique")
 
-        orders = [unit.order for unit in state.outline.units]
+        orders = [unit.order for unit in state.context.outline.units]
         if sorted(orders) != list(range(1, len(orders) + 1)):
             errors.append("outline unit orders must be sequential from 1")
 
-        if state.outline.content_type != state.content_type:
+        if state.context.outline.content_type != state.context.request.content_type:
             errors.append("outline.content_type must match request content_type")
 
-        if state.content_type == "slide_deck":
+        if state.context.request.content_type == "slide_deck":
             expected_unit_type = "slide"
-        elif state.content_type == "interactive_html":
+        elif state.context.request.content_type == "interactive_html":
             expected_unit_type = "interactive_section"
         else:
             expected_unit_type = "section"
-        for unit in state.outline.units:
+        for unit in state.context.outline.units:
             if not unit.title or not unit.goal or not unit.core_message:
                 errors.append(f"outline unit {unit.id} is missing required text fields")
 
@@ -79,16 +78,16 @@ def validate_outline(state: ContentGenerationState) -> dict[str, object]:
             if unit.unit_type != expected_unit_type:
                 errors.append(f"outline unit {unit.id} has incorrect unit_type: expected {expected_unit_type}")
 
-            if not unit.source_chunk_ids and state.planning_chunks:
+            if not unit.source_chunk_ids and state.context.planning_chunks:
                 errors.append(f"outline unit {unit.id} should reference planning chunks")
-        for section in state.outline.sections:
+        for section in state.context.outline.sections:
             if set(section.citations) - available_ids:
                 errors.append(f"outline section {section.id} references unavailable chunks")
 
-    previous_errors = (state.outline_validation_report or {}).get("errors", [])
+    report = report_from_messages(errors)
     result = {
-        "outline_validation_report": {"passed": not errors, "errors": errors},
-        "errors": [error for error in state.errors if error not in previous_errors] + errors,
+        "outline_validation_report": report,
+        "task_errors": task_validation_errors(state, "outline", report),
         "current_node": "validate_outline",
         "progress": ensure_monotonic_progress(
             state.progress,
@@ -98,26 +97,27 @@ def validate_outline(state: ContentGenerationState) -> dict[str, object]:
     if not errors and not any(event.type == "outline_ready" for event in state.stream_events):
         result["stream_events"] = [*state.stream_events, TaskStreamEvent(
             event_id=f"event_{uuid4().hex[:12]}", task_id=state.request_id,
-            type="outline_ready", payload={"outline_id": state.outline.id,
-                "unit_count": len(state.outline.units),
-                "source": state.outline.metadata.get("planner_source", "llm")},
+            type="outline_ready", payload={"outline_id": state.context.outline.id,
+                "unit_count": len(state.context.outline.units),
+                "source": state.context.outline.metadata.get("planner_source", "llm")},
             created_at=datetime.now(UTC).isoformat())]
     return result
 
 
 def route_after_outline_validation(state: ContentGenerationState) -> str:
-    report = state.outline_validation_report or {}
-    if report.get("passed"):
+    report = state.outline_validation_report
+    if report is not None and report.passed:
         return "pass"
-    if state.outline is not None and state.retry_counts.get("outline_repair", 0) < 1:
+    if state.context.outline is not None and state.retry_counts.get("outline_repair", 0) < 1:
         return "repair"
     return "fail"
 
 
-def validate_unit_spec(state: ContentGenerationState) -> dict[str, object]:
+def validate_unit_spec(state: UnitGenerationInput) -> dict[str, object]:
     errors: list[str] = []
+    issues = []
     unit = current_outline_unit(state)
-    unit_spec = state.current_unit_spec
+    unit_spec = state.unit.unit_spec
 
     if unit_spec is None:
         errors.append("current_unit_spec is missing")
@@ -129,7 +129,7 @@ def validate_unit_spec(state: ContentGenerationState) -> dict[str, object]:
             if unit_spec.outline_unit_id != unit.id:
                 errors.append("unit_spec.outline_unit_id does not match current unit")
 
-            if unit_spec.id != f"{'slide' if state.content_type == 'slide_deck' else 'lecture'}_{unit.id}":
+            if unit_spec.id != f"{'slide' if state.context.request.content_type == 'slide_deck' else 'lecture'}_{unit.id}":
                 errors.append("unit_spec.id format is incorrect")
 
             if unit_spec.order != unit.order:
@@ -156,7 +156,7 @@ def validate_unit_spec(state: ContentGenerationState) -> dict[str, object]:
                 errors.append(f"interactive section {unit_spec.section_id} is missing required fields")
 
             report = validate_interactive_html_unit_spec(unit_spec)
-            errors.extend([f"{issue.path}: {issue.message}" for issue in report.issues])
+            issues.extend(report_from_issues(report.issues).issues)
 
         if isinstance(unit_spec, SlideSpecPage):
             if not unit_spec.title or not unit_spec.core_message:
@@ -210,7 +210,7 @@ def validate_unit_spec(state: ContentGenerationState) -> dict[str, object]:
             if item.type not in SUPPORTED_WORKFLOW_ELEMENTS:
                 errors.append(f"unsupported required element type: {item.type}")
 
-            if not item.source_chunk_ids and state.current_unit_context:
+            if not item.source_chunk_ids and state.unit.retrieval_context:
                 errors.append(f"required element {item.element_id} should reference source chunks")
 
         if required_elements:
@@ -219,28 +219,25 @@ def validate_unit_spec(state: ContentGenerationState) -> dict[str, object]:
                     errors.append(f"element_ref {element_id} is missing from required_elements")
 
     return {
-        "spec_validation_report": {"passed": not errors, "errors": errors},
-        "errors": state.errors + errors,
-        "current_node": "validate_unit_spec",
-        "progress": unit_progress(state, "validating_unit_spec", current_node="validate_unit_spec"),
+        "spec_validation_report": ValidationReport(issues=[*report_from_messages(errors).issues, *issues]),
     }
 
 
-def route_after_unit_spec_validation(state: ContentGenerationState) -> str:
-    report = state.spec_validation_report or {}
-    if report.get("passed"):
+def route_after_unit_spec_validation(state: UnitGenerationInput) -> str:
+    report = state.unit.spec_validation_report
+    if report is not None and report.passed:
         return "pass"
-    retry_key = f"unit_spec_repair:{state.current_unit_id or ''}"
-    if state.retry_counts.get(retry_key, 0) < 1:
+    retry_key = f"unit_spec_repair:{state.unit.unit_id or ''}"
+    if state.unit.retry_counts.get(retry_key, 0) < 1:
         return "repair"
-    if bool((state.normalized_request or {}).get("allow_fallback", False)):
+    if bool((state.context.normalized_request or {}).get("allow_fallback", False)):
         return "fallback"
     return "fail"
 
 
-def validate_unit(state: ContentGenerationState) -> dict[str, object]:
-    unit_spec = state.current_unit_spec
-    element_lookup = {element.id: element for element in state.elements}
+def validate_unit(state: UnitGenerationInput) -> dict[str, object]:
+    unit_spec = state.unit.unit_spec
+    element_lookup = state.unit.elements
     errors: list[str] = []
 
     if unit_spec is None:
@@ -273,10 +270,7 @@ def validate_unit(state: ContentGenerationState) -> dict[str, object]:
                             errors.extend([f"mindmap element {element.id}: {e}" for e in mindmap_errors])
 
     return {
-        "validation_report": {"passed": not errors, "errors": errors},
-        "errors": state.errors + errors,
-        "current_node": "validate_unit",
-        "progress": unit_progress(state, "validating_unit", current_node="validate_unit"),
+        "unit_validation_report": report_from_messages(errors),
     }
 
 
@@ -314,24 +308,17 @@ def _has_summary_prefix(text: str) -> bool:
     return bool(re.match(r"^\s*(核心点|总结|结论)\s*[:：]", text))
 
 
-def route_after_unit_validation(state: ContentGenerationState) -> str:
-    report = state.validation_report or {}
-    return "pass" if report.get("passed") else "fail"
-
-
 def validate_content(state: ContentGenerationState) -> dict[str, object]:
     errors: list[str] = []
+    issues = []
 
     if state.content_spec is None:
         errors.append("content_spec is missing")
 
-    if state.outline is None:
+    if state.context.outline is None:
         errors.append("outline is missing")
 
-    if state.elements is None:
-        errors.append("elements list is missing")
-
-    element_lookup = {element.id: element for element in (state.elements or [])}
+    element_lookup = {element.id: element for element in published_elements(state)}
 
     if state.content_spec is not None:
         content_type = cast(LectureSpec | SlideDeckSpec, state.content_spec)
@@ -349,7 +336,7 @@ def validate_content(state: ContentGenerationState) -> dict[str, object]:
             if len(section_ids) != len(set(section_ids)):
                 errors.append("lecture section ids must be unique")
 
-            outline_unit_ids = {unit.id for unit in state.outline.units} if state.outline else set()
+            outline_unit_ids = {unit.id for unit in state.context.outline.units} if state.context.outline else set()
             actual_outline_units = {sec.outline_unit_id for sec in content_type.sections if sec.outline_unit_id}
             if outline_unit_ids and actual_outline_units != outline_unit_ids:
                 missing = outline_unit_ids - actual_outline_units
@@ -367,7 +354,7 @@ def validate_content(state: ContentGenerationState) -> dict[str, object]:
             if len(section_ids) != len(set(section_ids)):
                 errors.append("interactive_html section ids must be unique")
             report = validate_interactive_html_content(content_type)
-            errors.extend([f"{issue.path}: {issue.message}" for issue in report.issues])
+            issues.extend(report_from_issues(report.issues).issues)
 
         if isinstance(content_type, SlideDeckSpec):
             if not content_type.slides:
@@ -389,8 +376,8 @@ def validate_content(state: ContentGenerationState) -> dict[str, object]:
                 if not slide.layout_hints.get("supported_renderer"):
                     errors.append(f"slide {slide.id} is missing scenekit renderer hint")
 
-    if state.outline is not None and state.content_spec is not None:
-        outline_units = {unit.id for unit in state.outline.units}
+    if state.context.outline is not None and state.content_spec is not None:
+        outline_units = {unit.id for unit in state.context.outline.units}
         spec_units: set[str | None] = set()
 
         if isinstance(state.content_spec, LectureSpec):
@@ -403,25 +390,21 @@ def validate_content(state: ContentGenerationState) -> dict[str, object]:
         if outline_units != spec_units:
             errors.append("content_spec must reference all outline units")
 
+    report = ValidationReport(issues=[*report_from_messages(errors).issues, *issues])
     return {
-        "validation_report": {"passed": not errors, "errors": errors},
-        "errors": state.errors + errors,
+        "content_validation_report": report,
+        "task_errors": task_validation_errors(state, "content", report),
         "current_node": "validate_content",
         "progress": ensure_monotonic_progress(
             state.progress,
             build_progress(
                 stage="validating_content",
                 current_node="validate_content",
-                completed_units=len(state.completed_unit_ids),
-                total_units=len(state.pending_unit_ids),
+                completed_units=sum(unit.status == "completed" for unit in state.unit_states.values()),
+                total_units=len(state.context.outline.units) if state.context.outline else 0,
             ),
         ),
     }
-
-
-def route_after_content_validation(state: ContentGenerationState) -> str:
-    report = state.validation_report or {}
-    return "pass" if report.get("passed") else "fail"
 
 
 __all__ = [
@@ -430,7 +413,5 @@ __all__ = [
     "validate_unit_spec",
     "route_after_unit_spec_validation",
     "validate_unit",
-    "route_after_unit_validation",
     "validate_content",
-    "route_after_content_validation",
 ]

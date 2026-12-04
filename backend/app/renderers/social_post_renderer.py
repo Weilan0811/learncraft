@@ -2,7 +2,6 @@ import re
 from copy import deepcopy
 from typing import Any
 
-from app.schemas.elements import ContentElement
 from app.schemas.render.social_post import SocialPostPreviewAsset, SocialPostRenderModel
 from app.schemas.specs import ImageAsset, ImageSlot, SocialPostSpec
 from app.services.wechat_claw_renderer import WechatClawRenderer
@@ -12,7 +11,7 @@ class SocialPostRenderer:
     def __init__(self, wechat_renderer: WechatClawRenderer | None = None) -> None:
         self.wechat_renderer = wechat_renderer or WechatClawRenderer()
 
-    def render(self, spec: SocialPostSpec, elements: list[ContentElement]) -> SocialPostRenderModel:
+    def render(self, spec: SocialPostSpec) -> SocialPostRenderModel:
         article_json = to_wechat_claw_article(spec)
         render_model = self.wechat_renderer.render(task_id=spec.id, article_json=article_json, check=True)
         return render_model.model_copy(

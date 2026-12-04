@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 
-from app.core.task import TaskStatus
+from app.core.task import TaskStatus, TERMINAL_TASK_STATUSES
 from app.schemas.artifacts import (
     ContentArtifactDetailResponse,
     ContentArtifactListResponse,
@@ -18,6 +18,8 @@ from app.schemas.request import ContentGenerationRequest
 from app.schemas.resources import FailedResourceListResponse, ResourceRetryResponse
 from app.schemas.task import PartialPreviewResponse, TaskEventsResponse, TaskListResponse, TaskResult, TaskUnitsResponse, UnitPreviewResponse, UnitTextResponse, PreviewResponse
 from app.services import resource_retry_service as resources
+from app.services import unit_recovery_service as recovery
+from app.schemas.recovery import UnitExecutionsResponse, UnitRecoveryResponse
 from app.services.task_service import InMemoryTaskService
 
 
@@ -134,6 +136,40 @@ def get_content_generation_units(task_id: str) -> TaskUnitsResponse:
     return units
 
 
+@router.get("/tasks/{task_id}/unit-executions", response_model=UnitExecutionsResponse)
+def get_unit_executions(task_id: str) -> UnitExecutionsResponse:
+    try:
+        return recovery.get_executions(task_service.repository, task_id)
+    except recovery.RecoveryNotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+def _submit_recovery(task_id: str, operation: str, background_tasks: BackgroundTasks, unit_id: str | None = None):
+    try:
+        response = recovery.submit_operation(task_service.repository, task_service.event_store, task_id, operation, unit_id)
+    except recovery.RecoveryNotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except recovery.RecoveryConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    background_tasks.add_task(recovery.execute_operation, task_service.repository, task_service.event_store, task_id)
+    return response
+
+
+@router.post("/tasks/{task_id}/units/{unit_id}/retry", response_model=UnitRecoveryResponse, status_code=202)
+def retry_unit(task_id: str, unit_id: str, background_tasks: BackgroundTasks) -> UnitRecoveryResponse:
+    return _submit_recovery(task_id, "unit_retry", background_tasks, unit_id)
+
+
+@router.post("/tasks/{task_id}/units/{unit_id}/regenerate", response_model=UnitRecoveryResponse, status_code=202)
+def regenerate_unit(task_id: str, unit_id: str, background_tasks: BackgroundTasks) -> UnitRecoveryResponse:
+    return _submit_recovery(task_id, "unit_regeneration", background_tasks, unit_id)
+
+
+@router.post("/tasks/{task_id}/finalize/retry", response_model=UnitRecoveryResponse, status_code=202)
+def retry_finalization(task_id: str, background_tasks: BackgroundTasks) -> UnitRecoveryResponse:
+    return _submit_recovery(task_id, "finalization_retry", background_tasks)
+
+
 @router.get("/tasks/{task_id}/artifacts", response_model=ContentArtifactListResponse)
 def list_content_generation_artifacts(task_id: str) -> ContentArtifactListResponse:
     artifacts = task_service.list_artifacts(task_id)
@@ -238,7 +274,7 @@ def stream_content_generation_task(task_id: str) -> StreamingResponse:
             units_count = len(units.units) if units else 0
             events_count = len(events.events) if events else 0
             progress = task.progress or {}
-            terminal = task.status in {TaskStatus.completed, TaskStatus.failed, TaskStatus.interrupted}
+            terminal = task.status in TERMINAL_TASK_STATUSES
             signature = (
                 str(task.status),
                 json.dumps(progress, sort_keys=True, default=str),

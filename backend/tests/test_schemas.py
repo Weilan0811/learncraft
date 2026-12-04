@@ -3,7 +3,7 @@ from app.core.task import TaskStatus
 from app.schemas.outline import Outline, OutlineSection, OutlineUnit
 from app.schemas.render import SlidePageModel
 from app.schemas.request import ContentGenerationRequest
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import GenerationContext, ContentGenerationState
 from app.schemas.specs import LectureSection, LectureSpec, RequiredElementSpec, SlideSpecElement, SlideSpecPage, TextBlock
 from app.core.config import get_settings
 from app.workflows.nodes.normalize_request_node import normalize_request
@@ -48,16 +48,9 @@ def test_normalize_request_maps_legacy_counts_to_maximums() -> None:
         user_prompt="Generate a slide deck",
         generation_options={"slide_count": 5},
     )
-    state = ContentGenerationState(
-        request_id="test_legacy_counts",
-        content_type=request.content_type,
-        topic=request.topic,
-        user_prompt=request.user_prompt,
-        raw_request=request.model_dump(mode="json"),
-        status=TaskStatus.running,
-    )
+    state = ContentGenerationState(request_id="test_legacy_counts", status=TaskStatus.running, context=GenerationContext(request=request))
 
-    normalized = normalize_request(state)["normalized_request"]
+    normalized = normalize_request(state)["context"].normalized_request
 
     assert normalized["slide_count"] == 5
     assert normalized["max_slide_count"] == 5
@@ -71,16 +64,9 @@ def test_normalize_request_uses_env_fallback_default_unless_request_overrides(mo
         topic="AI basics",
         user_prompt="Generate a lecture",
     )
-    state = ContentGenerationState(
-        request_id="test_env_fallback",
-        content_type=request.content_type,
-        topic=request.topic,
-        user_prompt=request.user_prompt,
-        raw_request=request.model_dump(mode="json"),
-        status=TaskStatus.running,
-    )
+    state = ContentGenerationState(request_id="test_env_fallback", status=TaskStatus.running, context=GenerationContext(request=request))
 
-    normalized = normalize_request(state)["normalized_request"]
+    normalized = normalize_request(state)["context"].normalized_request
 
     assert normalized["allow_fallback"] is True
 
@@ -90,9 +76,9 @@ def test_normalize_request_uses_env_fallback_default_unless_request_overrides(mo
         user_prompt="Generate a lecture",
         generation_options={"allow_fallback": False},
     )
-    override_state = state.model_copy(update={"raw_request": override_request.model_dump(mode="json")})
+    override_state = state.model_copy(update={"context": state.context.model_copy(update={"request": override_request})})
 
-    override_normalized = normalize_request(override_state)["normalized_request"]
+    override_normalized = normalize_request(override_state)["context"].normalized_request
 
     assert override_normalized["allow_fallback"] is False
     get_settings.cache_clear()

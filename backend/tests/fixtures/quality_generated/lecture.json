@@ -1,0 +1,3049 @@
+{
+  "request_id": "task_c50e2017f177",
+  "context": {
+    "request": {
+      "content_type": "lecture",
+      "topic": "数据库事务入门",
+      "user_prompt": "为初学者讲解事务如何避免保存一半的数据，给出一个转账例子。按该内容类型生成完整内容。篇幅简洁，讲义分为四个章节，幻灯片和互动讲义只需一页或一章；播客控制在一分钟以内。",
+      "system_prompt": null,
+      "knowledge_base_ids": [],
+      "attachments": [],
+      "kb_mode": "platform",
+      "generation_options": {
+        "language": "zh-CN",
+        "audience": null,
+        "difficulty": "introductory",
+        "style": "educational",
+        "duration_minutes": null,
+        "section_count": 4,
+        "slide_count": 1,
+        "max_section_count": 4,
+        "max_slide_count": 12,
+        "output_depth": "brief",
+        "image_style": null,
+        "citation_policy": "light",
+        "allow_fallback": false,
+        "slide_theme": null,
+        "speaker_notes": true,
+        "pdf_options": {}
+      },
+      "generation_options_fields_set": [
+        "allow_fallback",
+        "max_section_count",
+        "output_depth",
+        "section_count",
+        "slide_count"
+      ]
+    },
+    "normalized_request": {
+      "content_type": "lecture",
+      "topic": "数据库事务入门",
+      "user_prompt": "为初学者讲解事务如何避免保存一半的数据，给出一个转账例子。按该内容类型生成完整内容。篇幅简洁，讲义分为四个章节，幻灯片和互动讲义只需一页或一章；播客控制在一分钟以内。",
+      "language": "zh-CN",
+      "audience": null,
+      "difficulty": "introductory",
+      "style": "educational",
+      "duration_minutes": null,
+      "section_count": 4,
+      "slide_count": 1,
+      "max_section_count": 4,
+      "max_slide_count": 12,
+      "output_depth": "brief",
+      "include_images": true,
+      "include_charts": false,
+      "include_mindmap": false,
+      "image_style": null,
+      "citation_policy": "light",
+      "allow_fallback": false,
+      "slide_theme": null,
+      "speaker_notes": true
+    },
+    "outline": {
+      "id": "outline-lecture-db-transactions-intro",
+      "content_type": "lecture",
+      "title": "数据库事务入门：用转账理解“要么全做，要么全不做”",
+      "audience": "数据库初学者",
+      "learning_objectives": [
+        "解释事务是什么，以及为什么缺少事务可能导致“只保存一半数据”的问题。",
+        "用转账示例说明事务中扣款与入账必须一起成功或一起回滚。",
+        "描述 BEGIN、COMMIT、ROLLBACK 的基本作用与事务边界。",
+        "了解原子性和一致性的入门含义，并识别常见事务使用误区。"
+      ],
+      "units": [
+        {
+          "id": "section-1",
+          "order": 1,
+          "unit_type": "section",
+          "title": "为什么需要事务：从“保存一半”说起",
+          "goal": "让初学者理解多条写操作中途失败会留下半完成数据，从而产生事务需求。",
+          "core_message": "事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。",
+          "key_points": [
+            "没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。",
+            "事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。",
+            "入门阶段先抓住原子性直觉：不要留下半完成的数据状态。",
+            "典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。"
+          ],
+          "visual_strategy": "用“多条写操作被打包成一个整体”的示意图，对比失败前后数据是否一致。",
+          "module_type": "concept_intro",
+          "retrieval_queries": [
+            "数据库事务 原子性 部分写入 数据不一致 初学者",
+            "事务 ACID 原子性 一致性 基本定义",
+            "数据库写操作中途失败 半完成数据 示例"
+          ],
+          "source_chunk_ids": []
+        },
+        {
+          "id": "section-2",
+          "order": 2,
+          "unit_type": "section",
+          "title": "转账示例：扣款与入账必须一起完成",
+          "goal": "通过 A 向 B 转账的场景，展示事务如何保证扣款和入账同时成功或同时回滚。",
+          "core_message": "转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。",
+          "key_points": [
+            "场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。",
+            "如果只执行扣款后失败，账户总余额和业务数据会不一致。",
+            "事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。",
+            "任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。",
+            "应用层仍需检查余额是否充足、捕获错误并正确结束事务。"
+          ],
+          "visual_strategy": "画出 A、B 两个账户与转账前后余额变化，标出 COMMIT 与 ROLLBACK 两条路径。",
+          "module_type": "worked_example",
+          "retrieval_queries": [
+            "数据库转账事务 示例 扣款 入账 COMMIT ROLLBACK",
+            "SQL START TRANSACTION BEGIN COMMIT ROLLBACK 转账示例",
+            "银行转账 数据库事务 原子性 余额 一致性"
+          ],
+          "source_chunk_ids": []
+        },
+        {
+          "id": "section-3",
+          "order": 3,
+          "unit_type": "section",
+          "title": "提交、回滚与事务边界",
+          "goal": "说明事务从开始到结束的生命周期，以及为什么事务边界要覆盖完整业务操作。",
+          "core_message": "清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。",
+          "key_points": [
+            "事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。",
+            "COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。",
+            "事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。",
+            "连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。",
+            "不要把用户交互等待放在长事务中，以免占用资源并增加冲突。"
+          ],
+          "visual_strategy": "用状态流程图展示 BEGIN → 修改数据 → COMMIT/ROLLBACK 的事务生命周期。",
+          "module_type": "process_explanation",
+          "retrieval_queries": [
+            "数据库事务 生命周期 BEGIN COMMIT ROLLBACK 事务边界",
+            "长事务 风险 数据库 初学者",
+            "事务提交 回滚 持久化 区别"
+          ],
+          "source_chunk_ids": []
+        },
+        {
+          "id": "section-4",
+          "order": 4,
+          "unit_type": "section",
+          "title": "初学要点与常见误区",
+          "goal": "总结事务入门应掌握的原则，并提醒初学者避免常见误区。",
+          "core_message": "事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。",
+          "key_points": [
+            "ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。",
+            "事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。",
+            "自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。",
+            "并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。",
+            "通过错误处理、日志和测试验证回滚路径，确认失败时不会留下半完成数据。"
+          ],
+          "visual_strategy": "用“正确事务边界 vs 常见错误边界”的对照清单或简单流程对比。",
+          "module_type": "summary",
+          "retrieval_queries": [
+            "数据库事务 ACID 原子性 一致性 隔离性 持久性 入门",
+            "自动提交模式 数据库事务 初学者",
+            "事务 常见误区 余额检查 业务约束 回滚测试"
+          ],
+          "source_chunk_ids": []
+        }
+      ],
+      "sections": [
+        {
+          "id": "section-1",
+          "title": "为什么需要事务：从“保存一半”说起",
+          "goal": "让初学者理解多条写操作中途失败会留下半完成数据，从而产生事务需求。",
+          "key_points": [
+            "没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。",
+            "事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。",
+            "入门阶段先抓住原子性直觉：不要留下半完成的数据状态。",
+            "典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。"
+          ],
+          "estimated_minutes": null,
+          "assessment_points": [
+            "能说出一个“保存一半数据”的失败场景。",
+            "能用自己的话解释事务为什么能避免半完成状态。"
+          ],
+          "citations": []
+        },
+        {
+          "id": "section-2",
+          "title": "转账示例：扣款与入账必须一起完成",
+          "goal": "通过 A 向 B 转账的场景，展示事务如何保证扣款和入账同时成功或同时回滚。",
+          "key_points": [
+            "场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。",
+            "如果只执行扣款后失败，账户总余额和业务数据会不一致。",
+            "事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。",
+            "任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。",
+            "应用层仍需检查余额是否充足、捕获错误并正确结束事务。"
+          ],
+          "estimated_minutes": null,
+          "assessment_points": [
+            "能写出转账事务的基本步骤：开始、扣款、入账、提交或回滚。",
+            "能解释扣款成功但入账失败时为什么要回滚。"
+          ],
+          "citations": []
+        },
+        {
+          "id": "section-3",
+          "title": "提交、回滚与事务边界",
+          "goal": "说明事务从开始到结束的生命周期，以及为什么事务边界要覆盖完整业务操作。",
+          "key_points": [
+            "事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。",
+            "COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。",
+            "事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。",
+            "连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。",
+            "不要把用户交互等待放在长事务中，以免占用资源并增加冲突。"
+          ],
+          "estimated_minutes": null,
+          "assessment_points": [
+            "能区分 COMMIT 与 ROLLBACK 的效果。",
+            "能判断一个事务边界是否覆盖了完整业务操作。"
+          ],
+          "citations": []
+        },
+        {
+          "id": "section-4",
+          "title": "初学要点与常见误区",
+          "goal": "总结事务入门应掌握的原则，并提醒初学者避免常见误区。",
+          "key_points": [
+            "ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。",
+            "事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。",
+            "自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。",
+            "并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。",
+            "通过错误处理、日志和测试验证回滚路径，确认失败时不会留下半完成数据。"
+          ],
+          "estimated_minutes": null,
+          "assessment_points": [
+            "能列举至少两个事务使用误区。",
+            "能说明事务与业务校验各自负责什么。"
+          ],
+          "citations": []
+        }
+      ],
+      "metadata": {
+        "difficulty": "introductory",
+        "style": "educational",
+        "output_depth": "brief",
+        "section_count": 4,
+        "citation_policy": "light",
+        "retrieval_status": "no_results",
+        "notes": "未提供检索结果，source_chunk_ids 均为空；retrieval_queries 用于后续章节级补充检索。",
+        "generation": {
+          "seconds": 16.807305800000904,
+          "model_calls": [
+            {
+              "task_id": "task_c50e2017f177",
+              "node": "plan_outline",
+              "unit_id": null,
+              "provider": "Deepseek",
+              "model": "deepseek-v4-flash",
+              "duration_ms": null,
+              "prompt_tokens": 1432,
+              "completion_tokens": 3830,
+              "total_tokens": 5262,
+              "retry_count": 0,
+              "fallback_used": false,
+              "fallback_reason": null,
+              "error_type": null,
+              "metadata": {
+                "service": "llm",
+                "usage": {
+                  "prompt_tokens": 1432,
+                  "completion_tokens": 3830,
+                  "total_tokens": 5262,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 128
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 1400
+                  },
+                  "prompt_cache_hit_tokens": 128,
+                  "prompt_cache_miss_tokens": 1304
+                }
+              }
+            }
+          ]
+        },
+        "planner_source": "llm"
+      }
+    },
+    "planning_query_plan": {},
+    "planning_chunks": [],
+    "planning_retrieval_record": {
+      "queries": [],
+      "results": [],
+      "status": {
+        "state": "disabled",
+        "chunk_count": 0,
+        "message": "知识库检索当前已关闭，未使用知识库资料。"
+      },
+      "query_planning": {},
+      "context": []
+    },
+    "retrieval_status": {
+      "state": "disabled",
+      "chunk_count": 0,
+      "message": "知识库检索当前已关闭，未使用知识库资料。"
+    },
+    "style_guide": null
+  },
+  "operation": "initial_generation",
+  "execution_attempt": 1,
+  "target_unit_ids": [
+    "section-1",
+    "section-2",
+    "section-3",
+    "section-4"
+  ],
+  "target_resource_id": null,
+  "unit_states": {
+    "section-1": {
+      "unit_id": "section-1",
+      "order": 1,
+      "status": "completed",
+      "attempt": 1,
+      "completed_stage": "publish",
+      "next_stage": null,
+      "retrieval_context": [],
+      "retrieval_record": {
+        "queries": [
+          "数据库事务 原子性 部分写入 数据不一致 初学者",
+          "事务 ACID 原子性 一致性 基本定义",
+          "数据库写操作中途失败 半完成数据 示例"
+        ],
+        "results": [],
+        "status": {
+          "state": "disabled",
+          "chunk_count": 0,
+          "message": "知识库检索当前已关闭，未使用知识库资料。"
+        },
+        "used_planning_context": false,
+        "context": [],
+        "model_calls": [
+          {
+            "task_id": "task_c50e2017f177",
+            "node": "spec",
+            "unit_id": "section-1",
+            "provider": "Deepseek",
+            "model": "deepseek-v4-flash",
+            "duration_ms": null,
+            "prompt_tokens": 1920,
+            "completion_tokens": 2609,
+            "total_tokens": 4529,
+            "retry_count": 0,
+            "fallback_used": false,
+            "fallback_reason": null,
+            "error_type": null,
+            "metadata": {
+              "service": "llm",
+              "usage": {
+                "prompt_tokens": 1920,
+                "completion_tokens": 2609,
+                "total_tokens": 4529,
+                "prompt_tokens_details": {
+                  "cached_tokens": 256
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1698
+                },
+                "prompt_cache_hit_tokens": 256,
+                "prompt_cache_miss_tokens": 1664
+              }
+            }
+          }
+        ]
+      },
+      "unit_spec": {
+        "id": "lecture_section-1",
+        "title": "为什么需要事务：从“保存一半”说起",
+        "summary": "通过转账场景说明多条写操作中途失败会留下半完成数据，并引出事务作为“要么全部成功、要么全部不生效”的逻辑工作单元。",
+        "outline_unit_id": "section-1",
+        "order": 1,
+        "learning_goal": "让初学者理解多条写操作中途失败会留下半完成数据，从而产生事务需求。",
+        "blocks": [
+          {
+            "id": "block-1",
+            "type": "text",
+            "title": "一个看似简单的转账，可能只做了一半",
+            "citations": [],
+            "content": "设想你写一个转账程序：先从 A 账户扣 100 元，再给 B 账户加 100 元。如果程序在两条写操作之间崩溃、网络断开或数据库连接超时，第一条可能已经执行，第二条却没有执行，账面上就会出现 A 少了 100 元而 B 没有收到的情况。没有事务时，数据库并不天然知道这两条语句属于同一个业务动作，中途失败就可能留下“保存一半”的数据状态。这种半完成状态往往比彻底失败更难排查，因为系统看起来还在运行，但数据已经不一致。"
+          },
+          {
+            "id": "block-2",
+            "type": "text",
+            "title": "事务：把多条操作打包成一个整体",
+            "citations": [],
+            "content": "事务可以理解为数据库层面的一个逻辑工作单元：把多条写操作打包，声明它们要么全部成功提交，要么全部不生效。对初学者先抓住原子性直觉——不要在失败后留下半完成状态。事务结束时通常只有两种结果：COMMIT 使本次事务中的修改持久化；ROLLBACK 撤销本次事务中尚未提交的修改。数据库通过这个边界，让应用能够把一组相关操作当作一个整体来管理，而不是让每条语句各自为战。"
+          },
+          {
+            "id": "image-transaction-packaging",
+            "type": "element_ref",
+            "title": "事务打包与结果对比示意图",
+            "citations": [],
+            "element_id": "img-transaction-packaging"
+          },
+          {
+            "id": "block-3",
+            "type": "text",
+            "title": "回到转账例子：事务如何避免数据不一致",
+            "citations": [],
+            "content": "继续看转账：如果扣款成功但入账失败，事务可以让整个操作回滚，A 的余额恢复到操作前，B 也不会收到一笔不完整的入账；如果两步都成功，再统一提交，数据才进入新的稳定状态。典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。事务不是自动修复所有业务错误，而是给应用一个明确的“全部提交或全部撤销”的边界；应用仍需要捕获异常、结束事务并向用户给出提示。"
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "img-transaction-packaging",
+            "type": "image",
+            "title": "事务打包与结果对比示意图",
+            "purpose": "用局部概念插图帮助学生直观看到多条写操作被打包成一个事务整体，并理解失败时整体撤销、不留下半完成数据。",
+            "instruction": "生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。",
+            "style": "简洁现代教学型矢量示意图",
+            "aspect_ratio": "16:9",
+            "source_unit_id": "lecture_section-1",
+            "source_outline_unit_id": "section-1",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "source_chunk_ids": []
+      },
+      "spec_validation_report": {
+        "issues": []
+      },
+      "element_requests": {
+        "img-transaction-packaging": {
+          "element_id": "img-transaction-packaging",
+          "type": "image",
+          "title": "事务打包与结果对比示意图",
+          "purpose": "用局部概念插图帮助学生直观看到多条写操作被打包成一个事务整体，并理解失败时整体撤销、不留下半完成数据。",
+          "instruction": "生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。",
+          "source_content_type": "lecture",
+          "source_unit_id": "lecture_section-1",
+          "source_outline_unit_id": "section-1",
+          "source_chunk_ids": [],
+          "context": {
+            "unit_title": "为什么需要事务：从“保存一半”说起",
+            "core_message": "事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。",
+            "key_points": [
+              "没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。",
+              "事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。",
+              "入门阶段先抓住原子性直觉：不要留下半完成的数据状态。",
+              "典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。"
+            ],
+            "layout": "image_text"
+          },
+          "constraints": {
+            "language": "zh-CN",
+            "style": "简洁现代教学型矢量示意图",
+            "aspect_ratio": "16:9"
+          },
+          "render_hints": {
+            "usage": "unit_content"
+          },
+          "priority": "high",
+          "retry_policy": {
+            "max_retries": 2,
+            "fallback_strategy": "placeholder_asset"
+          }
+        }
+      },
+      "elements": {
+        "img-transaction-packaging": {
+          "id": "img-transaction-packaging",
+          "type": "image",
+          "title": "事务打包与结果对比示意图",
+          "status": "completed",
+          "source_unit_id": "lecture_section-1",
+          "source_outline_unit_id": "section-1",
+          "source_chunk_ids": [],
+          "metadata": {
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "resolution": "1k",
+            "aspect_ratio": "16:9",
+            "size": "16:9",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+            "task_id": "task_01M8XMQXM4V7QX7VK4JTBBN37K",
+            "response_mode": "task",
+            "retry_count": 0,
+            "format": "png",
+            "width": 1024,
+            "height": 576,
+            "description": "生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.",
+            "element_request_id": "img-transaction-packaging"
+          },
+          "generation_info": {
+            "generator": "image_generation_service",
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9."
+          },
+          "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+          "asset_url": "/api/assets/img-transaction-packaging_a1/download",
+          "alt_text": "事务打包与结果对比示意图",
+          "width": 1024,
+          "height": 576,
+          "format": "png",
+          "model": "gpt-image-2",
+          "retry_count": 0
+        }
+      },
+      "element_status": {
+        "img-transaction-packaging": {
+          "element_id": "img-transaction-packaging",
+          "type": "image",
+          "status": "completed",
+          "retry_count": 0,
+          "error": null
+        }
+      },
+      "unit_validation_report": {
+        "issues": []
+      },
+      "render_snapshot": {
+        "unit_id": "section-1",
+        "order": 1,
+        "content_type": "lecture",
+        "status": "rendered",
+        "render_fragment": {
+          "id": "lecture_section-1",
+          "title": "为什么需要事务：从“保存一半”说起",
+          "render_blocks": [
+            {
+              "id": "block-1",
+              "type": "text",
+              "title": "一个看似简单的转账，可能只做了一半",
+              "content": "设想你写一个转账程序：先从 A 账户扣 100 元，再给 B 账户加 100 元。如果程序在两条写操作之间崩溃、网络断开或数据库连接超时，第一条可能已经执行，第二条却没有执行，账面上就会出现 A 少了 100 元而 B 没有收到的情况。没有事务时，数据库并不天然知道这两条语句属于同一个业务动作，中途失败就可能留下“保存一半”的数据状态。这种半完成状态往往比彻底失败更难排查，因为系统看起来还在运行，但数据已经不一致。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "block-2",
+              "type": "text",
+              "title": "事务：把多条操作打包成一个整体",
+              "content": "事务可以理解为数据库层面的一个逻辑工作单元：把多条写操作打包，声明它们要么全部成功提交，要么全部不生效。对初学者先抓住原子性直觉——不要在失败后留下半完成状态。事务结束时通常只有两种结果：COMMIT 使本次事务中的修改持久化；ROLLBACK 撤销本次事务中尚未提交的修改。数据库通过这个边界，让应用能够把一组相关操作当作一个整体来管理，而不是让每条语句各自为战。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "img-transaction-packaging",
+              "type": "image",
+              "title": "事务打包与结果对比示意图",
+              "content": "事务打包与结果对比示意图",
+              "asset_url": "/api/assets/img-transaction-packaging_a1/download",
+              "metadata": {
+                "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+                "width": 1024,
+                "height": 576,
+                "format": "png",
+                "provider": "apimart",
+                "model": "gpt-image-2",
+                "resolution": "1k",
+                "aspect_ratio": "16:9",
+                "size": "16:9",
+                "task_id": "task_01M8XMQXM4V7QX7VK4JTBBN37K",
+                "response_mode": "task",
+                "retry_count": 0,
+                "description": "生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.",
+                "element_request_id": "img-transaction-packaging"
+              }
+            },
+            {
+              "id": "block-3",
+              "type": "text",
+              "title": "回到转账例子：事务如何避免数据不一致",
+              "content": "继续看转账：如果扣款成功但入账失败，事务可以让整个操作回滚，A 的余额恢复到操作前，B 也不会收到一笔不完整的入账；如果两步都成功，再统一提交，数据才进入新的稳定状态。典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。事务不是自动修复所有业务错误，而是给应用一个明确的“全部提交或全部撤销”的边界；应用仍需要捕获异常、结束事务并向用户给出提示。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            }
+          ]
+        },
+        "updated_at": "2026-12-03T09:46:53.693942+00:00",
+        "errors": []
+      },
+      "render_validation_report": {
+        "issues": []
+      },
+      "retry_counts": {},
+      "errors": []
+    },
+    "section-2": {
+      "unit_id": "section-2",
+      "order": 2,
+      "status": "completed",
+      "attempt": 1,
+      "completed_stage": "publish",
+      "next_stage": null,
+      "retrieval_context": [],
+      "retrieval_record": {
+        "queries": [
+          "数据库转账事务 示例 扣款 入账 COMMIT ROLLBACK",
+          "SQL START TRANSACTION BEGIN COMMIT ROLLBACK 转账示例",
+          "银行转账 数据库事务 原子性 余额 一致性"
+        ],
+        "results": [],
+        "status": {
+          "state": "disabled",
+          "chunk_count": 0,
+          "message": "知识库检索当前已关闭，未使用知识库资料。"
+        },
+        "used_planning_context": false,
+        "context": [],
+        "model_calls": [
+          {
+            "task_id": "task_c50e2017f177",
+            "node": "spec",
+            "unit_id": "section-2",
+            "provider": "Deepseek",
+            "model": "deepseek-v4-flash",
+            "duration_ms": null,
+            "prompt_tokens": 1972,
+            "completion_tokens": 1958,
+            "total_tokens": 3930,
+            "retry_count": 0,
+            "fallback_used": false,
+            "fallback_reason": null,
+            "error_type": null,
+            "metadata": {
+              "service": "llm",
+              "usage": {
+                "prompt_tokens": 1972,
+                "completion_tokens": 1958,
+                "total_tokens": 3930,
+                "prompt_tokens_details": {
+                  "cached_tokens": 256
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1018
+                },
+                "prompt_cache_hit_tokens": 256,
+                "prompt_cache_miss_tokens": 1716
+              }
+            }
+          }
+        ]
+      },
+      "unit_spec": {
+        "id": "lecture_section-2",
+        "title": "转账示例：扣款与入账必须一起完成",
+        "summary": "用一个 A 向 B 转账 100 元的例子，说明事务如何把扣款与入账绑定为一次整体操作：两步都成功才 COMMIT，任一步失败就 ROLLBACK，从而避免只保存一半的数据。",
+        "outline_unit_id": "section-2",
+        "order": 2,
+        "learning_goal": "通过 A 向 B 转账的场景，展示事务如何保证扣款和入账同时成功或同时回滚。",
+        "blocks": [
+          {
+            "id": "block-1",
+            "type": "text",
+            "title": "转账场景：两个账户必须同步变化",
+            "citations": [],
+            "content": "假设账户 A 有 1000 元，账户 B 有 200 元。现在 A 要向 B 转账 100 元，这个业务看起来只有一句话，但在数据库里至少包含两个修改：A 的余额减少 100 元，变成 900 元；B 的余额增加 100 元，变成 300 元。问题在于，这两步必须被视为一个整体。如果系统只完成了 A 的扣款，却在给 B 入账前发生错误，那么 A 少了 100 元，B 却没有收到，账户总余额和业务记录就会不一致。事务要解决的就是这种“不能只做一半”的问题。"
+          },
+          {
+            "id": "block-2",
+            "type": "text",
+            "title": "用事务把扣款和入账包在一起",
+            "citations": [],
+            "content": "在 SQL 中，可以先用 BEGIN 或 START TRANSACTION 开始一个事务，然后执行两条 UPDATE：一条减少 A 的余额，一条增加 B 的余额。只有两条修改都顺利完成后，才执行 COMMIT 提交。提交之后，这两步修改才一起成为数据库中的正式结果。换句话说，事务像一个“打包提交”的机制：扣款和入账不是分别对外生效，而是被放在同一个事务边界内，要么一起成功，要么一起不生效。"
+          },
+          {
+            "id": "block-3",
+            "type": "element_ref",
+            "title": "图示：COMMIT 与 ROLLBACK 两条路径",
+            "citations": [],
+            "element_id": "image-transfer-flow"
+          },
+          {
+            "id": "block-4",
+            "type": "text",
+            "title": "失败就回滚，应用层还要兜底",
+            "citations": [],
+            "content": "如果扣款后、入账前发生错误，就执行 ROLLBACK。回滚会撤销本事务中尚未提交的修改，让 A 和 B 的余额回到转账前的状态，避免出现“A 扣了钱、B 没收到”的中间结果。除了数据库事务本身，应用层仍然要检查 A 的余额是否充足、捕获执行过程中的错误，并确保每个事务都以 COMMIT 或 ROLLBACK 正确结束。事务负责保证提交与回滚的原子性，业务校验和错误处理则负责让整个转账流程更可靠。"
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "image-transfer-flow",
+            "type": "image",
+            "title": "转账事务的提交与回滚路径",
+            "purpose": "直观展示 A 向 B 转账时扣款、入账、COMMIT 和 ROLLBACK 的关系",
+            "instruction": "创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。",
+            "style": "清晰的教育型矢量示意图",
+            "aspect_ratio": "4:3",
+            "source_unit_id": "lecture_section-2",
+            "source_outline_unit_id": "section-2",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "source_chunk_ids": []
+      },
+      "spec_validation_report": {
+        "issues": []
+      },
+      "element_requests": {
+        "image-transfer-flow": {
+          "element_id": "image-transfer-flow",
+          "type": "image",
+          "title": "转账事务的提交与回滚路径",
+          "purpose": "直观展示 A 向 B 转账时扣款、入账、COMMIT 和 ROLLBACK 的关系",
+          "instruction": "创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。",
+          "source_content_type": "lecture",
+          "source_unit_id": "lecture_section-2",
+          "source_outline_unit_id": "section-2",
+          "source_chunk_ids": [],
+          "context": {
+            "unit_title": "转账示例：扣款与入账必须一起完成",
+            "core_message": "转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。",
+            "key_points": [
+              "场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。",
+              "如果只执行扣款后失败，账户总余额和业务数据会不一致。",
+              "事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。",
+              "任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。",
+              "应用层仍需检查余额是否充足、捕获错误并正确结束事务。"
+            ],
+            "layout": "image_text"
+          },
+          "constraints": {
+            "language": "zh-CN",
+            "style": "清晰的教育型矢量示意图",
+            "aspect_ratio": "4:3"
+          },
+          "render_hints": {
+            "usage": "unit_content"
+          },
+          "priority": "high",
+          "retry_policy": {
+            "max_retries": 2,
+            "fallback_strategy": "placeholder_asset"
+          }
+        }
+      },
+      "elements": {
+        "image-transfer-flow": {
+          "id": "image-transfer-flow",
+          "type": "image",
+          "title": "转账事务的提交与回滚路径",
+          "status": "completed",
+          "source_unit_id": "lecture_section-2",
+          "source_outline_unit_id": "section-2",
+          "source_chunk_ids": [],
+          "metadata": {
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "resolution": "1k",
+            "aspect_ratio": "4:3",
+            "size": "4:3",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3.",
+            "task_id": "task_01M8XMQS9J0JEWB9F8YS5CWD9X",
+            "response_mode": "task",
+            "retry_count": 0,
+            "format": "png",
+            "width": 1024,
+            "height": 576,
+            "description": "创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.",
+            "element_request_id": "image-transfer-flow"
+          },
+          "generation_info": {
+            "generator": "image_generation_service",
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3."
+          },
+          "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3.",
+          "asset_url": "/api/assets/image-transfer-flow_a1/download",
+          "alt_text": "转账事务的提交与回滚路径",
+          "width": 1024,
+          "height": 576,
+          "format": "png",
+          "model": "gpt-image-2",
+          "retry_count": 0
+        }
+      },
+      "element_status": {
+        "image-transfer-flow": {
+          "element_id": "image-transfer-flow",
+          "type": "image",
+          "status": "completed",
+          "retry_count": 0,
+          "error": null
+        }
+      },
+      "unit_validation_report": {
+        "issues": []
+      },
+      "render_snapshot": {
+        "unit_id": "section-2",
+        "order": 2,
+        "content_type": "lecture",
+        "status": "rendered",
+        "render_fragment": {
+          "id": "lecture_section-2",
+          "title": "转账示例：扣款与入账必须一起完成",
+          "render_blocks": [
+            {
+              "id": "block-1",
+              "type": "text",
+              "title": "转账场景：两个账户必须同步变化",
+              "content": "假设账户 A 有 1000 元，账户 B 有 200 元。现在 A 要向 B 转账 100 元，这个业务看起来只有一句话，但在数据库里至少包含两个修改：A 的余额减少 100 元，变成 900 元；B 的余额增加 100 元，变成 300 元。问题在于，这两步必须被视为一个整体。如果系统只完成了 A 的扣款，却在给 B 入账前发生错误，那么 A 少了 100 元，B 却没有收到，账户总余额和业务记录就会不一致。事务要解决的就是这种“不能只做一半”的问题。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "block-2",
+              "type": "text",
+              "title": "用事务把扣款和入账包在一起",
+              "content": "在 SQL 中，可以先用 BEGIN 或 START TRANSACTION 开始一个事务，然后执行两条 UPDATE：一条减少 A 的余额，一条增加 B 的余额。只有两条修改都顺利完成后，才执行 COMMIT 提交。提交之后，这两步修改才一起成为数据库中的正式结果。换句话说，事务像一个“打包提交”的机制：扣款和入账不是分别对外生效，而是被放在同一个事务边界内，要么一起成功，要么一起不生效。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "image-transfer-flow",
+              "type": "image",
+              "title": "转账事务的提交与回滚路径",
+              "content": "转账事务的提交与回滚路径",
+              "asset_url": "/api/assets/image-transfer-flow_a1/download",
+              "metadata": {
+                "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3.",
+                "width": 1024,
+                "height": 576,
+                "format": "png",
+                "provider": "apimart",
+                "model": "gpt-image-2",
+                "resolution": "1k",
+                "aspect_ratio": "4:3",
+                "size": "4:3",
+                "task_id": "task_01M8XMQS9J0JEWB9F8YS5CWD9X",
+                "response_mode": "task",
+                "retry_count": 0,
+                "description": "创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.",
+                "element_request_id": "image-transfer-flow"
+              }
+            },
+            {
+              "id": "block-4",
+              "type": "text",
+              "title": "失败就回滚，应用层还要兜底",
+              "content": "如果扣款后、入账前发生错误，就执行 ROLLBACK。回滚会撤销本事务中尚未提交的修改，让 A 和 B 的余额回到转账前的状态，避免出现“A 扣了钱、B 没收到”的中间结果。除了数据库事务本身，应用层仍然要检查 A 的余额是否充足、捕获执行过程中的错误，并确保每个事务都以 COMMIT 或 ROLLBACK 正确结束。事务负责保证提交与回滚的原子性，业务校验和错误处理则负责让整个转账流程更可靠。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            }
+          ]
+        },
+        "updated_at": "2026-12-03T09:46:29.572837+00:00",
+        "errors": []
+      },
+      "render_validation_report": {
+        "issues": []
+      },
+      "retry_counts": {},
+      "errors": []
+    },
+    "section-3": {
+      "unit_id": "section-3",
+      "order": 3,
+      "status": "completed",
+      "attempt": 1,
+      "completed_stage": "publish",
+      "next_stage": null,
+      "retrieval_context": [],
+      "retrieval_record": {
+        "queries": [
+          "数据库事务 生命周期 BEGIN COMMIT ROLLBACK 事务边界",
+          "长事务 风险 数据库 初学者",
+          "事务提交 回滚 持久化 区别"
+        ],
+        "results": [],
+        "status": {
+          "state": "disabled",
+          "chunk_count": 0,
+          "message": "知识库检索当前已关闭，未使用知识库资料。"
+        },
+        "used_planning_context": false,
+        "context": [],
+        "model_calls": [
+          {
+            "task_id": "task_c50e2017f177",
+            "node": "spec",
+            "unit_id": "section-3",
+            "provider": "Deepseek",
+            "model": "deepseek-v4-flash",
+            "duration_ms": null,
+            "prompt_tokens": 1938,
+            "completion_tokens": 2187,
+            "total_tokens": 4125,
+            "retry_count": 0,
+            "fallback_used": false,
+            "fallback_reason": null,
+            "error_type": null,
+            "metadata": {
+              "service": "llm",
+              "usage": {
+                "prompt_tokens": 1938,
+                "completion_tokens": 2187,
+                "total_tokens": 4125,
+                "prompt_tokens_details": {
+                  "cached_tokens": 256
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1182
+                },
+                "prompt_cache_hit_tokens": 256,
+                "prompt_cache_miss_tokens": 1682
+              }
+            }
+          }
+        ]
+      },
+      "unit_spec": {
+        "id": "lecture_section-3",
+        "title": "提交、回滚与事务边界",
+        "summary": "本节说明事务从 BEGIN 到 COMMIT 或 ROLLBACK 的生命周期，并用转账场景解释为什么事务边界必须覆盖完整业务操作，以及异常回滚和长事务风险。",
+        "outline_unit_id": "section-3",
+        "order": 3,
+        "learning_goal": "说明事务从开始到结束的生命周期，以及为什么事务边界要覆盖完整业务操作。",
+        "blocks": [
+          {
+            "id": "lecture_section-3-text-1",
+            "type": "text",
+            "title": "从 BEGIN 到 COMMIT 或 ROLLBACK：事务的生命周期",
+            "citations": [],
+            "content": "可以把事务理解为一组“要么全部生效、要么全部不生效”的数据库操作。事务通常从 BEGIN 开始，这段时间里对数据做的修改先处在未提交状态；随后以 COMMIT 或 ROLLBACK 结束。COMMIT 表示提交，把本事务中的修改确认为最终结果；ROLLBACK 表示回滚，撤销本事务中尚未提交的修改。对初学者来说，关键不是记住命令本身，而是理解一条清晰边界：边界内的操作应被视为一个整体，不能只让其中一部分悄悄成为最终数据。"
+          },
+          {
+            "id": "lecture_section-3-image-ref",
+            "type": "element_ref",
+            "title": "事务生命周期流程图",
+            "citations": [],
+            "element_id": "lecture_section-3-image"
+          },
+          {
+            "id": "lecture_section-3-text-2",
+            "type": "text",
+            "title": "事务边界要覆盖完整业务操作",
+            "citations": [],
+            "content": "事务边界的作用，是把一个完整业务动作包在同一个事务里。以转账为例，业务步骤包括从 A 账户扣款和向 B 账户入账，这两步必须一起成功或一起失败。如果扣款后过早 COMMIT，系统就把“A 已扣款”当成最终结果；之后入账失败时，再想回滚也已经来不及，因为提交后的修改不再属于当前未提交事务。正确做法是让 BEGIN 覆盖扣款和入账两个步骤：两步都成功后再 COMMIT；任何一步出错就 ROLLBACK，让 A 的扣款也不生效，从而避免保存一半的数据。"
+          },
+          {
+            "id": "lecture_section-3-text-3",
+            "type": "text",
+            "title": "异常回滚与长事务风险",
+            "citations": [],
+            "content": "事务边界还需要考虑异常情况。连接断开、会话异常或数据库主动终止事务时，未提交的修改可能被自动回滚，因此应用层不能假设“执行过就一定成功”，而要检查报错并决定是否重试。另一个常见问题是长事务：如果事务中等待用户输入、等待网络响应或进行很久的交互，就会长时间占用资源并增加冲突概率。更安全的做法是尽量缩短事务，把等待交互放在事务之外，让 COMMIT 或 ROLLBACK 对应一段完整而紧凑的业务操作。"
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "lecture_section-3-image",
+            "type": "image",
+            "title": "事务生命周期流程图",
+            "purpose": "用状态流程图展示 BEGIN → 修改数据 → COMMIT/ROLLBACK 的事务生命周期，帮助初学者理解提交与回滚分别发生在事务的哪个位置。",
+            "instruction": "生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。",
+            "style": "clean educational flat vector diagram",
+            "aspect_ratio": "16:9",
+            "source_unit_id": "lecture_section-3",
+            "source_outline_unit_id": "section-3",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "source_chunk_ids": []
+      },
+      "spec_validation_report": {
+        "issues": []
+      },
+      "element_requests": {
+        "lecture_section-3-image": {
+          "element_id": "lecture_section-3-image",
+          "type": "image",
+          "title": "事务生命周期流程图",
+          "purpose": "用状态流程图展示 BEGIN → 修改数据 → COMMIT/ROLLBACK 的事务生命周期，帮助初学者理解提交与回滚分别发生在事务的哪个位置。",
+          "instruction": "生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。",
+          "source_content_type": "lecture",
+          "source_unit_id": "lecture_section-3",
+          "source_outline_unit_id": "section-3",
+          "source_chunk_ids": [],
+          "context": {
+            "unit_title": "提交、回滚与事务边界",
+            "core_message": "清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。",
+            "key_points": [
+              "事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。",
+              "COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。",
+              "事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。",
+              "连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。",
+              "不要把用户交互等待放在长事务中，以免占用资源并增加冲突。"
+            ],
+            "layout": "image_text"
+          },
+          "constraints": {
+            "language": "zh-CN",
+            "style": "clean educational flat vector diagram",
+            "aspect_ratio": "16:9"
+          },
+          "render_hints": {
+            "usage": "unit_content"
+          },
+          "priority": "high",
+          "retry_policy": {
+            "max_retries": 2,
+            "fallback_strategy": "placeholder_asset"
+          }
+        }
+      },
+      "elements": {
+        "lecture_section-3-image": {
+          "id": "lecture_section-3-image",
+          "type": "image",
+          "title": "事务生命周期流程图",
+          "status": "completed",
+          "source_unit_id": "lecture_section-3",
+          "source_outline_unit_id": "section-3",
+          "source_chunk_ids": [],
+          "metadata": {
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "resolution": "1k",
+            "aspect_ratio": "16:9",
+            "size": "16:9",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+            "task_id": "task_01M8XMQVCKWN0C8VWGE6NFCVV6",
+            "response_mode": "task",
+            "retry_count": 0,
+            "format": "png",
+            "width": 1024,
+            "height": 576,
+            "description": "生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.",
+            "element_request_id": "lecture_section-3-image"
+          },
+          "generation_info": {
+            "generator": "image_generation_service",
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9."
+          },
+          "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+          "asset_url": "/api/assets/lecture_section-3-image_a1/download",
+          "alt_text": "事务生命周期流程图",
+          "width": 1024,
+          "height": 576,
+          "format": "png",
+          "model": "gpt-image-2",
+          "retry_count": 0
+        }
+      },
+      "element_status": {
+        "lecture_section-3-image": {
+          "element_id": "lecture_section-3-image",
+          "type": "image",
+          "status": "completed",
+          "retry_count": 0,
+          "error": null
+        }
+      },
+      "unit_validation_report": {
+        "issues": []
+      },
+      "render_snapshot": {
+        "unit_id": "section-3",
+        "order": 3,
+        "content_type": "lecture",
+        "status": "rendered",
+        "render_fragment": {
+          "id": "lecture_section-3",
+          "title": "提交、回滚与事务边界",
+          "render_blocks": [
+            {
+              "id": "lecture_section-3-text-1",
+              "type": "text",
+              "title": "从 BEGIN 到 COMMIT 或 ROLLBACK：事务的生命周期",
+              "content": "可以把事务理解为一组“要么全部生效、要么全部不生效”的数据库操作。事务通常从 BEGIN 开始，这段时间里对数据做的修改先处在未提交状态；随后以 COMMIT 或 ROLLBACK 结束。COMMIT 表示提交，把本事务中的修改确认为最终结果；ROLLBACK 表示回滚，撤销本事务中尚未提交的修改。对初学者来说，关键不是记住命令本身，而是理解一条清晰边界：边界内的操作应被视为一个整体，不能只让其中一部分悄悄成为最终数据。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "lecture_section-3-image",
+              "type": "image",
+              "title": "事务生命周期流程图",
+              "content": "事务生命周期流程图",
+              "asset_url": "/api/assets/lecture_section-3-image_a1/download",
+              "metadata": {
+                "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+                "width": 1024,
+                "height": 576,
+                "format": "png",
+                "provider": "apimart",
+                "model": "gpt-image-2",
+                "resolution": "1k",
+                "aspect_ratio": "16:9",
+                "size": "16:9",
+                "task_id": "task_01M8XMQVCKWN0C8VWGE6NFCVV6",
+                "response_mode": "task",
+                "retry_count": 0,
+                "description": "生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.",
+                "element_request_id": "lecture_section-3-image"
+              }
+            },
+            {
+              "id": "lecture_section-3-text-2",
+              "type": "text",
+              "title": "事务边界要覆盖完整业务操作",
+              "content": "事务边界的作用，是把一个完整业务动作包在同一个事务里。以转账为例，业务步骤包括从 A 账户扣款和向 B 账户入账，这两步必须一起成功或一起失败。如果扣款后过早 COMMIT，系统就把“A 已扣款”当成最终结果；之后入账失败时，再想回滚也已经来不及，因为提交后的修改不再属于当前未提交事务。正确做法是让 BEGIN 覆盖扣款和入账两个步骤：两步都成功后再 COMMIT；任何一步出错就 ROLLBACK，让 A 的扣款也不生效，从而避免保存一半的数据。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "lecture_section-3-text-3",
+              "type": "text",
+              "title": "异常回滚与长事务风险",
+              "content": "事务边界还需要考虑异常情况。连接断开、会话异常或数据库主动终止事务时，未提交的修改可能被自动回滚，因此应用层不能假设“执行过就一定成功”，而要检查报错并决定是否重试。另一个常见问题是长事务：如果事务中等待用户输入、等待网络响应或进行很久的交互，就会长时间占用资源并增加冲突概率。更安全的做法是尽量缩短事务，把等待交互放在事务之外，让 COMMIT 或 ROLLBACK 对应一段完整而紧凑的业务操作。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            }
+          ]
+        },
+        "updated_at": "2026-12-03T09:46:22.044466+00:00",
+        "errors": []
+      },
+      "render_validation_report": {
+        "issues": []
+      },
+      "retry_counts": {},
+      "errors": []
+    },
+    "section-4": {
+      "unit_id": "section-4",
+      "order": 4,
+      "status": "completed",
+      "attempt": 1,
+      "completed_stage": "publish",
+      "next_stage": null,
+      "retrieval_context": [],
+      "retrieval_record": {
+        "queries": [
+          "数据库事务 ACID 原子性 一致性 隔离性 持久性 入门",
+          "自动提交模式 数据库事务 初学者",
+          "事务 常见误区 余额检查 业务约束 回滚测试"
+        ],
+        "results": [],
+        "status": {
+          "state": "disabled",
+          "chunk_count": 0,
+          "message": "知识库检索当前已关闭，未使用知识库资料。"
+        },
+        "used_planning_context": false,
+        "context": [],
+        "model_calls": [
+          {
+            "task_id": "task_c50e2017f177",
+            "node": "spec",
+            "unit_id": "section-4",
+            "provider": "Deepseek",
+            "model": "deepseek-v4-flash",
+            "duration_ms": null,
+            "prompt_tokens": 1941,
+            "completion_tokens": 2183,
+            "total_tokens": 4124,
+            "retry_count": 0,
+            "fallback_used": false,
+            "fallback_reason": null,
+            "error_type": null,
+            "metadata": {
+              "service": "llm",
+              "usage": {
+                "prompt_tokens": 1941,
+                "completion_tokens": 2183,
+                "total_tokens": 4124,
+                "prompt_tokens_details": {
+                  "cached_tokens": 256
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 1074
+                },
+                "prompt_cache_hit_tokens": 256,
+                "prompt_cache_miss_tokens": 1685
+              }
+            }
+          }
+        ]
+      },
+      "unit_spec": {
+        "id": "lecture_section-4",
+        "title": "初学要点与常见误区",
+        "summary": "本节总结事务入门最应掌握的原则：先理解原子性与一致性，正确设置事务边界，避免把事务当成业务校验的替代品，并通过回滚测试确认失败时不会留下半完成数据。",
+        "outline_unit_id": "section-4",
+        "order": 4,
+        "learning_goal": "总结事务入门应掌握的原则，并提醒初学者避免常见误区。",
+        "blocks": [
+          {
+            "id": "lecture_section-4-block-1",
+            "type": "text",
+            "title": "先抓住两个根基：原子性与一致性",
+            "citations": [],
+            "content": "学习事务时，最先要抓住的是原子性和一致性。原子性可以理解为“全做或全不做”：以转账为例，从 A 账户扣 100 元、向 B 账户加 100 元，这两个写操作应被视为一个整体；如果中途失败，就不能留下“A 已扣款但 B 未到账”的半完成状态。一致性则强调业务规则和数据库约束不能被破坏，例如扣款后余额不能为负、账户记录必须符合约束、转账前后总额应保持合理。事务提供的是一组操作的成功或失败边界，但它并不自动理解你的业务规则，因此余额校验、输入校验和数据库约束仍然需要正确实现。"
+          },
+          {
+            "id": "lecture_section-4-block-2",
+            "type": "text",
+            "title": "常见误区：把事务当成万能保护伞",
+            "citations": [],
+            "content": "初学者常见的误区，是以为“只要包了事务就不会出错”。实际上，事务不能替代余额检查、参数校验、权限判断和数据库约束；如果业务检查写错，事务只会忠实地提交或回滚这些错误结果。另一个常见问题是忽略自动提交模式：在自动提交开启时，单条语句可能被自动提交，多语句业务操作如果没有显式控制事务，就可能出现只完成一部分的情况。入门阶段还应先建立正确的事务边界，把需要一起成功或一起失败的操作放进同一事务；并发事务带来的隔离级别与锁问题可以后续深入，但不应在还没理清边界时就盲目优化。"
+          },
+          {
+            "id": "lecture_section-4-element-ref-1",
+            "type": "element_ref",
+            "title": "正确事务边界与常见错误边界对照图",
+            "citations": [],
+            "element_id": "lecture_section-4-image-1"
+          },
+          {
+            "id": "lecture_section-4-block-3",
+            "type": "text",
+            "title": "用错误处理和测试确认回滚路径",
+            "citations": [],
+            "content": "真正可靠的事务入门，不止是写出 BEGIN、COMMIT 和 ROLLBACK，还要验证失败路径。实践中应显式控制多语句业务操作的事务边界，在捕获异常时执行回滚，并记录足够的日志，方便判断失败发生在哪一步。更重要的是通过测试主动制造失败，例如让第二条更新语句报错，确认转账失败后 A 的扣款没有留下、B 的入账也没有发生。这样你检查的就不只是“代码看起来正确”，而是失败时确实不会留下半完成数据，也就真正掌握了事务入门最核心的安全意识。"
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "lecture_section-4-image-1",
+            "type": "image",
+            "title": "正确事务边界 vs 常见错误边界对照图",
+            "purpose": "用对照方式帮助初学者理解转账事务中哪些操作应放入同一事务边界，以及哪些常见做法会导致半完成数据。",
+            "instruction": "生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。",
+            "style": "简洁扁平化教学示意图，白底，清晰标签，轻量警示色",
+            "aspect_ratio": "16:9",
+            "source_unit_id": "lecture_section-4",
+            "source_outline_unit_id": "section-4",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "source_chunk_ids": []
+      },
+      "spec_validation_report": {
+        "issues": []
+      },
+      "element_requests": {
+        "lecture_section-4-image-1": {
+          "element_id": "lecture_section-4-image-1",
+          "type": "image",
+          "title": "正确事务边界 vs 常见错误边界对照图",
+          "purpose": "用对照方式帮助初学者理解转账事务中哪些操作应放入同一事务边界，以及哪些常见做法会导致半完成数据。",
+          "instruction": "生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。",
+          "source_content_type": "lecture",
+          "source_unit_id": "lecture_section-4",
+          "source_outline_unit_id": "section-4",
+          "source_chunk_ids": [],
+          "context": {
+            "unit_title": "初学要点与常见误区",
+            "core_message": "事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。",
+            "key_points": [
+              "ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。",
+              "事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。",
+              "自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。",
+              "并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。",
+              "通过错误处理、日志和测试验证回滚路径，确认失败时不会留下半完成数据。"
+            ],
+            "layout": "image_text"
+          },
+          "constraints": {
+            "language": "zh-CN",
+            "style": "简洁扁平化教学示意图，白底，清晰标签，轻量警示色",
+            "aspect_ratio": "16:9"
+          },
+          "render_hints": {
+            "usage": "unit_content"
+          },
+          "priority": "high",
+          "retry_policy": {
+            "max_retries": 2,
+            "fallback_strategy": "placeholder_asset"
+          }
+        }
+      },
+      "elements": {
+        "lecture_section-4-image-1": {
+          "id": "lecture_section-4-image-1",
+          "type": "image",
+          "title": "正确事务边界 vs 常见错误边界对照图",
+          "status": "completed",
+          "source_unit_id": "lecture_section-4",
+          "source_outline_unit_id": "section-4",
+          "source_chunk_ids": [],
+          "metadata": {
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "resolution": "1k",
+            "aspect_ratio": "16:9",
+            "size": "16:9",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+            "task_id": "task_01M8XMRYX2SV9Z80PMRWC5RZE3",
+            "response_mode": "task",
+            "retry_count": 0,
+            "format": "png",
+            "width": 1024,
+            "height": 576,
+            "description": "生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.",
+            "element_request_id": "lecture_section-4-image-1"
+          },
+          "generation_info": {
+            "generator": "image_generation_service",
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9."
+          },
+          "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+          "asset_url": "/api/assets/lecture_section-4-image-1_a1/download",
+          "alt_text": "正确事务边界 vs 常见错误边界对照图",
+          "width": 1024,
+          "height": 576,
+          "format": "png",
+          "model": "gpt-image-2",
+          "retry_count": 0
+        }
+      },
+      "element_status": {
+        "lecture_section-4-image-1": {
+          "element_id": "lecture_section-4-image-1",
+          "type": "image",
+          "status": "completed",
+          "retry_count": 0,
+          "error": null
+        }
+      },
+      "unit_validation_report": {
+        "issues": []
+      },
+      "render_snapshot": {
+        "unit_id": "section-4",
+        "order": 4,
+        "content_type": "lecture",
+        "status": "rendered",
+        "render_fragment": {
+          "id": "lecture_section-4",
+          "title": "初学要点与常见误区",
+          "render_blocks": [
+            {
+              "id": "lecture_section-4-block-1",
+              "type": "text",
+              "title": "先抓住两个根基：原子性与一致性",
+              "content": "学习事务时，最先要抓住的是原子性和一致性。原子性可以理解为“全做或全不做”：以转账为例，从 A 账户扣 100 元、向 B 账户加 100 元，这两个写操作应被视为一个整体；如果中途失败，就不能留下“A 已扣款但 B 未到账”的半完成状态。一致性则强调业务规则和数据库约束不能被破坏，例如扣款后余额不能为负、账户记录必须符合约束、转账前后总额应保持合理。事务提供的是一组操作的成功或失败边界，但它并不自动理解你的业务规则，因此余额校验、输入校验和数据库约束仍然需要正确实现。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "lecture_section-4-block-2",
+              "type": "text",
+              "title": "常见误区：把事务当成万能保护伞",
+              "content": "初学者常见的误区，是以为“只要包了事务就不会出错”。实际上，事务不能替代余额检查、参数校验、权限判断和数据库约束；如果业务检查写错，事务只会忠实地提交或回滚这些错误结果。另一个常见问题是忽略自动提交模式：在自动提交开启时，单条语句可能被自动提交，多语句业务操作如果没有显式控制事务，就可能出现只完成一部分的情况。入门阶段还应先建立正确的事务边界，把需要一起成功或一起失败的操作放进同一事务；并发事务带来的隔离级别与锁问题可以后续深入，但不应在还没理清边界时就盲目优化。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "lecture_section-4-image-1",
+              "type": "image",
+              "title": "正确事务边界 vs 常见错误边界对照图",
+              "content": "正确事务边界 vs 常见错误边界对照图",
+              "asset_url": "/api/assets/lecture_section-4-image-1_a1/download",
+              "metadata": {
+                "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+                "width": 1024,
+                "height": 576,
+                "format": "png",
+                "provider": "apimart",
+                "model": "gpt-image-2",
+                "resolution": "1k",
+                "aspect_ratio": "16:9",
+                "size": "16:9",
+                "task_id": "task_01M8XMRYX2SV9Z80PMRWC5RZE3",
+                "response_mode": "task",
+                "retry_count": 0,
+                "description": "生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.",
+                "element_request_id": "lecture_section-4-image-1"
+              }
+            },
+            {
+              "id": "lecture_section-4-block-3",
+              "type": "text",
+              "title": "用错误处理和测试确认回滚路径",
+              "content": "真正可靠的事务入门，不止是写出 BEGIN、COMMIT 和 ROLLBACK，还要验证失败路径。实践中应显式控制多语句业务操作的事务边界，在捕获异常时执行回滚，并记录足够的日志，方便判断失败发生在哪一步。更重要的是通过测试主动制造失败，例如让第二条更新语句报错，确认转账失败后 A 的扣款没有留下、B 的入账也没有发生。这样你检查的就不只是“代码看起来正确”，而是失败时确实不会留下半完成数据，也就真正掌握了事务入门最核心的安全意识。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            }
+          ]
+        },
+        "updated_at": "2026-12-03T09:47:05.233214+00:00",
+        "errors": []
+      },
+      "render_validation_report": {
+        "issues": []
+      },
+      "retry_counts": {},
+      "errors": []
+    }
+  },
+  "published_units": {
+    "section-3": {
+      "unit_id": "section-3",
+      "order": 3,
+      "published_attempt": 1,
+      "unit_spec": {
+        "id": "lecture_section-3",
+        "title": "提交、回滚与事务边界",
+        "summary": "本节说明事务从 BEGIN 到 COMMIT 或 ROLLBACK 的生命周期，并用转账场景解释为什么事务边界必须覆盖完整业务操作，以及异常回滚和长事务风险。",
+        "outline_unit_id": "section-3",
+        "order": 3,
+        "learning_goal": "说明事务从开始到结束的生命周期，以及为什么事务边界要覆盖完整业务操作。",
+        "blocks": [
+          {
+            "id": "lecture_section-3-text-1",
+            "type": "text",
+            "title": "从 BEGIN 到 COMMIT 或 ROLLBACK：事务的生命周期",
+            "citations": [],
+            "content": "可以把事务理解为一组“要么全部生效、要么全部不生效”的数据库操作。事务通常从 BEGIN 开始，这段时间里对数据做的修改先处在未提交状态；随后以 COMMIT 或 ROLLBACK 结束。COMMIT 表示提交，把本事务中的修改确认为最终结果；ROLLBACK 表示回滚，撤销本事务中尚未提交的修改。对初学者来说，关键不是记住命令本身，而是理解一条清晰边界：边界内的操作应被视为一个整体，不能只让其中一部分悄悄成为最终数据。"
+          },
+          {
+            "id": "lecture_section-3-image-ref",
+            "type": "element_ref",
+            "title": "事务生命周期流程图",
+            "citations": [],
+            "element_id": "lecture_section-3-image"
+          },
+          {
+            "id": "lecture_section-3-text-2",
+            "type": "text",
+            "title": "事务边界要覆盖完整业务操作",
+            "citations": [],
+            "content": "事务边界的作用，是把一个完整业务动作包在同一个事务里。以转账为例，业务步骤包括从 A 账户扣款和向 B 账户入账，这两步必须一起成功或一起失败。如果扣款后过早 COMMIT，系统就把“A 已扣款”当成最终结果；之后入账失败时，再想回滚也已经来不及，因为提交后的修改不再属于当前未提交事务。正确做法是让 BEGIN 覆盖扣款和入账两个步骤：两步都成功后再 COMMIT；任何一步出错就 ROLLBACK，让 A 的扣款也不生效，从而避免保存一半的数据。"
+          },
+          {
+            "id": "lecture_section-3-text-3",
+            "type": "text",
+            "title": "异常回滚与长事务风险",
+            "citations": [],
+            "content": "事务边界还需要考虑异常情况。连接断开、会话异常或数据库主动终止事务时，未提交的修改可能被自动回滚，因此应用层不能假设“执行过就一定成功”，而要检查报错并决定是否重试。另一个常见问题是长事务：如果事务中等待用户输入、等待网络响应或进行很久的交互，就会长时间占用资源并增加冲突概率。更安全的做法是尽量缩短事务，把等待交互放在事务之外，让 COMMIT 或 ROLLBACK 对应一段完整而紧凑的业务操作。"
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "lecture_section-3-image",
+            "type": "image",
+            "title": "事务生命周期流程图",
+            "purpose": "用状态流程图展示 BEGIN → 修改数据 → COMMIT/ROLLBACK 的事务生命周期，帮助初学者理解提交与回滚分别发生在事务的哪个位置。",
+            "instruction": "生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。",
+            "style": "clean educational flat vector diagram",
+            "aspect_ratio": "16:9",
+            "source_unit_id": "lecture_section-3",
+            "source_outline_unit_id": "section-3",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "source_chunk_ids": []
+      },
+      "elements": {
+        "lecture_section-3-image": {
+          "id": "lecture_section-3-image",
+          "type": "image",
+          "title": "事务生命周期流程图",
+          "status": "completed",
+          "source_unit_id": "lecture_section-3",
+          "source_outline_unit_id": "section-3",
+          "source_chunk_ids": [],
+          "metadata": {
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "resolution": "1k",
+            "aspect_ratio": "16:9",
+            "size": "16:9",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+            "task_id": "task_01M8XMQVCKWN0C8VWGE6NFCVV6",
+            "response_mode": "task",
+            "retry_count": 0,
+            "format": "png",
+            "width": 1024,
+            "height": 576,
+            "description": "生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.",
+            "element_request_id": "lecture_section-3-image"
+          },
+          "generation_info": {
+            "generator": "image_generation_service",
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9."
+          },
+          "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+          "asset_url": "/api/assets/lecture_section-3-image_a1/download",
+          "alt_text": "事务生命周期流程图",
+          "width": 1024,
+          "height": 576,
+          "format": "png",
+          "model": "gpt-image-2",
+          "retry_count": 0
+        }
+      },
+      "render_snapshot": {
+        "unit_id": "section-3",
+        "order": 3,
+        "content_type": "lecture",
+        "status": "rendered",
+        "render_fragment": {
+          "id": "lecture_section-3",
+          "title": "提交、回滚与事务边界",
+          "render_blocks": [
+            {
+              "id": "lecture_section-3-text-1",
+              "type": "text",
+              "title": "从 BEGIN 到 COMMIT 或 ROLLBACK：事务的生命周期",
+              "content": "可以把事务理解为一组“要么全部生效、要么全部不生效”的数据库操作。事务通常从 BEGIN 开始，这段时间里对数据做的修改先处在未提交状态；随后以 COMMIT 或 ROLLBACK 结束。COMMIT 表示提交，把本事务中的修改确认为最终结果；ROLLBACK 表示回滚，撤销本事务中尚未提交的修改。对初学者来说，关键不是记住命令本身，而是理解一条清晰边界：边界内的操作应被视为一个整体，不能只让其中一部分悄悄成为最终数据。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "lecture_section-3-image",
+              "type": "image",
+              "title": "事务生命周期流程图",
+              "content": "事务生命周期流程图",
+              "asset_url": "/api/assets/lecture_section-3-image_a1/download",
+              "metadata": {
+                "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+                "width": 1024,
+                "height": 576,
+                "format": "png",
+                "provider": "apimart",
+                "model": "gpt-image-2",
+                "resolution": "1k",
+                "aspect_ratio": "16:9",
+                "size": "16:9",
+                "task_id": "task_01M8XMQVCKWN0C8VWGE6NFCVV6",
+                "response_mode": "task",
+                "retry_count": 0,
+                "description": "生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.",
+                "element_request_id": "lecture_section-3-image"
+              }
+            },
+            {
+              "id": "lecture_section-3-text-2",
+              "type": "text",
+              "title": "事务边界要覆盖完整业务操作",
+              "content": "事务边界的作用，是把一个完整业务动作包在同一个事务里。以转账为例，业务步骤包括从 A 账户扣款和向 B 账户入账，这两步必须一起成功或一起失败。如果扣款后过早 COMMIT，系统就把“A 已扣款”当成最终结果；之后入账失败时，再想回滚也已经来不及，因为提交后的修改不再属于当前未提交事务。正确做法是让 BEGIN 覆盖扣款和入账两个步骤：两步都成功后再 COMMIT；任何一步出错就 ROLLBACK，让 A 的扣款也不生效，从而避免保存一半的数据。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "lecture_section-3-text-3",
+              "type": "text",
+              "title": "异常回滚与长事务风险",
+              "content": "事务边界还需要考虑异常情况。连接断开、会话异常或数据库主动终止事务时，未提交的修改可能被自动回滚，因此应用层不能假设“执行过就一定成功”，而要检查报错并决定是否重试。另一个常见问题是长事务：如果事务中等待用户输入、等待网络响应或进行很久的交互，就会长时间占用资源并增加冲突概率。更安全的做法是尽量缩短事务，把等待交互放在事务之外，让 COMMIT 或 ROLLBACK 对应一段完整而紧凑的业务操作。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            }
+          ]
+        },
+        "updated_at": "2026-12-03T09:46:22.044466+00:00",
+        "errors": []
+      }
+    },
+    "section-2": {
+      "unit_id": "section-2",
+      "order": 2,
+      "published_attempt": 1,
+      "unit_spec": {
+        "id": "lecture_section-2",
+        "title": "转账示例：扣款与入账必须一起完成",
+        "summary": "用一个 A 向 B 转账 100 元的例子，说明事务如何把扣款与入账绑定为一次整体操作：两步都成功才 COMMIT，任一步失败就 ROLLBACK，从而避免只保存一半的数据。",
+        "outline_unit_id": "section-2",
+        "order": 2,
+        "learning_goal": "通过 A 向 B 转账的场景，展示事务如何保证扣款和入账同时成功或同时回滚。",
+        "blocks": [
+          {
+            "id": "block-1",
+            "type": "text",
+            "title": "转账场景：两个账户必须同步变化",
+            "citations": [],
+            "content": "假设账户 A 有 1000 元，账户 B 有 200 元。现在 A 要向 B 转账 100 元，这个业务看起来只有一句话，但在数据库里至少包含两个修改：A 的余额减少 100 元，变成 900 元；B 的余额增加 100 元，变成 300 元。问题在于，这两步必须被视为一个整体。如果系统只完成了 A 的扣款，却在给 B 入账前发生错误，那么 A 少了 100 元，B 却没有收到，账户总余额和业务记录就会不一致。事务要解决的就是这种“不能只做一半”的问题。"
+          },
+          {
+            "id": "block-2",
+            "type": "text",
+            "title": "用事务把扣款和入账包在一起",
+            "citations": [],
+            "content": "在 SQL 中，可以先用 BEGIN 或 START TRANSACTION 开始一个事务，然后执行两条 UPDATE：一条减少 A 的余额，一条增加 B 的余额。只有两条修改都顺利完成后，才执行 COMMIT 提交。提交之后，这两步修改才一起成为数据库中的正式结果。换句话说，事务像一个“打包提交”的机制：扣款和入账不是分别对外生效，而是被放在同一个事务边界内，要么一起成功，要么一起不生效。"
+          },
+          {
+            "id": "block-3",
+            "type": "element_ref",
+            "title": "图示：COMMIT 与 ROLLBACK 两条路径",
+            "citations": [],
+            "element_id": "image-transfer-flow"
+          },
+          {
+            "id": "block-4",
+            "type": "text",
+            "title": "失败就回滚，应用层还要兜底",
+            "citations": [],
+            "content": "如果扣款后、入账前发生错误，就执行 ROLLBACK。回滚会撤销本事务中尚未提交的修改，让 A 和 B 的余额回到转账前的状态，避免出现“A 扣了钱、B 没收到”的中间结果。除了数据库事务本身，应用层仍然要检查 A 的余额是否充足、捕获执行过程中的错误，并确保每个事务都以 COMMIT 或 ROLLBACK 正确结束。事务负责保证提交与回滚的原子性，业务校验和错误处理则负责让整个转账流程更可靠。"
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "image-transfer-flow",
+            "type": "image",
+            "title": "转账事务的提交与回滚路径",
+            "purpose": "直观展示 A 向 B 转账时扣款、入账、COMMIT 和 ROLLBACK 的关系",
+            "instruction": "创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。",
+            "style": "清晰的教育型矢量示意图",
+            "aspect_ratio": "4:3",
+            "source_unit_id": "lecture_section-2",
+            "source_outline_unit_id": "section-2",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "source_chunk_ids": []
+      },
+      "elements": {
+        "image-transfer-flow": {
+          "id": "image-transfer-flow",
+          "type": "image",
+          "title": "转账事务的提交与回滚路径",
+          "status": "completed",
+          "source_unit_id": "lecture_section-2",
+          "source_outline_unit_id": "section-2",
+          "source_chunk_ids": [],
+          "metadata": {
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "resolution": "1k",
+            "aspect_ratio": "4:3",
+            "size": "4:3",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3.",
+            "task_id": "task_01M8XMQS9J0JEWB9F8YS5CWD9X",
+            "response_mode": "task",
+            "retry_count": 0,
+            "format": "png",
+            "width": 1024,
+            "height": 576,
+            "description": "创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.",
+            "element_request_id": "image-transfer-flow"
+          },
+          "generation_info": {
+            "generator": "image_generation_service",
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3."
+          },
+          "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3.",
+          "asset_url": "/api/assets/image-transfer-flow_a1/download",
+          "alt_text": "转账事务的提交与回滚路径",
+          "width": 1024,
+          "height": 576,
+          "format": "png",
+          "model": "gpt-image-2",
+          "retry_count": 0
+        }
+      },
+      "render_snapshot": {
+        "unit_id": "section-2",
+        "order": 2,
+        "content_type": "lecture",
+        "status": "rendered",
+        "render_fragment": {
+          "id": "lecture_section-2",
+          "title": "转账示例：扣款与入账必须一起完成",
+          "render_blocks": [
+            {
+              "id": "block-1",
+              "type": "text",
+              "title": "转账场景：两个账户必须同步变化",
+              "content": "假设账户 A 有 1000 元，账户 B 有 200 元。现在 A 要向 B 转账 100 元，这个业务看起来只有一句话，但在数据库里至少包含两个修改：A 的余额减少 100 元，变成 900 元；B 的余额增加 100 元，变成 300 元。问题在于，这两步必须被视为一个整体。如果系统只完成了 A 的扣款，却在给 B 入账前发生错误，那么 A 少了 100 元，B 却没有收到，账户总余额和业务记录就会不一致。事务要解决的就是这种“不能只做一半”的问题。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "block-2",
+              "type": "text",
+              "title": "用事务把扣款和入账包在一起",
+              "content": "在 SQL 中，可以先用 BEGIN 或 START TRANSACTION 开始一个事务，然后执行两条 UPDATE：一条减少 A 的余额，一条增加 B 的余额。只有两条修改都顺利完成后，才执行 COMMIT 提交。提交之后，这两步修改才一起成为数据库中的正式结果。换句话说，事务像一个“打包提交”的机制：扣款和入账不是分别对外生效，而是被放在同一个事务边界内，要么一起成功，要么一起不生效。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "image-transfer-flow",
+              "type": "image",
+              "title": "转账事务的提交与回滚路径",
+              "content": "转账事务的提交与回滚路径",
+              "asset_url": "/api/assets/image-transfer-flow_a1/download",
+              "metadata": {
+                "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3.",
+                "width": 1024,
+                "height": 576,
+                "format": "png",
+                "provider": "apimart",
+                "model": "gpt-image-2",
+                "resolution": "1k",
+                "aspect_ratio": "4:3",
+                "size": "4:3",
+                "task_id": "task_01M8XMQS9J0JEWB9F8YS5CWD9X",
+                "response_mode": "task",
+                "retry_count": 0,
+                "description": "创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.",
+                "element_request_id": "image-transfer-flow"
+              }
+            },
+            {
+              "id": "block-4",
+              "type": "text",
+              "title": "失败就回滚，应用层还要兜底",
+              "content": "如果扣款后、入账前发生错误，就执行 ROLLBACK。回滚会撤销本事务中尚未提交的修改，让 A 和 B 的余额回到转账前的状态，避免出现“A 扣了钱、B 没收到”的中间结果。除了数据库事务本身，应用层仍然要检查 A 的余额是否充足、捕获执行过程中的错误，并确保每个事务都以 COMMIT 或 ROLLBACK 正确结束。事务负责保证提交与回滚的原子性，业务校验和错误处理则负责让整个转账流程更可靠。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            }
+          ]
+        },
+        "updated_at": "2026-12-03T09:46:29.572837+00:00",
+        "errors": []
+      }
+    },
+    "section-1": {
+      "unit_id": "section-1",
+      "order": 1,
+      "published_attempt": 1,
+      "unit_spec": {
+        "id": "lecture_section-1",
+        "title": "为什么需要事务：从“保存一半”说起",
+        "summary": "通过转账场景说明多条写操作中途失败会留下半完成数据，并引出事务作为“要么全部成功、要么全部不生效”的逻辑工作单元。",
+        "outline_unit_id": "section-1",
+        "order": 1,
+        "learning_goal": "让初学者理解多条写操作中途失败会留下半完成数据，从而产生事务需求。",
+        "blocks": [
+          {
+            "id": "block-1",
+            "type": "text",
+            "title": "一个看似简单的转账，可能只做了一半",
+            "citations": [],
+            "content": "设想你写一个转账程序：先从 A 账户扣 100 元，再给 B 账户加 100 元。如果程序在两条写操作之间崩溃、网络断开或数据库连接超时，第一条可能已经执行，第二条却没有执行，账面上就会出现 A 少了 100 元而 B 没有收到的情况。没有事务时，数据库并不天然知道这两条语句属于同一个业务动作，中途失败就可能留下“保存一半”的数据状态。这种半完成状态往往比彻底失败更难排查，因为系统看起来还在运行，但数据已经不一致。"
+          },
+          {
+            "id": "block-2",
+            "type": "text",
+            "title": "事务：把多条操作打包成一个整体",
+            "citations": [],
+            "content": "事务可以理解为数据库层面的一个逻辑工作单元：把多条写操作打包，声明它们要么全部成功提交，要么全部不生效。对初学者先抓住原子性直觉——不要在失败后留下半完成状态。事务结束时通常只有两种结果：COMMIT 使本次事务中的修改持久化；ROLLBACK 撤销本次事务中尚未提交的修改。数据库通过这个边界，让应用能够把一组相关操作当作一个整体来管理，而不是让每条语句各自为战。"
+          },
+          {
+            "id": "image-transaction-packaging",
+            "type": "element_ref",
+            "title": "事务打包与结果对比示意图",
+            "citations": [],
+            "element_id": "img-transaction-packaging"
+          },
+          {
+            "id": "block-3",
+            "type": "text",
+            "title": "回到转账例子：事务如何避免数据不一致",
+            "citations": [],
+            "content": "继续看转账：如果扣款成功但入账失败，事务可以让整个操作回滚，A 的余额恢复到操作前，B 也不会收到一笔不完整的入账；如果两步都成功，再统一提交，数据才进入新的稳定状态。典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。事务不是自动修复所有业务错误，而是给应用一个明确的“全部提交或全部撤销”的边界；应用仍需要捕获异常、结束事务并向用户给出提示。"
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "img-transaction-packaging",
+            "type": "image",
+            "title": "事务打包与结果对比示意图",
+            "purpose": "用局部概念插图帮助学生直观看到多条写操作被打包成一个事务整体，并理解失败时整体撤销、不留下半完成数据。",
+            "instruction": "生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。",
+            "style": "简洁现代教学型矢量示意图",
+            "aspect_ratio": "16:9",
+            "source_unit_id": "lecture_section-1",
+            "source_outline_unit_id": "section-1",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "source_chunk_ids": []
+      },
+      "elements": {
+        "img-transaction-packaging": {
+          "id": "img-transaction-packaging",
+          "type": "image",
+          "title": "事务打包与结果对比示意图",
+          "status": "completed",
+          "source_unit_id": "lecture_section-1",
+          "source_outline_unit_id": "section-1",
+          "source_chunk_ids": [],
+          "metadata": {
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "resolution": "1k",
+            "aspect_ratio": "16:9",
+            "size": "16:9",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+            "task_id": "task_01M8XMQXM4V7QX7VK4JTBBN37K",
+            "response_mode": "task",
+            "retry_count": 0,
+            "format": "png",
+            "width": 1024,
+            "height": 576,
+            "description": "生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.",
+            "element_request_id": "img-transaction-packaging"
+          },
+          "generation_info": {
+            "generator": "image_generation_service",
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9."
+          },
+          "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+          "asset_url": "/api/assets/img-transaction-packaging_a1/download",
+          "alt_text": "事务打包与结果对比示意图",
+          "width": 1024,
+          "height": 576,
+          "format": "png",
+          "model": "gpt-image-2",
+          "retry_count": 0
+        }
+      },
+      "render_snapshot": {
+        "unit_id": "section-1",
+        "order": 1,
+        "content_type": "lecture",
+        "status": "rendered",
+        "render_fragment": {
+          "id": "lecture_section-1",
+          "title": "为什么需要事务：从“保存一半”说起",
+          "render_blocks": [
+            {
+              "id": "block-1",
+              "type": "text",
+              "title": "一个看似简单的转账，可能只做了一半",
+              "content": "设想你写一个转账程序：先从 A 账户扣 100 元，再给 B 账户加 100 元。如果程序在两条写操作之间崩溃、网络断开或数据库连接超时，第一条可能已经执行，第二条却没有执行，账面上就会出现 A 少了 100 元而 B 没有收到的情况。没有事务时，数据库并不天然知道这两条语句属于同一个业务动作，中途失败就可能留下“保存一半”的数据状态。这种半完成状态往往比彻底失败更难排查，因为系统看起来还在运行，但数据已经不一致。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "block-2",
+              "type": "text",
+              "title": "事务：把多条操作打包成一个整体",
+              "content": "事务可以理解为数据库层面的一个逻辑工作单元：把多条写操作打包，声明它们要么全部成功提交，要么全部不生效。对初学者先抓住原子性直觉——不要在失败后留下半完成状态。事务结束时通常只有两种结果：COMMIT 使本次事务中的修改持久化；ROLLBACK 撤销本次事务中尚未提交的修改。数据库通过这个边界，让应用能够把一组相关操作当作一个整体来管理，而不是让每条语句各自为战。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "img-transaction-packaging",
+              "type": "image",
+              "title": "事务打包与结果对比示意图",
+              "content": "事务打包与结果对比示意图",
+              "asset_url": "/api/assets/img-transaction-packaging_a1/download",
+              "metadata": {
+                "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+                "width": 1024,
+                "height": 576,
+                "format": "png",
+                "provider": "apimart",
+                "model": "gpt-image-2",
+                "resolution": "1k",
+                "aspect_ratio": "16:9",
+                "size": "16:9",
+                "task_id": "task_01M8XMQXM4V7QX7VK4JTBBN37K",
+                "response_mode": "task",
+                "retry_count": 0,
+                "description": "生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.",
+                "element_request_id": "img-transaction-packaging"
+              }
+            },
+            {
+              "id": "block-3",
+              "type": "text",
+              "title": "回到转账例子：事务如何避免数据不一致",
+              "content": "继续看转账：如果扣款成功但入账失败，事务可以让整个操作回滚，A 的余额恢复到操作前，B 也不会收到一笔不完整的入账；如果两步都成功，再统一提交，数据才进入新的稳定状态。典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。事务不是自动修复所有业务错误，而是给应用一个明确的“全部提交或全部撤销”的边界；应用仍需要捕获异常、结束事务并向用户给出提示。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            }
+          ]
+        },
+        "updated_at": "2026-12-03T09:46:53.693942+00:00",
+        "errors": []
+      }
+    },
+    "section-4": {
+      "unit_id": "section-4",
+      "order": 4,
+      "published_attempt": 1,
+      "unit_spec": {
+        "id": "lecture_section-4",
+        "title": "初学要点与常见误区",
+        "summary": "本节总结事务入门最应掌握的原则：先理解原子性与一致性，正确设置事务边界，避免把事务当成业务校验的替代品，并通过回滚测试确认失败时不会留下半完成数据。",
+        "outline_unit_id": "section-4",
+        "order": 4,
+        "learning_goal": "总结事务入门应掌握的原则，并提醒初学者避免常见误区。",
+        "blocks": [
+          {
+            "id": "lecture_section-4-block-1",
+            "type": "text",
+            "title": "先抓住两个根基：原子性与一致性",
+            "citations": [],
+            "content": "学习事务时，最先要抓住的是原子性和一致性。原子性可以理解为“全做或全不做”：以转账为例，从 A 账户扣 100 元、向 B 账户加 100 元，这两个写操作应被视为一个整体；如果中途失败，就不能留下“A 已扣款但 B 未到账”的半完成状态。一致性则强调业务规则和数据库约束不能被破坏，例如扣款后余额不能为负、账户记录必须符合约束、转账前后总额应保持合理。事务提供的是一组操作的成功或失败边界，但它并不自动理解你的业务规则，因此余额校验、输入校验和数据库约束仍然需要正确实现。"
+          },
+          {
+            "id": "lecture_section-4-block-2",
+            "type": "text",
+            "title": "常见误区：把事务当成万能保护伞",
+            "citations": [],
+            "content": "初学者常见的误区，是以为“只要包了事务就不会出错”。实际上，事务不能替代余额检查、参数校验、权限判断和数据库约束；如果业务检查写错，事务只会忠实地提交或回滚这些错误结果。另一个常见问题是忽略自动提交模式：在自动提交开启时，单条语句可能被自动提交，多语句业务操作如果没有显式控制事务，就可能出现只完成一部分的情况。入门阶段还应先建立正确的事务边界，把需要一起成功或一起失败的操作放进同一事务；并发事务带来的隔离级别与锁问题可以后续深入，但不应在还没理清边界时就盲目优化。"
+          },
+          {
+            "id": "lecture_section-4-element-ref-1",
+            "type": "element_ref",
+            "title": "正确事务边界与常见错误边界对照图",
+            "citations": [],
+            "element_id": "lecture_section-4-image-1"
+          },
+          {
+            "id": "lecture_section-4-block-3",
+            "type": "text",
+            "title": "用错误处理和测试确认回滚路径",
+            "citations": [],
+            "content": "真正可靠的事务入门，不止是写出 BEGIN、COMMIT 和 ROLLBACK，还要验证失败路径。实践中应显式控制多语句业务操作的事务边界，在捕获异常时执行回滚，并记录足够的日志，方便判断失败发生在哪一步。更重要的是通过测试主动制造失败，例如让第二条更新语句报错，确认转账失败后 A 的扣款没有留下、B 的入账也没有发生。这样你检查的就不只是“代码看起来正确”，而是失败时确实不会留下半完成数据，也就真正掌握了事务入门最核心的安全意识。"
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "lecture_section-4-image-1",
+            "type": "image",
+            "title": "正确事务边界 vs 常见错误边界对照图",
+            "purpose": "用对照方式帮助初学者理解转账事务中哪些操作应放入同一事务边界，以及哪些常见做法会导致半完成数据。",
+            "instruction": "生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。",
+            "style": "简洁扁平化教学示意图，白底，清晰标签，轻量警示色",
+            "aspect_ratio": "16:9",
+            "source_unit_id": "lecture_section-4",
+            "source_outline_unit_id": "section-4",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "source_chunk_ids": []
+      },
+      "elements": {
+        "lecture_section-4-image-1": {
+          "id": "lecture_section-4-image-1",
+          "type": "image",
+          "title": "正确事务边界 vs 常见错误边界对照图",
+          "status": "completed",
+          "source_unit_id": "lecture_section-4",
+          "source_outline_unit_id": "section-4",
+          "source_chunk_ids": [],
+          "metadata": {
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "resolution": "1k",
+            "aspect_ratio": "16:9",
+            "size": "16:9",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+            "task_id": "task_01M8XMRYX2SV9Z80PMRWC5RZE3",
+            "response_mode": "task",
+            "retry_count": 0,
+            "format": "png",
+            "width": 1024,
+            "height": 576,
+            "description": "生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.",
+            "element_request_id": "lecture_section-4-image-1"
+          },
+          "generation_info": {
+            "generator": "image_generation_service",
+            "provider": "apimart",
+            "model": "gpt-image-2",
+            "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9."
+          },
+          "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+          "asset_url": "/api/assets/lecture_section-4-image-1_a1/download",
+          "alt_text": "正确事务边界 vs 常见错误边界对照图",
+          "width": 1024,
+          "height": 576,
+          "format": "png",
+          "model": "gpt-image-2",
+          "retry_count": 0
+        }
+      },
+      "render_snapshot": {
+        "unit_id": "section-4",
+        "order": 4,
+        "content_type": "lecture",
+        "status": "rendered",
+        "render_fragment": {
+          "id": "lecture_section-4",
+          "title": "初学要点与常见误区",
+          "render_blocks": [
+            {
+              "id": "lecture_section-4-block-1",
+              "type": "text",
+              "title": "先抓住两个根基：原子性与一致性",
+              "content": "学习事务时，最先要抓住的是原子性和一致性。原子性可以理解为“全做或全不做”：以转账为例，从 A 账户扣 100 元、向 B 账户加 100 元，这两个写操作应被视为一个整体；如果中途失败，就不能留下“A 已扣款但 B 未到账”的半完成状态。一致性则强调业务规则和数据库约束不能被破坏，例如扣款后余额不能为负、账户记录必须符合约束、转账前后总额应保持合理。事务提供的是一组操作的成功或失败边界，但它并不自动理解你的业务规则，因此余额校验、输入校验和数据库约束仍然需要正确实现。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "lecture_section-4-block-2",
+              "type": "text",
+              "title": "常见误区：把事务当成万能保护伞",
+              "content": "初学者常见的误区，是以为“只要包了事务就不会出错”。实际上，事务不能替代余额检查、参数校验、权限判断和数据库约束；如果业务检查写错，事务只会忠实地提交或回滚这些错误结果。另一个常见问题是忽略自动提交模式：在自动提交开启时，单条语句可能被自动提交，多语句业务操作如果没有显式控制事务，就可能出现只完成一部分的情况。入门阶段还应先建立正确的事务边界，把需要一起成功或一起失败的操作放进同一事务；并发事务带来的隔离级别与锁问题可以后续深入，但不应在还没理清边界时就盲目优化。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            },
+            {
+              "id": "lecture_section-4-image-1",
+              "type": "image",
+              "title": "正确事务边界 vs 常见错误边界对照图",
+              "content": "正确事务边界 vs 常见错误边界对照图",
+              "asset_url": "/api/assets/lecture_section-4-image-1_a1/download",
+              "metadata": {
+                "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+                "width": 1024,
+                "height": 576,
+                "format": "png",
+                "provider": "apimart",
+                "model": "gpt-image-2",
+                "resolution": "1k",
+                "aspect_ratio": "16:9",
+                "size": "16:9",
+                "task_id": "task_01M8XMRYX2SV9Z80PMRWC5RZE3",
+                "response_mode": "task",
+                "retry_count": 0,
+                "description": "生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.",
+                "element_request_id": "lecture_section-4-image-1"
+              }
+            },
+            {
+              "id": "lecture_section-4-block-3",
+              "type": "text",
+              "title": "用错误处理和测试确认回滚路径",
+              "content": "真正可靠的事务入门，不止是写出 BEGIN、COMMIT 和 ROLLBACK，还要验证失败路径。实践中应显式控制多语句业务操作的事务边界，在捕获异常时执行回滚，并记录足够的日志，方便判断失败发生在哪一步。更重要的是通过测试主动制造失败，例如让第二条更新语句报错，确认转账失败后 A 的扣款没有留下、B 的入账也没有发生。这样你检查的就不只是“代码看起来正确”，而是失败时确实不会留下半完成数据，也就真正掌握了事务入门最核心的安全意识。",
+              "asset_url": null,
+              "metadata": {
+                "citations": []
+              }
+            }
+          ]
+        },
+        "updated_at": "2026-12-03T09:47:05.233214+00:00",
+        "errors": []
+      }
+    }
+  },
+  "content_spec": {
+    "id": "lecture_task_c50e2017f177",
+    "type": "lecture",
+    "version": "content.spec/v1",
+    "title": "数据库事务入门：用转账理解“要么全做，要么全不做”",
+    "metadata": {
+      "language": "zh-CN",
+      "outline_id": "outline-lecture-db-transactions-intro"
+    },
+    "objectives": [
+      "解释事务是什么，以及为什么缺少事务可能导致“只保存一半数据”的问题。",
+      "用转账示例说明事务中扣款与入账必须一起成功或一起回滚。",
+      "描述 BEGIN、COMMIT、ROLLBACK 的基本作用与事务边界。",
+      "了解原子性和一致性的入门含义，并识别常见事务使用误区。"
+    ],
+    "sections": [
+      {
+        "id": "lecture_section-1",
+        "title": "为什么需要事务：从“保存一半”说起",
+        "summary": "通过转账场景说明多条写操作中途失败会留下半完成数据，并引出事务作为“要么全部成功、要么全部不生效”的逻辑工作单元。",
+        "outline_unit_id": "section-1",
+        "order": 1,
+        "learning_goal": "让初学者理解多条写操作中途失败会留下半完成数据，从而产生事务需求。",
+        "blocks": [
+          {
+            "id": "block-1",
+            "type": "text",
+            "title": "一个看似简单的转账，可能只做了一半",
+            "citations": [],
+            "content": "设想你写一个转账程序：先从 A 账户扣 100 元，再给 B 账户加 100 元。如果程序在两条写操作之间崩溃、网络断开或数据库连接超时，第一条可能已经执行，第二条却没有执行，账面上就会出现 A 少了 100 元而 B 没有收到的情况。没有事务时，数据库并不天然知道这两条语句属于同一个业务动作，中途失败就可能留下“保存一半”的数据状态。这种半完成状态往往比彻底失败更难排查，因为系统看起来还在运行，但数据已经不一致。"
+          },
+          {
+            "id": "block-2",
+            "type": "text",
+            "title": "事务：把多条操作打包成一个整体",
+            "citations": [],
+            "content": "事务可以理解为数据库层面的一个逻辑工作单元：把多条写操作打包，声明它们要么全部成功提交，要么全部不生效。对初学者先抓住原子性直觉——不要在失败后留下半完成状态。事务结束时通常只有两种结果：COMMIT 使本次事务中的修改持久化；ROLLBACK 撤销本次事务中尚未提交的修改。数据库通过这个边界，让应用能够把一组相关操作当作一个整体来管理，而不是让每条语句各自为战。"
+          },
+          {
+            "id": "image-transaction-packaging",
+            "type": "element_ref",
+            "title": "事务打包与结果对比示意图",
+            "citations": [],
+            "element_id": "img-transaction-packaging"
+          },
+          {
+            "id": "block-3",
+            "type": "text",
+            "title": "回到转账例子：事务如何避免数据不一致",
+            "citations": [],
+            "content": "继续看转账：如果扣款成功但入账失败，事务可以让整个操作回滚，A 的余额恢复到操作前，B 也不会收到一笔不完整的入账；如果两步都成功，再统一提交，数据才进入新的稳定状态。典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。事务不是自动修复所有业务错误，而是给应用一个明确的“全部提交或全部撤销”的边界；应用仍需要捕获异常、结束事务并向用户给出提示。"
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "img-transaction-packaging",
+            "type": "image",
+            "title": "事务打包与结果对比示意图",
+            "purpose": "用局部概念插图帮助学生直观看到多条写操作被打包成一个事务整体，并理解失败时整体撤销、不留下半完成数据。",
+            "instruction": "生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。",
+            "style": "简洁现代教学型矢量示意图",
+            "aspect_ratio": "16:9",
+            "source_unit_id": "lecture_section-1",
+            "source_outline_unit_id": "section-1",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "source_chunk_ids": []
+      },
+      {
+        "id": "lecture_section-2",
+        "title": "转账示例：扣款与入账必须一起完成",
+        "summary": "用一个 A 向 B 转账 100 元的例子，说明事务如何把扣款与入账绑定为一次整体操作：两步都成功才 COMMIT，任一步失败就 ROLLBACK，从而避免只保存一半的数据。",
+        "outline_unit_id": "section-2",
+        "order": 2,
+        "learning_goal": "通过 A 向 B 转账的场景，展示事务如何保证扣款和入账同时成功或同时回滚。",
+        "blocks": [
+          {
+            "id": "block-1",
+            "type": "text",
+            "title": "转账场景：两个账户必须同步变化",
+            "citations": [],
+            "content": "假设账户 A 有 1000 元，账户 B 有 200 元。现在 A 要向 B 转账 100 元，这个业务看起来只有一句话，但在数据库里至少包含两个修改：A 的余额减少 100 元，变成 900 元；B 的余额增加 100 元，变成 300 元。问题在于，这两步必须被视为一个整体。如果系统只完成了 A 的扣款，却在给 B 入账前发生错误，那么 A 少了 100 元，B 却没有收到，账户总余额和业务记录就会不一致。事务要解决的就是这种“不能只做一半”的问题。"
+          },
+          {
+            "id": "block-2",
+            "type": "text",
+            "title": "用事务把扣款和入账包在一起",
+            "citations": [],
+            "content": "在 SQL 中，可以先用 BEGIN 或 START TRANSACTION 开始一个事务，然后执行两条 UPDATE：一条减少 A 的余额，一条增加 B 的余额。只有两条修改都顺利完成后，才执行 COMMIT 提交。提交之后，这两步修改才一起成为数据库中的正式结果。换句话说，事务像一个“打包提交”的机制：扣款和入账不是分别对外生效，而是被放在同一个事务边界内，要么一起成功，要么一起不生效。"
+          },
+          {
+            "id": "block-3",
+            "type": "element_ref",
+            "title": "图示：COMMIT 与 ROLLBACK 两条路径",
+            "citations": [],
+            "element_id": "image-transfer-flow"
+          },
+          {
+            "id": "block-4",
+            "type": "text",
+            "title": "失败就回滚，应用层还要兜底",
+            "citations": [],
+            "content": "如果扣款后、入账前发生错误，就执行 ROLLBACK。回滚会撤销本事务中尚未提交的修改，让 A 和 B 的余额回到转账前的状态，避免出现“A 扣了钱、B 没收到”的中间结果。除了数据库事务本身，应用层仍然要检查 A 的余额是否充足、捕获执行过程中的错误，并确保每个事务都以 COMMIT 或 ROLLBACK 正确结束。事务负责保证提交与回滚的原子性，业务校验和错误处理则负责让整个转账流程更可靠。"
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "image-transfer-flow",
+            "type": "image",
+            "title": "转账事务的提交与回滚路径",
+            "purpose": "直观展示 A 向 B 转账时扣款、入账、COMMIT 和 ROLLBACK 的关系",
+            "instruction": "创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。",
+            "style": "清晰的教育型矢量示意图",
+            "aspect_ratio": "4:3",
+            "source_unit_id": "lecture_section-2",
+            "source_outline_unit_id": "section-2",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "source_chunk_ids": []
+      },
+      {
+        "id": "lecture_section-3",
+        "title": "提交、回滚与事务边界",
+        "summary": "本节说明事务从 BEGIN 到 COMMIT 或 ROLLBACK 的生命周期，并用转账场景解释为什么事务边界必须覆盖完整业务操作，以及异常回滚和长事务风险。",
+        "outline_unit_id": "section-3",
+        "order": 3,
+        "learning_goal": "说明事务从开始到结束的生命周期，以及为什么事务边界要覆盖完整业务操作。",
+        "blocks": [
+          {
+            "id": "lecture_section-3-text-1",
+            "type": "text",
+            "title": "从 BEGIN 到 COMMIT 或 ROLLBACK：事务的生命周期",
+            "citations": [],
+            "content": "可以把事务理解为一组“要么全部生效、要么全部不生效”的数据库操作。事务通常从 BEGIN 开始，这段时间里对数据做的修改先处在未提交状态；随后以 COMMIT 或 ROLLBACK 结束。COMMIT 表示提交，把本事务中的修改确认为最终结果；ROLLBACK 表示回滚，撤销本事务中尚未提交的修改。对初学者来说，关键不是记住命令本身，而是理解一条清晰边界：边界内的操作应被视为一个整体，不能只让其中一部分悄悄成为最终数据。"
+          },
+          {
+            "id": "lecture_section-3-image-ref",
+            "type": "element_ref",
+            "title": "事务生命周期流程图",
+            "citations": [],
+            "element_id": "lecture_section-3-image"
+          },
+          {
+            "id": "lecture_section-3-text-2",
+            "type": "text",
+            "title": "事务边界要覆盖完整业务操作",
+            "citations": [],
+            "content": "事务边界的作用，是把一个完整业务动作包在同一个事务里。以转账为例，业务步骤包括从 A 账户扣款和向 B 账户入账，这两步必须一起成功或一起失败。如果扣款后过早 COMMIT，系统就把“A 已扣款”当成最终结果；之后入账失败时，再想回滚也已经来不及，因为提交后的修改不再属于当前未提交事务。正确做法是让 BEGIN 覆盖扣款和入账两个步骤：两步都成功后再 COMMIT；任何一步出错就 ROLLBACK，让 A 的扣款也不生效，从而避免保存一半的数据。"
+          },
+          {
+            "id": "lecture_section-3-text-3",
+            "type": "text",
+            "title": "异常回滚与长事务风险",
+            "citations": [],
+            "content": "事务边界还需要考虑异常情况。连接断开、会话异常或数据库主动终止事务时，未提交的修改可能被自动回滚，因此应用层不能假设“执行过就一定成功”，而要检查报错并决定是否重试。另一个常见问题是长事务：如果事务中等待用户输入、等待网络响应或进行很久的交互，就会长时间占用资源并增加冲突概率。更安全的做法是尽量缩短事务，把等待交互放在事务之外，让 COMMIT 或 ROLLBACK 对应一段完整而紧凑的业务操作。"
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "lecture_section-3-image",
+            "type": "image",
+            "title": "事务生命周期流程图",
+            "purpose": "用状态流程图展示 BEGIN → 修改数据 → COMMIT/ROLLBACK 的事务生命周期，帮助初学者理解提交与回滚分别发生在事务的哪个位置。",
+            "instruction": "生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。",
+            "style": "clean educational flat vector diagram",
+            "aspect_ratio": "16:9",
+            "source_unit_id": "lecture_section-3",
+            "source_outline_unit_id": "section-3",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "source_chunk_ids": []
+      },
+      {
+        "id": "lecture_section-4",
+        "title": "初学要点与常见误区",
+        "summary": "本节总结事务入门最应掌握的原则：先理解原子性与一致性，正确设置事务边界，避免把事务当成业务校验的替代品，并通过回滚测试确认失败时不会留下半完成数据。",
+        "outline_unit_id": "section-4",
+        "order": 4,
+        "learning_goal": "总结事务入门应掌握的原则，并提醒初学者避免常见误区。",
+        "blocks": [
+          {
+            "id": "lecture_section-4-block-1",
+            "type": "text",
+            "title": "先抓住两个根基：原子性与一致性",
+            "citations": [],
+            "content": "学习事务时，最先要抓住的是原子性和一致性。原子性可以理解为“全做或全不做”：以转账为例，从 A 账户扣 100 元、向 B 账户加 100 元，这两个写操作应被视为一个整体；如果中途失败，就不能留下“A 已扣款但 B 未到账”的半完成状态。一致性则强调业务规则和数据库约束不能被破坏，例如扣款后余额不能为负、账户记录必须符合约束、转账前后总额应保持合理。事务提供的是一组操作的成功或失败边界，但它并不自动理解你的业务规则，因此余额校验、输入校验和数据库约束仍然需要正确实现。"
+          },
+          {
+            "id": "lecture_section-4-block-2",
+            "type": "text",
+            "title": "常见误区：把事务当成万能保护伞",
+            "citations": [],
+            "content": "初学者常见的误区，是以为“只要包了事务就不会出错”。实际上，事务不能替代余额检查、参数校验、权限判断和数据库约束；如果业务检查写错，事务只会忠实地提交或回滚这些错误结果。另一个常见问题是忽略自动提交模式：在自动提交开启时，单条语句可能被自动提交，多语句业务操作如果没有显式控制事务，就可能出现只完成一部分的情况。入门阶段还应先建立正确的事务边界，把需要一起成功或一起失败的操作放进同一事务；并发事务带来的隔离级别与锁问题可以后续深入，但不应在还没理清边界时就盲目优化。"
+          },
+          {
+            "id": "lecture_section-4-element-ref-1",
+            "type": "element_ref",
+            "title": "正确事务边界与常见错误边界对照图",
+            "citations": [],
+            "element_id": "lecture_section-4-image-1"
+          },
+          {
+            "id": "lecture_section-4-block-3",
+            "type": "text",
+            "title": "用错误处理和测试确认回滚路径",
+            "citations": [],
+            "content": "真正可靠的事务入门，不止是写出 BEGIN、COMMIT 和 ROLLBACK，还要验证失败路径。实践中应显式控制多语句业务操作的事务边界，在捕获异常时执行回滚，并记录足够的日志，方便判断失败发生在哪一步。更重要的是通过测试主动制造失败，例如让第二条更新语句报错，确认转账失败后 A 的扣款没有留下、B 的入账也没有发生。这样你检查的就不只是“代码看起来正确”，而是失败时确实不会留下半完成数据，也就真正掌握了事务入门最核心的安全意识。"
+          }
+        ],
+        "required_elements": [
+          {
+            "element_id": "lecture_section-4-image-1",
+            "type": "image",
+            "title": "正确事务边界 vs 常见错误边界对照图",
+            "purpose": "用对照方式帮助初学者理解转账事务中哪些操作应放入同一事务边界，以及哪些常见做法会导致半完成数据。",
+            "instruction": "生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。",
+            "style": "简洁扁平化教学示意图，白底，清晰标签，轻量警示色",
+            "aspect_ratio": "16:9",
+            "source_unit_id": "lecture_section-4",
+            "source_outline_unit_id": "section-4",
+            "source_chunk_ids": [],
+            "priority": "high"
+          }
+        ],
+        "source_chunk_ids": []
+      }
+    ]
+  },
+  "partial_render_model": {
+    "render_type": "lecture_page",
+    "title": "数据库事务入门：用转账理解“要么全做，要么全不做”",
+    "objectives": [
+      "解释事务是什么，以及为什么缺少事务可能导致“只保存一半数据”的问题。",
+      "用转账示例说明事务中扣款与入账必须一起成功或一起回滚。",
+      "描述 BEGIN、COMMIT、ROLLBACK 的基本作用与事务边界。",
+      "了解原子性和一致性的入门含义，并识别常见事务使用误区。"
+    ],
+    "sections": [
+      {
+        "id": "lecture_section-1",
+        "title": "为什么需要事务：从“保存一半”说起",
+        "render_blocks": [
+          {
+            "id": "block-1",
+            "type": "text",
+            "title": "一个看似简单的转账，可能只做了一半",
+            "content": "设想你写一个转账程序：先从 A 账户扣 100 元，再给 B 账户加 100 元。如果程序在两条写操作之间崩溃、网络断开或数据库连接超时，第一条可能已经执行，第二条却没有执行，账面上就会出现 A 少了 100 元而 B 没有收到的情况。没有事务时，数据库并不天然知道这两条语句属于同一个业务动作，中途失败就可能留下“保存一半”的数据状态。这种半完成状态往往比彻底失败更难排查，因为系统看起来还在运行，但数据已经不一致。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "block-2",
+            "type": "text",
+            "title": "事务：把多条操作打包成一个整体",
+            "content": "事务可以理解为数据库层面的一个逻辑工作单元：把多条写操作打包，声明它们要么全部成功提交，要么全部不生效。对初学者先抓住原子性直觉——不要在失败后留下半完成状态。事务结束时通常只有两种结果：COMMIT 使本次事务中的修改持久化；ROLLBACK 撤销本次事务中尚未提交的修改。数据库通过这个边界，让应用能够把一组相关操作当作一个整体来管理，而不是让每条语句各自为战。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "img-transaction-packaging",
+            "type": "image",
+            "title": "事务打包与结果对比示意图",
+            "content": "事务打包与结果对比示意图",
+            "asset_url": "/api/assets/img-transaction-packaging_a1/download",
+            "metadata": {
+              "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+              "width": 1024,
+              "height": 576,
+              "format": "png",
+              "provider": "apimart",
+              "model": "gpt-image-2",
+              "resolution": "1k",
+              "aspect_ratio": "16:9",
+              "size": "16:9",
+              "task_id": "task_01M8XMQXM4V7QX7VK4JTBBN37K",
+              "response_mode": "task",
+              "retry_count": 0,
+              "description": "生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.",
+              "element_request_id": "img-transaction-packaging"
+            }
+          },
+          {
+            "id": "block-3",
+            "type": "text",
+            "title": "回到转账例子：事务如何避免数据不一致",
+            "content": "继续看转账：如果扣款成功但入账失败，事务可以让整个操作回滚，A 的余额恢复到操作前，B 也不会收到一笔不完整的入账；如果两步都成功，再统一提交，数据才进入新的稳定状态。典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。事务不是自动修复所有业务错误，而是给应用一个明确的“全部提交或全部撤销”的边界；应用仍需要捕获异常、结束事务并向用户给出提示。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "lecture_section-2",
+        "title": "转账示例：扣款与入账必须一起完成",
+        "render_blocks": [
+          {
+            "id": "block-1",
+            "type": "text",
+            "title": "转账场景：两个账户必须同步变化",
+            "content": "假设账户 A 有 1000 元，账户 B 有 200 元。现在 A 要向 B 转账 100 元，这个业务看起来只有一句话，但在数据库里至少包含两个修改：A 的余额减少 100 元，变成 900 元；B 的余额增加 100 元，变成 300 元。问题在于，这两步必须被视为一个整体。如果系统只完成了 A 的扣款，却在给 B 入账前发生错误，那么 A 少了 100 元，B 却没有收到，账户总余额和业务记录就会不一致。事务要解决的就是这种“不能只做一半”的问题。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "block-2",
+            "type": "text",
+            "title": "用事务把扣款和入账包在一起",
+            "content": "在 SQL 中，可以先用 BEGIN 或 START TRANSACTION 开始一个事务，然后执行两条 UPDATE：一条减少 A 的余额，一条增加 B 的余额。只有两条修改都顺利完成后，才执行 COMMIT 提交。提交之后，这两步修改才一起成为数据库中的正式结果。换句话说，事务像一个“打包提交”的机制：扣款和入账不是分别对外生效，而是被放在同一个事务边界内，要么一起成功，要么一起不生效。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "image-transfer-flow",
+            "type": "image",
+            "title": "转账事务的提交与回滚路径",
+            "content": "转账事务的提交与回滚路径",
+            "asset_url": "/api/assets/image-transfer-flow_a1/download",
+            "metadata": {
+              "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3.",
+              "width": 1024,
+              "height": 576,
+              "format": "png",
+              "provider": "apimart",
+              "model": "gpt-image-2",
+              "resolution": "1k",
+              "aspect_ratio": "4:3",
+              "size": "4:3",
+              "task_id": "task_01M8XMQS9J0JEWB9F8YS5CWD9X",
+              "response_mode": "task",
+              "retry_count": 0,
+              "description": "创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.",
+              "element_request_id": "image-transfer-flow"
+            }
+          },
+          {
+            "id": "block-4",
+            "type": "text",
+            "title": "失败就回滚，应用层还要兜底",
+            "content": "如果扣款后、入账前发生错误，就执行 ROLLBACK。回滚会撤销本事务中尚未提交的修改，让 A 和 B 的余额回到转账前的状态，避免出现“A 扣了钱、B 没收到”的中间结果。除了数据库事务本身，应用层仍然要检查 A 的余额是否充足、捕获执行过程中的错误，并确保每个事务都以 COMMIT 或 ROLLBACK 正确结束。事务负责保证提交与回滚的原子性，业务校验和错误处理则负责让整个转账流程更可靠。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "lecture_section-3",
+        "title": "提交、回滚与事务边界",
+        "render_blocks": [
+          {
+            "id": "lecture_section-3-text-1",
+            "type": "text",
+            "title": "从 BEGIN 到 COMMIT 或 ROLLBACK：事务的生命周期",
+            "content": "可以把事务理解为一组“要么全部生效、要么全部不生效”的数据库操作。事务通常从 BEGIN 开始，这段时间里对数据做的修改先处在未提交状态；随后以 COMMIT 或 ROLLBACK 结束。COMMIT 表示提交，把本事务中的修改确认为最终结果；ROLLBACK 表示回滚，撤销本事务中尚未提交的修改。对初学者来说，关键不是记住命令本身，而是理解一条清晰边界：边界内的操作应被视为一个整体，不能只让其中一部分悄悄成为最终数据。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "lecture_section-3-image",
+            "type": "image",
+            "title": "事务生命周期流程图",
+            "content": "事务生命周期流程图",
+            "asset_url": "/api/assets/lecture_section-3-image_a1/download",
+            "metadata": {
+              "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+              "width": 1024,
+              "height": 576,
+              "format": "png",
+              "provider": "apimart",
+              "model": "gpt-image-2",
+              "resolution": "1k",
+              "aspect_ratio": "16:9",
+              "size": "16:9",
+              "task_id": "task_01M8XMQVCKWN0C8VWGE6NFCVV6",
+              "response_mode": "task",
+              "retry_count": 0,
+              "description": "生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.",
+              "element_request_id": "lecture_section-3-image"
+            }
+          },
+          {
+            "id": "lecture_section-3-text-2",
+            "type": "text",
+            "title": "事务边界要覆盖完整业务操作",
+            "content": "事务边界的作用，是把一个完整业务动作包在同一个事务里。以转账为例，业务步骤包括从 A 账户扣款和向 B 账户入账，这两步必须一起成功或一起失败。如果扣款后过早 COMMIT，系统就把“A 已扣款”当成最终结果；之后入账失败时，再想回滚也已经来不及，因为提交后的修改不再属于当前未提交事务。正确做法是让 BEGIN 覆盖扣款和入账两个步骤：两步都成功后再 COMMIT；任何一步出错就 ROLLBACK，让 A 的扣款也不生效，从而避免保存一半的数据。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "lecture_section-3-text-3",
+            "type": "text",
+            "title": "异常回滚与长事务风险",
+            "content": "事务边界还需要考虑异常情况。连接断开、会话异常或数据库主动终止事务时，未提交的修改可能被自动回滚，因此应用层不能假设“执行过就一定成功”，而要检查报错并决定是否重试。另一个常见问题是长事务：如果事务中等待用户输入、等待网络响应或进行很久的交互，就会长时间占用资源并增加冲突概率。更安全的做法是尽量缩短事务，把等待交互放在事务之外，让 COMMIT 或 ROLLBACK 对应一段完整而紧凑的业务操作。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "lecture_section-4",
+        "title": "初学要点与常见误区",
+        "render_blocks": [
+          {
+            "id": "lecture_section-4-block-1",
+            "type": "text",
+            "title": "先抓住两个根基：原子性与一致性",
+            "content": "学习事务时，最先要抓住的是原子性和一致性。原子性可以理解为“全做或全不做”：以转账为例，从 A 账户扣 100 元、向 B 账户加 100 元，这两个写操作应被视为一个整体；如果中途失败，就不能留下“A 已扣款但 B 未到账”的半完成状态。一致性则强调业务规则和数据库约束不能被破坏，例如扣款后余额不能为负、账户记录必须符合约束、转账前后总额应保持合理。事务提供的是一组操作的成功或失败边界，但它并不自动理解你的业务规则，因此余额校验、输入校验和数据库约束仍然需要正确实现。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "lecture_section-4-block-2",
+            "type": "text",
+            "title": "常见误区：把事务当成万能保护伞",
+            "content": "初学者常见的误区，是以为“只要包了事务就不会出错”。实际上，事务不能替代余额检查、参数校验、权限判断和数据库约束；如果业务检查写错，事务只会忠实地提交或回滚这些错误结果。另一个常见问题是忽略自动提交模式：在自动提交开启时，单条语句可能被自动提交，多语句业务操作如果没有显式控制事务，就可能出现只完成一部分的情况。入门阶段还应先建立正确的事务边界，把需要一起成功或一起失败的操作放进同一事务；并发事务带来的隔离级别与锁问题可以后续深入，但不应在还没理清边界时就盲目优化。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "lecture_section-4-image-1",
+            "type": "image",
+            "title": "正确事务边界 vs 常见错误边界对照图",
+            "content": "正确事务边界 vs 常见错误边界对照图",
+            "asset_url": "/api/assets/lecture_section-4-image-1_a1/download",
+            "metadata": {
+              "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+              "width": 1024,
+              "height": 576,
+              "format": "png",
+              "provider": "apimart",
+              "model": "gpt-image-2",
+              "resolution": "1k",
+              "aspect_ratio": "16:9",
+              "size": "16:9",
+              "task_id": "task_01M8XMRYX2SV9Z80PMRWC5RZE3",
+              "response_mode": "task",
+              "retry_count": 0,
+              "description": "生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.",
+              "element_request_id": "lecture_section-4-image-1"
+            }
+          },
+          {
+            "id": "lecture_section-4-block-3",
+            "type": "text",
+            "title": "用错误处理和测试确认回滚路径",
+            "content": "真正可靠的事务入门，不止是写出 BEGIN、COMMIT 和 ROLLBACK，还要验证失败路径。实践中应显式控制多语句业务操作的事务边界，在捕获异常时执行回滚，并记录足够的日志，方便判断失败发生在哪一步。更重要的是通过测试主动制造失败，例如让第二条更新语句报错，确认转账失败后 A 的扣款没有留下、B 的入账也没有发生。这样你检查的就不只是“代码看起来正确”，而是失败时确实不会留下半完成数据，也就真正掌握了事务入门最核心的安全意识。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          }
+        ]
+      }
+    ],
+    "printable_model": {
+      "title": "数据库事务入门：用转账理解“要么全做，要么全不做”",
+      "section_count": 4,
+      "objectives": [
+        "解释事务是什么，以及为什么缺少事务可能导致“只保存一半数据”的问题。",
+        "用转账示例说明事务中扣款与入账必须一起成功或一起回滚。",
+        "描述 BEGIN、COMMIT、ROLLBACK 的基本作用与事务边界。",
+        "了解原子性和一致性的入门含义，并识别常见事务使用误区。"
+      ],
+      "sections": [
+        {
+          "id": "lecture_section-1",
+          "title": "为什么需要事务：从“保存一半”说起",
+          "block_count": 4
+        },
+        {
+          "id": "lecture_section-2",
+          "title": "转账示例：扣款与入账必须一起完成",
+          "block_count": 4
+        },
+        {
+          "id": "lecture_section-3",
+          "title": "提交、回滚与事务边界",
+          "block_count": 4
+        },
+        {
+          "id": "lecture_section-4",
+          "title": "初学要点与常见误区",
+          "block_count": 4
+        }
+      ]
+    }
+  },
+  "render_model": {
+    "render_type": "lecture_page",
+    "title": "数据库事务入门：用转账理解“要么全做，要么全不做”",
+    "objectives": [
+      "解释事务是什么，以及为什么缺少事务可能导致“只保存一半数据”的问题。",
+      "用转账示例说明事务中扣款与入账必须一起成功或一起回滚。",
+      "描述 BEGIN、COMMIT、ROLLBACK 的基本作用与事务边界。",
+      "了解原子性和一致性的入门含义，并识别常见事务使用误区。"
+    ],
+    "sections": [
+      {
+        "id": "lecture_section-1",
+        "title": "为什么需要事务：从“保存一半”说起",
+        "render_blocks": [
+          {
+            "id": "block-1",
+            "type": "text",
+            "title": "一个看似简单的转账，可能只做了一半",
+            "content": "设想你写一个转账程序：先从 A 账户扣 100 元，再给 B 账户加 100 元。如果程序在两条写操作之间崩溃、网络断开或数据库连接超时，第一条可能已经执行，第二条却没有执行，账面上就会出现 A 少了 100 元而 B 没有收到的情况。没有事务时，数据库并不天然知道这两条语句属于同一个业务动作，中途失败就可能留下“保存一半”的数据状态。这种半完成状态往往比彻底失败更难排查，因为系统看起来还在运行，但数据已经不一致。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "block-2",
+            "type": "text",
+            "title": "事务：把多条操作打包成一个整体",
+            "content": "事务可以理解为数据库层面的一个逻辑工作单元：把多条写操作打包，声明它们要么全部成功提交，要么全部不生效。对初学者先抓住原子性直觉——不要在失败后留下半完成状态。事务结束时通常只有两种结果：COMMIT 使本次事务中的修改持久化；ROLLBACK 撤销本次事务中尚未提交的修改。数据库通过这个边界，让应用能够把一组相关操作当作一个整体来管理，而不是让每条语句各自为战。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "img-transaction-packaging",
+            "type": "image",
+            "title": "事务打包与结果对比示意图",
+            "content": "事务打包与结果对比示意图",
+            "asset_url": "/api/assets/img-transaction-packaging_a1/download",
+            "metadata": {
+              "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+              "width": 1024,
+              "height": 576,
+              "format": "png",
+              "provider": "apimart",
+              "model": "gpt-image-2",
+              "resolution": "1k",
+              "aspect_ratio": "16:9",
+              "size": "16:9",
+              "task_id": "task_01M8XMQXM4V7QX7VK4JTBBN37K",
+              "response_mode": "task",
+              "retry_count": 0,
+              "description": "生成一个可嵌入讲义正文的局部概念插图资产，主题为“多条写操作被打包成一个事务整体”。画面中心用一条醒目的“事务边界”框包住三个顺序步骤：①从 A 账户扣款 100 元，②向 B 账户入账 100 元，③提交或回滚；框内用箭头连成一条清晰流程。左侧或下方用小型对比展示“失败时：扣款已执行、入账未执行”的半完成状态，右侧用两条结果分支展示“全部提交 → 数据一致”和“失败则整体撤销 → 回到操作前”。关键标签使用简短词语，如“事务开始”“扣款”“入账”“COMMIT”“ROLLBACK”“失败则整体撤销”。视觉风格为简洁现代的教学型矢量示意图，浅色背景、有限配色、清晰箭头和局部高亮；重点强调“打包成一个整体”和失败后不留下半完成数据，避免复杂写实细节与装饰性背景。禁止出现完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现事务打包与结果对比的视觉核心。. unit title: 为什么需要事务：从“保存一半”说起 | core message: 事务把多个数据库操作打包成一个不可分割的工作单元，避免只完成其中一部分。 | key points: 没有事务时，多条写操作可能在中途因程序异常、断电或网络中断而只完成一部分。; 事务是数据库层面的逻辑工作单元，强调“要么全部成功，要么全部不生效”。; 入门阶段先抓住原子性直觉：不要留下半完成的数据状态。; 典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。. style: 简洁现代教学型矢量示意图. Make the visual directly support the adjacent teaching text.",
+              "element_request_id": "img-transaction-packaging"
+            }
+          },
+          {
+            "id": "block-3",
+            "type": "text",
+            "title": "回到转账例子：事务如何避免数据不一致",
+            "content": "继续看转账：如果扣款成功但入账失败，事务可以让整个操作回滚，A 的余额恢复到操作前，B 也不会收到一笔不完整的入账；如果两步都成功，再统一提交，数据才进入新的稳定状态。典型风险包括扣款成功但入账失败、更新一半后报错、异常时未正确结束事务。事务不是自动修复所有业务错误，而是给应用一个明确的“全部提交或全部撤销”的边界；应用仍需要捕获异常、结束事务并向用户给出提示。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "lecture_section-2",
+        "title": "转账示例：扣款与入账必须一起完成",
+        "render_blocks": [
+          {
+            "id": "block-1",
+            "type": "text",
+            "title": "转账场景：两个账户必须同步变化",
+            "content": "假设账户 A 有 1000 元，账户 B 有 200 元。现在 A 要向 B 转账 100 元，这个业务看起来只有一句话，但在数据库里至少包含两个修改：A 的余额减少 100 元，变成 900 元；B 的余额增加 100 元，变成 300 元。问题在于，这两步必须被视为一个整体。如果系统只完成了 A 的扣款，却在给 B 入账前发生错误，那么 A 少了 100 元，B 却没有收到，账户总余额和业务记录就会不一致。事务要解决的就是这种“不能只做一半”的问题。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "block-2",
+            "type": "text",
+            "title": "用事务把扣款和入账包在一起",
+            "content": "在 SQL 中，可以先用 BEGIN 或 START TRANSACTION 开始一个事务，然后执行两条 UPDATE：一条减少 A 的余额，一条增加 B 的余额。只有两条修改都顺利完成后，才执行 COMMIT 提交。提交之后，这两步修改才一起成为数据库中的正式结果。换句话说，事务像一个“打包提交”的机制：扣款和入账不是分别对外生效，而是被放在同一个事务边界内，要么一起成功，要么一起不生效。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "image-transfer-flow",
+            "type": "image",
+            "title": "转账事务的提交与回滚路径",
+            "content": "转账事务的提交与回滚路径",
+            "asset_url": "/api/assets/image-transfer-flow_a1/download",
+            "metadata": {
+              "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.. Aspect ratio 4:3.",
+              "width": 1024,
+              "height": 576,
+              "format": "png",
+              "provider": "apimart",
+              "model": "gpt-image-2",
+              "resolution": "1k",
+              "aspect_ratio": "4:3",
+              "size": "4:3",
+              "task_id": "task_01M8XMQS9J0JEWB9F8YS5CWD9X",
+              "response_mode": "task",
+              "retry_count": 0,
+              "description": "创建一个用于嵌入讲义正文的局部概念插图，而不是完整页面或幻灯片。画面核心是 A、B 两个账户卡片与中间的转账事务框：左侧 A 账户显示“余额 1000 元 → 900 元（扣款 100）”，右侧 B 账户显示“余额 200 元 → 300 元（入账 100）”；事务框内用两步流程标出“1 扣款”和“2 入账”，并用一条绿色箭头指向“COMMIT：两步一起生效”，用一条橙色虚线箭头指向“ROLLBACK：任一步失败，退回原余额”。加入简洁标签、箭头、前后余额对比，强调原子性和一致性。视觉风格为清晰的教育型矢量示意图，浅色背景，有限配色，适合初学者阅读。避免装饰性人物、复杂背景、密集文字。明确不要完整演示幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只画转账事务流程与提交/回滚路径这一视觉核心。. unit title: 转账示例：扣款与入账必须一起完成 | core message: 转账需要扣款与入账两步同时成功；事务保证这两步一起提交，任一步失败就一起回滚。 | key points: 场景：A 向 B 转账 100 元，需要 A 的余额减少 100，B 的余额增加 100。; 如果只执行扣款后失败，账户总余额和业务数据会不一致。; 事务中可用 BEGIN 或 START TRANSACTION 开始，用 UPDATE 修改数据，用 COMMIT 提交。; 任一步失败时执行 ROLLBACK，撤销本事务中尚未提交的修改。. style: 清晰的教育型矢量示意图. Make the visual directly support the adjacent teaching text.",
+              "element_request_id": "image-transfer-flow"
+            }
+          },
+          {
+            "id": "block-4",
+            "type": "text",
+            "title": "失败就回滚，应用层还要兜底",
+            "content": "如果扣款后、入账前发生错误，就执行 ROLLBACK。回滚会撤销本事务中尚未提交的修改，让 A 和 B 的余额回到转账前的状态，避免出现“A 扣了钱、B 没收到”的中间结果。除了数据库事务本身，应用层仍然要检查 A 的余额是否充足、捕获执行过程中的错误，并确保每个事务都以 COMMIT 或 ROLLBACK 正确结束。事务负责保证提交与回滚的原子性，业务校验和错误处理则负责让整个转账流程更可靠。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "lecture_section-3",
+        "title": "提交、回滚与事务边界",
+        "render_blocks": [
+          {
+            "id": "lecture_section-3-text-1",
+            "type": "text",
+            "title": "从 BEGIN 到 COMMIT 或 ROLLBACK：事务的生命周期",
+            "content": "可以把事务理解为一组“要么全部生效、要么全部不生效”的数据库操作。事务通常从 BEGIN 开始，这段时间里对数据做的修改先处在未提交状态；随后以 COMMIT 或 ROLLBACK 结束。COMMIT 表示提交，把本事务中的修改确认为最终结果；ROLLBACK 表示回滚，撤销本事务中尚未提交的修改。对初学者来说，关键不是记住命令本身，而是理解一条清晰边界：边界内的操作应被视为一个整体，不能只让其中一部分悄悄成为最终数据。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "lecture_section-3-image",
+            "type": "image",
+            "title": "事务生命周期流程图",
+            "content": "事务生命周期流程图",
+            "asset_url": "/api/assets/lecture_section-3-image_a1/download",
+            "metadata": {
+              "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+              "width": 1024,
+              "height": 576,
+              "format": "png",
+              "provider": "apimart",
+              "model": "gpt-image-2",
+              "resolution": "1k",
+              "aspect_ratio": "16:9",
+              "size": "16:9",
+              "task_id": "task_01M8XMQVCKWN0C8VWGE6NFCVV6",
+              "response_mode": "task",
+              "retry_count": 0,
+              "description": "生成一个用于讲义内嵌的本地插图资产，而不是完整页面或幻灯片。画面主体是一条简洁的事务生命周期流程图：从左到右依次为 BEGIN、修改数据、分支到 COMMIT 与 ROLLBACK；COMMIT 分支用绿色确认图标表示修改成为最终结果，ROLLBACK 分支用橙色撤销箭头表示撤销未提交修改。采用干净的教育类扁平矢量风格，重点强调“一个事务边界内的一组操作”，关键标签只保留 BEGIN、修改数据、COMMIT、ROLLBACK，避免大段说明文字。不要完整幻灯片、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字排版或页面式教学设计；只呈现流程图核心视觉，使其直接支持上文对事务生命周期的解释。. unit title: 提交、回滚与事务边界 | core message: 清楚的事务边界能让 COMMIT 或 ROLLBACK 对应完整业务操作，避免未提交修改被误当成最终结果。 | key points: 事务通常从 BEGIN 开始，以 COMMIT 或 ROLLBACK 结束。; COMMIT 表示提交并使修改成为最终结果；ROLLBACK 表示撤销本事务未提交的修改。; 事务应覆盖完整的业务步骤，避免扣款后过早提交、入账却失败。; 连接或会话异常可能导致事务自动回滚，应用需要处理报错与重试。. style: clean educational flat vector diagram. Make the visual directly support the adjacent teaching text.",
+              "element_request_id": "lecture_section-3-image"
+            }
+          },
+          {
+            "id": "lecture_section-3-text-2",
+            "type": "text",
+            "title": "事务边界要覆盖完整业务操作",
+            "content": "事务边界的作用，是把一个完整业务动作包在同一个事务里。以转账为例，业务步骤包括从 A 账户扣款和向 B 账户入账，这两步必须一起成功或一起失败。如果扣款后过早 COMMIT，系统就把“A 已扣款”当成最终结果；之后入账失败时，再想回滚也已经来不及，因为提交后的修改不再属于当前未提交事务。正确做法是让 BEGIN 覆盖扣款和入账两个步骤：两步都成功后再 COMMIT；任何一步出错就 ROLLBACK，让 A 的扣款也不生效，从而避免保存一半的数据。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "lecture_section-3-text-3",
+            "type": "text",
+            "title": "异常回滚与长事务风险",
+            "content": "事务边界还需要考虑异常情况。连接断开、会话异常或数据库主动终止事务时，未提交的修改可能被自动回滚，因此应用层不能假设“执行过就一定成功”，而要检查报错并决定是否重试。另一个常见问题是长事务：如果事务中等待用户输入、等待网络响应或进行很久的交互，就会长时间占用资源并增加冲突概率。更安全的做法是尽量缩短事务，把等待交互放在事务之外，让 COMMIT 或 ROLLBACK 对应一段完整而紧凑的业务操作。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "lecture_section-4",
+        "title": "初学要点与常见误区",
+        "render_blocks": [
+          {
+            "id": "lecture_section-4-block-1",
+            "type": "text",
+            "title": "先抓住两个根基：原子性与一致性",
+            "content": "学习事务时，最先要抓住的是原子性和一致性。原子性可以理解为“全做或全不做”：以转账为例，从 A 账户扣 100 元、向 B 账户加 100 元，这两个写操作应被视为一个整体；如果中途失败，就不能留下“A 已扣款但 B 未到账”的半完成状态。一致性则强调业务规则和数据库约束不能被破坏，例如扣款后余额不能为负、账户记录必须符合约束、转账前后总额应保持合理。事务提供的是一组操作的成功或失败边界，但它并不自动理解你的业务规则，因此余额校验、输入校验和数据库约束仍然需要正确实现。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "lecture_section-4-block-2",
+            "type": "text",
+            "title": "常见误区：把事务当成万能保护伞",
+            "content": "初学者常见的误区，是以为“只要包了事务就不会出错”。实际上，事务不能替代余额检查、参数校验、权限判断和数据库约束；如果业务检查写错，事务只会忠实地提交或回滚这些错误结果。另一个常见问题是忽略自动提交模式：在自动提交开启时，单条语句可能被自动提交，多语句业务操作如果没有显式控制事务，就可能出现只完成一部分的情况。入门阶段还应先建立正确的事务边界，把需要一起成功或一起失败的操作放进同一事务；并发事务带来的隔离级别与锁问题可以后续深入，但不应在还没理清边界时就盲目优化。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          },
+          {
+            "id": "lecture_section-4-image-1",
+            "type": "image",
+            "title": "正确事务边界 vs 常见错误边界对照图",
+            "content": "正确事务边界 vs 常见错误边界对照图",
+            "asset_url": "/api/assets/lecture_section-4-image-1_a1/download",
+            "metadata": {
+              "prompt": "Create a low-density teaching illustration asset for a slide, not a full slide. The image will appear in a medium-sized right-side panel. Show one clear scene, object, metaphor, or simple action. Use realistic illustration, hand-drawn sketch, or clean educational illustration style. No title bar, no header, no footer, no slide border, no lecture card layout. No infographic. No flowchart. No architecture diagram. No mind map. No dense arrows. No multiple panels. No small text. Use at most 1-3 short labels only if necessary. The image must remain readable in a compact slide image area. Description: 生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.. Aspect ratio 16:9.",
+              "width": 1024,
+              "height": 576,
+              "format": "png",
+              "provider": "apimart",
+              "model": "gpt-image-2",
+              "resolution": "1k",
+              "aspect_ratio": "16:9",
+              "size": "16:9",
+              "task_id": "task_01M8XMRYX2SV9Z80PMRWC5RZE3",
+              "response_mode": "task",
+              "retry_count": 0,
+              "description": "生成一张可嵌入讲义正文的局部教学插图资产，不要做成完整页面或幻灯片。画面主体为左右对照图：左侧标注“正确事务边界”，用简洁流程表示“开始事务→检查余额与业务规则→A 扣款→B 入账→提交；任一步失败则回滚”，并用一个整体虚线框强调这些步骤属于同一事务；右侧标注“常见错误边界”，用短流程表示“A 扣款自动提交→B 入账失败→留下半完成数据”，并用醒目的断开符号或警示色标出问题。采用简洁扁平化教学示意图风格，白底、清晰中文标签、少量图标化账户与箭头，重点突出事务边界的整体性与失败回滚路径。避免全屏演示文稿、幻灯片标题、横幅、页脚、议程块、总结面板、大段文字堆砌和页面式教学设计；只呈现这张对照图的核心视觉内容。. unit title: 初学要点与常见误区 | core message: 事务入门先掌握原子性、一致性、提交/回滚和边界；隔离级别与性能优化可以后续深入。 | key points: ACID 中原子性对应“全做或全不做”，一致性对应业务规则和约束不被破坏。; 事务不能替代余额校验、输入校验和数据库约束，业务检查仍需要正确实现。; 自动提交模式下单条语句可能自动提交，多语句业务操作应显式控制事务。; 并发事务会引出隔离级别与锁问题，入门阶段先建立正确事务边界。. style: 简洁扁平化教学示意图，白底，清晰标签，轻量警示色. Make the visual directly support the adjacent teaching text.",
+              "element_request_id": "lecture_section-4-image-1"
+            }
+          },
+          {
+            "id": "lecture_section-4-block-3",
+            "type": "text",
+            "title": "用错误处理和测试确认回滚路径",
+            "content": "真正可靠的事务入门，不止是写出 BEGIN、COMMIT 和 ROLLBACK，还要验证失败路径。实践中应显式控制多语句业务操作的事务边界，在捕获异常时执行回滚，并记录足够的日志，方便判断失败发生在哪一步。更重要的是通过测试主动制造失败，例如让第二条更新语句报错，确认转账失败后 A 的扣款没有留下、B 的入账也没有发生。这样你检查的就不只是“代码看起来正确”，而是失败时确实不会留下半完成数据，也就真正掌握了事务入门最核心的安全意识。",
+            "asset_url": null,
+            "metadata": {
+              "citations": []
+            }
+          }
+        ]
+      }
+    ],
+    "printable_model": {
+      "title": "数据库事务入门：用转账理解“要么全做，要么全不做”",
+      "section_count": 4,
+      "objectives": [
+        "解释事务是什么，以及为什么缺少事务可能导致“只保存一半数据”的问题。",
+        "用转账示例说明事务中扣款与入账必须一起成功或一起回滚。",
+        "描述 BEGIN、COMMIT、ROLLBACK 的基本作用与事务边界。",
+        "了解原子性和一致性的入门含义，并识别常见事务使用误区。"
+      ],
+      "sections": [
+        {
+          "id": "lecture_section-1",
+          "title": "为什么需要事务：从“保存一半”说起",
+          "block_count": 4
+        },
+        {
+          "id": "lecture_section-2",
+          "title": "转账示例：扣款与入账必须一起完成",
+          "block_count": 4
+        },
+        {
+          "id": "lecture_section-3",
+          "title": "提交、回滚与事务边界",
+          "block_count": 4
+        },
+        {
+          "id": "lecture_section-4",
+          "title": "初学要点与常见误区",
+          "block_count": 4
+        }
+      ]
+    }
+  },
+  "outline_validation_report": {
+    "issues": []
+  },
+  "content_validation_report": {
+    "issues": []
+  },
+  "retry_counts": {},
+  "task_errors": [],
+  "status": "completed",
+  "current_node": "finalize_task",
+  "progress": {
+    "stage": "completed",
+    "percent": 100,
+    "execution_attempt": 1,
+    "current_node": "finalize_task",
+    "total_units": 4,
+    "completed_units": 4,
+    "failed_units": 0,
+    "active_unit_ids": [],
+    "target_units": 4,
+    "processed_target_units": 4,
+    "resource_summary": {},
+    "total_resources": null,
+    "completed_resources": null
+  },
+  "stream_events": [
+    {
+      "event_id": "event_7d79acc73e08",
+      "task_id": "task_c50e2017f177",
+      "type": "task_started",
+      "unit_id": null,
+      "payload": {
+        "topic": "数据库事务入门"
+      },
+      "created_at": "2026-12-03T09:45:27.723193+00:00"
+    },
+    {
+      "event_id": "event_b202c9cd4d98",
+      "task_id": "task_c50e2017f177",
+      "type": "outline_ready",
+      "unit_id": null,
+      "payload": {
+        "outline_id": "outline-lecture-db-transactions-intro",
+        "unit_count": 4,
+        "source": "llm"
+      },
+      "created_at": "2026-12-03T09:45:45.079427+00:00"
+    },
+    {
+      "event_id": "event_ead60fdff329",
+      "task_id": "task_c50e2017f177",
+      "type": "unit_started",
+      "unit_id": "section-3",
+      "payload": {},
+      "created_at": "2026-12-03T09:45:45.171026+00:00"
+    },
+    {
+      "event_id": "event_875e59598d90",
+      "task_id": "task_c50e2017f177",
+      "type": "unit_render_ready",
+      "unit_id": "section-3",
+      "payload": {
+        "status": "completed",
+        "order": 3,
+        "errors": []
+      },
+      "created_at": "2026-12-03T09:46:22.090747+00:00"
+    },
+    {
+      "event_id": "event_5545696990f6",
+      "task_id": "task_c50e2017f177",
+      "type": "unit_started",
+      "unit_id": "section-2",
+      "payload": {},
+      "created_at": "2026-12-03T09:45:45.168459+00:00"
+    },
+    {
+      "event_id": "event_5f2297c385e3",
+      "task_id": "task_c50e2017f177",
+      "type": "unit_render_ready",
+      "unit_id": "section-2",
+      "payload": {
+        "status": "completed",
+        "order": 2,
+        "errors": []
+      },
+      "created_at": "2026-12-03T09:46:29.620370+00:00"
+    },
+    {
+      "event_id": "event_7a87af15b32c",
+      "task_id": "task_c50e2017f177",
+      "type": "unit_started",
+      "unit_id": "section-1",
+      "payload": {},
+      "created_at": "2026-12-03T09:45:45.166932+00:00"
+    },
+    {
+      "event_id": "event_108e7fabcdf9",
+      "task_id": "task_c50e2017f177",
+      "type": "unit_render_ready",
+      "unit_id": "section-1",
+      "payload": {
+        "status": "completed",
+        "order": 1,
+        "errors": []
+      },
+      "created_at": "2026-12-03T09:46:53.731823+00:00"
+    },
+    {
+      "event_id": "event_baf0682a8b77",
+      "task_id": "task_c50e2017f177",
+      "type": "unit_started",
+      "unit_id": "section-4",
+      "payload": {},
+      "created_at": "2026-12-03T09:46:22.090948+00:00"
+    },
+    {
+      "event_id": "event_4ac16acc0729",
+      "task_id": "task_c50e2017f177",
+      "type": "unit_render_ready",
+      "unit_id": "section-4",
+      "payload": {
+        "status": "completed",
+        "order": 4,
+        "errors": []
+      },
+      "created_at": "2026-12-03T09:47:05.270264+00:00"
+    },
+    {
+      "event_id": "event_2ee90a3a071a",
+      "task_id": "task_c50e2017f177",
+      "type": "task_completed",
+      "unit_id": null,
+      "payload": {
+        "status": "completed",
+        "errors": []
+      },
+      "created_at": "2026-12-03T09:47:05.368459+00:00"
+    }
+  ],
+  "logs": [],
+  "metrics": [
+    {
+      "task_id": "task_c50e2017f177",
+      "node": "finalize_task",
+      "unit_id": null,
+      "provider": null,
+      "model": null,
+      "duration_ms": 55,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "retry_count": 0,
+      "fallback_used": false,
+      "fallback_reason": null,
+      "error_type": null,
+      "metadata": {
+        "status": "completed",
+        "stream_index": 8
+      }
+    }
+  ]
+}

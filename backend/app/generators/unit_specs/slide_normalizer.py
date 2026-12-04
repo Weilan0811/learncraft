@@ -16,10 +16,10 @@ from app.schemas.specs import (
     TITLE_MAX_CN,
     VISUAL_SUMMARY_SUMMARY_MAX_CN,
 )
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import UnitGenerationInput
 
 
-def normalize_slide_spec(spec: SlideSpecPage, unit: OutlineUnit, state: ContentGenerationState) -> SlideSpecPage:
+def normalize_slide_spec(spec: SlideSpecPage, unit: OutlineUnit, state: UnitGenerationInput) -> SlideSpecPage:
     layout = spec.layout
     if layout not in ("image_text", "visual_summary"):
         layout = choose_slide_layout(unit)
@@ -355,7 +355,7 @@ def _normalize_required_elements(
     spec: SlideSpecPage,
     layout: str,
     unit: OutlineUnit,
-    state: ContentGenerationState,
+    state: UnitGenerationInput,
     elements: list[SlideSpecElement],
 ) -> list[RequiredElementSpec]:
     visual_refs = [e for e in elements if e.type == "element_ref" and e.metadata.get("role") == "visual"]

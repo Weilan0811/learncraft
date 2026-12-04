@@ -1,0 +1,44 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "operation": {
+      "enum": [
+        "initial_generation",
+        "unit_retry",
+        "unit_regeneration",
+        "finalization_retry",
+        "resource_retry"
+      ],
+      "title": "Operation",
+      "type": "string"
+    },
+    "execution_attempt": {
+      "title": "Execution Attempt",
+      "type": "integer"
+    },
+    "target_unit_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Target Unit Ids",
+      "type": "array"
+    },
+    "status": {
+      "const": "accepted",
+      "default": "accepted",
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "task_id",
+    "operation",
+    "execution_attempt"
+  ],
+  "title": "UnitRecoveryResponse",
+  "type": "object"
+}

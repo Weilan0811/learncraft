@@ -20,6 +20,7 @@ const statusOptions: Array<{ value: TaskStatus; label: string }> = [
   { value: "running", label: "生成中" },
   { value: "completed", label: "已完成" },
   { value: "failed", label: "失败" },
+  { value: "partial_failed", label: "部分章节待重试" },
   { value: "interrupted", label: "已中断" }
 ];
 
@@ -36,6 +37,7 @@ const statusLabels: Record<TaskStatus, string> = {
   running: "生成中",
   completed: "已完成",
   failed: "失败",
+  partial_failed: "部分章节待重试",
   interrupted: "已中断"
 };
 

@@ -3,19 +3,19 @@ from app.generators.unit_specs.lecture_policy import enforce_single_lecture_imag
 from app.generators.unit_specs.slide_normalizer import normalize_slide_spec
 from app.schemas.outline import OutlineUnit
 from app.schemas.specs import InteractiveHtmlSectionSpec, LectureSection, SlideSpecPage
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import UnitGenerationInput
 from app.services.llm_service import get_llm_service
 
 
 def repair_unit_spec_with_llm(
-    state: ContentGenerationState,
+    state: UnitGenerationInput,
     unit: OutlineUnit,
     chunk_ids: list[str],
     validation_errors: list[str],
 ) -> LectureSection | SlideSpecPage | InteractiveHtmlSectionSpec:
-    schema = _schema_for_content_type(state.content_type)
-    unit_spec_id = _unit_spec_id_for_content_type(state.content_type, unit.id)
-    prompt = build_unit_spec_repair_prompt(state.content_type, state, unit, unit_spec_id, chunk_ids, validation_errors)
+    schema = _schema_for_content_type(state.context.request.content_type)
+    unit_spec_id = _unit_spec_id_for_content_type(state.context.request.content_type, unit.id)
+    prompt = build_unit_spec_repair_prompt(state.context.request.content_type, state, unit, unit_spec_id, chunk_ids, validation_errors)
     repaired = get_llm_service().generate_structured(prompt=prompt, schema=schema)
     if isinstance(repaired, LectureSection):
         return enforce_single_lecture_image(repaired, state, unit, chunk_ids)

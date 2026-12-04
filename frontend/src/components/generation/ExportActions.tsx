@@ -51,9 +51,13 @@ export function ExportActions() {
   const interactiveSessionId = useContentGenerationStore((state) => state.interactiveSessionId);
   const resourceUpdated = useContentGenerationStore((state) => state.resourceUpdated);
   const [pendingType, setPendingType] = useState<ExportType>();
+  const unitOperationPending = useContentGenerationStore((state) => state.unitOperationPending);
 
   if (!task || task.status === "queued" || task.status === "running" || (task.status !== "completed" && !preview)) {
     return null;
+  }
+  if (["lecture", "slide_deck", "interactive_html"].includes(task.content_type) && task.status !== "completed") {
+    return <span className="export-hint">章节完成并通过校验后可导出</span>;
   }
 
   const needsLearningSession = task.content_type === "interactive_html" && !interactiveSessionId;
@@ -91,7 +95,7 @@ export function ExportActions() {
           type="button"
           className="toolbar-button"
           title={option.type === "audio" && !audioReady ? "请先完成所有语音分段的重新生成。" : option.description}
-          disabled={loading || Boolean(pendingType) || (option.type === "audio" && !audioReady)}
+          disabled={loading || unitOperationPending || Boolean(pendingType) || (option.type === "audio" && !audioReady)}
           onClick={() => void handleExport(option.type)}
           key={option.type}
         >

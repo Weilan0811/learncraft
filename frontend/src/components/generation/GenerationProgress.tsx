@@ -26,7 +26,10 @@ const stageLabels: Record<string, string> = {
   rendering: "渲染预览",
   completed: "生成完成",
   failed: "生成失败",
-  interrupted: "任务已中断"
+  partial_failed: "部分章节待重试",
+  interrupted: "任务已中断",
+  retrying_resource: "重试素材",
+  restoring_content: "更新内容预览"
 };
 
 const eventLabels: Record<string, string> = {
@@ -40,6 +43,8 @@ const eventLabels: Record<string, string> = {
   direct_spec_ready: "内容结构完成",
   direct_render_ready: "预览渲染完成",
   task_completed: "任务完成",
+  task_partial_failed: "部分章节待重试",
+  unit_failed: "章节失败",
   task_failed: "任务失败"
 };
 
@@ -48,6 +53,7 @@ const statusMeta = {
   queued: { label: "排队中", icon: "clock" as const },
   running: { label: "生成中", icon: "clock" as const },
   completed: { label: "已完成", icon: "check" as const },
+  partial_failed: { label: "部分章节待重试", icon: "alert" as const },
   failed: { label: "生成失败", icon: "alert" as const },
   interrupted: { label: "已中断", icon: "alert" as const }
 };
@@ -106,9 +112,11 @@ export function GenerationProgress() {
   const latestEvent = streamEvents.at(-1);
   const latestEventLabel = latestEvent ? eventLabels[latestEvent.type] ?? latestEvent.type : "-";
   const currentNode = task?.current_node || progress?.current_node || "-";
+  const chapterContent = task && ["lecture", "slide_deck", "interactive_html"].includes(task.content_type);
+  const issues = task?.validation_report?.issues ?? [];
   const knowledgeMessage =
     progress?.knowledge_base?.message || task?.knowledge_base?.message || "未使用知识库资料";
-  const taskError = status === "failed" || status === "interrupted" || !task ? error : undefined;
+  const taskError = status === "failed" || status === "partial_failed" || status === "interrupted" || !task ? error : undefined;
   const isRunning = status === "queued" || status === "running";
   const label = status === "idle" && taskError ? "请求失败" : meta.label;
   const icon = status === "idle" && taskError ? "alert" : meta.icon;
@@ -140,8 +148,11 @@ export function GenerationProgress() {
 
       {task ? (
         <div className="task-status-meta">
-          {unitText ? <span>章节 {unitText}</span> : null}
-          <span>已渲染 {renderedUnits}</span>
+          {chapterContent && unitText ? <span>章节 {unitText}</span> : null}
+          {chapterContent ? <span>已渲染 {renderedUnits}</span> : null}
+          {!chapterContent && typeof progress?.total_resources === "number" && progress.total_resources > 0 ? (
+            <span>{task?.content_type === "podcast_script" ? "语音分段" : "图片"} {progress.completed_resources ?? 0} / {progress.total_resources}</span>
+          ) : null}
           {failedResources > 0 ? <span className="is-warning">{failedResources} 个资源失败</span> : null}
           {retryingResources > 0 ? <span>{retryingResources} 个资源重试中</span> : null}
           {status === "completed" && failedResources === 0 ? <span className="is-success">无失败资源</span> : null}
@@ -167,6 +178,17 @@ export function GenerationProgress() {
         <div className="task-status-error">
           <span>{resourceRetryError}</span>
         </div>
+      ) : null}
+
+      {issues.length ? (
+        <details className="validation-details">
+          <summary>校验详情（{issues.filter((issue) => issue.severity === "error").length} 项错误，{issues.filter((issue) => issue.severity === "warning").length} 项提示）</summary>
+          {issues.map((issue, index) => <p key={index}>
+            <strong>{issue.severity === "warning" ? "提示" : "错误"}</strong>：{issue.message}
+            {issue.path ? <small>位置：{issue.path}</small> : null}
+            {issue.suggestion ? <small>建议：{issue.suggestion}</small> : null}
+          </p>)}
+        </details>
       ) : null}
 
       {streamRefreshError ? (

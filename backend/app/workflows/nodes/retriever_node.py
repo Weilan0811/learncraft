@@ -6,21 +6,21 @@ from app.core.config import get_settings
 from app.core.telemetry import drain_provider_metrics
 from app.generators.common.retrieval_formatter import retrieval_snapshot
 from app.schemas.retrieval import KnowledgeQueryPlan
-from app.schemas.state import ContentGenerationState
+from app.schemas.state import ContentGenerationState, UnitGenerationInput
 from app.services.llm_service import get_llm_service
 from app.services.rag_service import get_rag_service
-from app.workflows.nodes.helpers import build_progress, current_outline_unit, request_from_state, unit_progress
+from app.workflows.nodes.helpers import build_progress, current_outline_unit, unit_progress
 
 
 def retrieve_for_planning(state: ContentGenerationState) -> dict[str, object]:
-    request = request_from_state(state)
+    request = state.context.request
     plan = None
     plan_metadata = {}
     if get_settings().kb_provider == "local":
         template = (Path(__file__).resolve().parents[2] / "prompts/retrieval/planning_queries.md").read_text(encoding="utf-8")
         inputs = {"topic": request.topic, "user_prompt": request.user_prompt,
                   "system_prompt": request.system_prompt, "content_type": request.content_type,
-                  "generation_options": state.normalized_request or {},
+                  "generation_options": state.context.normalized_request or {},
                   "attachment_names": [a.filename for a in request.attachments]}
         llm_service = get_llm_service()
         started = time.perf_counter()
@@ -38,44 +38,29 @@ def retrieve_for_planning(state: ContentGenerationState) -> dict[str, object]:
     service = get_rag_service()
     result = (service.retrieve(request, stage="planning", queries=queries)
               if plan else service.retrieve(request, stage="planning"))
-    return {
+    context = state.context.model_copy(update={
         "planning_query_plan": plan.model_dump() if plan else {},
-        "retrieval_records": {**state.retrieval_records, "planning": {
+        "planning_retrieval_record": {
             "queries": queries, "results": result.query_results, "status": result.status.model_dump(),
-            "query_planning": plan_metadata,
-            "context": retrieval_snapshot(result.chunks),
-        }},
-        "retrieved_chunks": result.chunks,
-        "planning_chunks": result.chunks,
-        "retrieval_status": result.status,
-        "current_node": "retrieve_for_planning",
-        "progress": build_progress(stage="retrieving", current_node="retrieve_for_planning"),
-    }
+            "query_planning": plan_metadata, "context": retrieval_snapshot(result.chunks),
+        },
+        "planning_chunks": result.chunks, "retrieval_status": result.status,
+    })
+    return {"context": context, "current_node": "retrieve_for_planning",
+            "progress": build_progress(stage="retrieving", current_node="retrieve_for_planning")}
 
 
-def retrieve_for_unit(state: ContentGenerationState) -> dict[str, object]:
+
+def retrieve_for_unit(state: UnitGenerationInput) -> dict[str, object]:
     unit = current_outline_unit(state)
-    request = request_from_state(state)
-    queries = unit.retrieval_queries
-    result = get_rag_service().retrieve(request, stage="generation", queries=queries)
-    chunks = result.chunks or state.planning_chunks
-    retrieval_status = result.status if result.status.state == "failed" else state.retrieval_status
-    unit_context_map = dict(state.unit_context_map)
-    unit_context_map[unit.id] = chunks
+    result = get_rag_service().retrieve(state.context.request, stage="generation", queries=unit.retrieval_queries)
+    chunks = result.chunks or state.context.planning_chunks
     return {
-        "retrieval_records": {**state.retrieval_records, unit.id: {
-            "queries": queries, "results": result.query_results,
+        "retrieval_context": chunks,
+        "retrieval_record": {
+            "queries": unit.retrieval_queries, "results": result.query_results,
             "status": result.status.model_dump(),
-            "used_planning_context": not bool(result.chunks) and bool(state.planning_chunks),
+            "used_planning_context": not bool(result.chunks) and bool(state.context.planning_chunks),
             "context": retrieval_snapshot(chunks),
-        }},
-        "current_unit_id": unit.id,
-        "current_unit_context": chunks,
-        "unit_context_map": unit_context_map,
-        "retrieval_status": retrieval_status,
-        "current_node": "retrieve_for_unit",
-        "progress": unit_progress(state, "retrieving_unit", current_node="retrieve_for_unit"),
+        },
     }
-
-
-__all__ = ["retrieve_for_planning", "retrieve_for_unit"]

@@ -59,6 +59,8 @@ class ArtifactRepository:
         else:
             statement = statement.where(ContentGenerationArtifact.unit_id == unit_id)
         artifact = self.session.exec(statement).first()
+        if artifact is not None and artifact.payload == payload:
+            return artifact
         now = _now()
         if artifact is None:
             artifact = ContentGenerationArtifact(

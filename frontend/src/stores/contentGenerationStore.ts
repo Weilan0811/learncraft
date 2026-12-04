@@ -9,6 +9,8 @@ import {
   getContentGenerationTask,
   getContentGenerationUnits,
   getTaskFailedResources,
+  getUnitExecutions,
+  recoverUnit,
   retryTaskResource,
   subscribeContentGenerationStream
 } from "../api/contentGenerationApi";
@@ -24,6 +26,7 @@ import type {
   TaskStreamEvent,
   TaskUnitsResponse
 } from "../types/export";
+import type { UnitExecutionsResponse, UnitRecoveryOperation } from "../types/export";
 
 interface ContentGenerationState {
   task?: TaskResult;
@@ -37,6 +40,11 @@ interface ContentGenerationState {
   failedResources: TaskResource[];
   resourceRetryError?: string;
   resourceUpdated: boolean;
+  unitExecutions?: UnitExecutionsResponse;
+  unitRecoveryError?: string;
+  unitOperationPending: boolean;
+  loadUnitExecutions: () => Promise<void>;
+  recoverUnit: (operation: UnitRecoveryOperation, unitId?: string) => Promise<void>;
   loading: boolean;
   previewLookupLoading: boolean;
   error?: string;
@@ -78,7 +86,7 @@ async function waitForCompletedTask(
   await onProgress?.(task);
 
   while (true) {
-    if (task.status === "completed" || task.status === "failed" || task.status === "interrupted") {
+    if (task.status === "completed" || task.status === "failed" || task.status === "partial_failed" || task.status === "interrupted") {
       return task;
     }
     await sleep(POLL_INTERVAL_MS);
@@ -167,6 +175,34 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
   renderUnits: [],
   failedResources: [],
   resourceUpdated: false,
+  unitOperationPending: false,
+  async loadUnitExecutions() {
+    const taskId = get().task?.task_id;
+    if (!taskId) return;
+    try {
+      const result = await getUnitExecutions(taskId);
+      if (get().task?.task_id === taskId) set({ unitExecutions: result });
+    } catch (error) {
+      if (get().task?.task_id === taskId) set({ unitRecoveryError: error instanceof Error ? error.message : "无法加载章节状态。" });
+    }
+  },
+  async recoverUnit(operation, unitId) {
+    const taskId = get().task?.task_id;
+    if (!taskId || get().unitOperationPending) return;
+    set({ unitOperationPending: true, unitRecoveryError: undefined });
+    try {
+      await recoverUnit(taskId, operation, unitId);
+      const task = await getContentGenerationTask(taskId);
+      if (get().task?.task_id !== taskId) return;
+      set({ task, exportResult: undefined, error: undefined, resourceUpdated: true });
+      void get().loadUnitExecutions();
+      get().trackTask(taskId);
+    } catch (error) {
+      if (get().task?.task_id === taskId) set({ unitRecoveryError: error instanceof Error ? error.message : "提交章节操作失败。" });
+    } finally {
+      set({ unitOperationPending: false });
+    }
+  },
   interactiveSessionId: undefined,
   loading: false,
   previewLookupLoading: false,
@@ -211,6 +247,8 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
       failedResources: [],
       resourceRetryError: undefined,
       resourceUpdated: false,
+      unitExecutions: undefined,
+      unitRecoveryError: undefined,
       interactiveSessionId: undefined,
       exportResult: undefined
     });
@@ -317,7 +355,7 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
       set({ task: completedTask });
       void get().loadFailedResources();
 
-      if (completedTask.status === "failed" || completedTask.status === "interrupted") {
+      if (completedTask.status === "failed" || completedTask.status === "partial_failed" || completedTask.status === "interrupted") {
         const availablePreview = await getContentGenerationPreview(completedTask.task_id)
           .catch(() => getContentGenerationPartialPreview(completedTask.task_id))
           .catch(() => undefined);
@@ -327,6 +365,10 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
             ? { partialPreview: availablePreview }
             : { preview: availablePreview, partialPreview: undefined });
         }
+      }
+
+      if (completedTask.status === "partial_failed") {
+        throw new Error(completedTask.errors.join("; ") || "部分章节待重试。");
       }
 
       if (completedTask.status === "failed") {
@@ -386,6 +428,8 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
       failedResources: [],
       resourceRetryError: undefined,
       resourceUpdated: false,
+      unitExecutions: undefined,
+      unitRecoveryError: undefined,
       interactiveSessionId: undefined,
       exportResult: undefined
     });
@@ -408,6 +452,14 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
       let previewFailed = false;
       if (previewResult.status === "fulfilled") {
         set({ preview: previewResult.value, partialPreview: undefined });
+        if (task.status !== "completed" && ["lecture", "slide_deck", "interactive_html"].includes(task.content_type)) {
+          try {
+            const partial = await getContentGenerationPartialPreview(normalizedTaskId);
+            if (isCurrent()) set({ partialPreview: partial });
+          } catch {
+            previewFailed = true;
+          }
+        }
       } else {
         try {
           partialPreview = await getContentGenerationPartialPreview(normalizedTaskId);
@@ -501,19 +553,33 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
         set({ task });
         void get().loadFailedResources();
         try {
-          const preview = await getContentGenerationPreview(taskId);
-          if (isCurrent()) {
-            set({ preview, partialPreview: undefined, streamRefreshError: undefined });
+          if (task.status === "completed") {
+            const preview = await getContentGenerationPreview(taskId);
+            if (isCurrent()) {
+              set({ preview, partialPreview: undefined, streamRefreshError: undefined });
+            }
+          } else {
+            const partialPreview = await getContentGenerationPartialPreview(taskId);
+            if (isCurrent()) {
+              set({ partialPreview, streamRefreshError: undefined });
+            }
           }
         } catch {
           try {
-            const partialPreview = await getContentGenerationPartialPreview(taskId);
-            if (isCurrent()) {
-              set({
-                preview: undefined,
-                partialPreview,
-                streamRefreshError: task.status === "completed" ? "最终预览暂时无法加载，当前显示已生成的部分。" : undefined
-              });
+            if (task.status === "completed") {
+              const partialPreview = await getContentGenerationPartialPreview(taskId);
+              if (isCurrent()) {
+                set({
+                  preview: undefined,
+                  partialPreview,
+                  streamRefreshError: "最终预览暂时无法加载，当前显示已生成的部分。"
+                });
+              }
+            } else {
+              const preview = await getContentGenerationPreview(taskId);
+              if (isCurrent()) {
+                set({ preview, partialPreview: undefined, streamRefreshError: undefined });
+              }
             }
           } catch {
             if (isCurrent()) {
@@ -544,7 +610,7 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
         }
         set({ task });
         await refreshDetails();
-        if (task.status === "completed" || task.status === "failed" || task.status === "interrupted") {
+        if (task.status === "completed" || task.status === "failed" || task.status === "partial_failed" || task.status === "interrupted") {
           finishing = true;
           await finish();
           return;

@@ -7,6 +7,19 @@ def build_schema_instruction(schema: type[BaseModel]) -> str:
     return json.dumps(schema.model_json_schema(), ensure_ascii=False)
 
 
+def build_repair_prompt(content: str, schema: type[BaseModel], prompt: str, validation_error: Exception, language: str) -> str:
+    instruction = (
+        "Fix the content to strict JSON for the schema. Return only JSON.（修复内容并仅返回符合结构的 JSON。）"
+        if language == "en" else "请把原始内容修复为符合 JSON Schema 的严格 JSON，仅输出 JSON。"
+    )
+    return (
+        f"{instruction}\n\nJSON Schema:\n{build_schema_instruction(schema)}\n\n"
+        f"原任务要求 / Original task:\n{prompt}\n\n"
+        f"实际校验错误 / Validation errors:\n{format_parse_error(validation_error)}\n\n"
+        f"原始内容 / Original content:\n{content}"
+    )
+
+
 def format_parse_error(exc: Exception) -> str:
     if isinstance(exc, ValidationError):
         try:
