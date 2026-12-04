@@ -553,19 +553,33 @@ export const useContentGenerationStore = create<ContentGenerationState>((set, ge
         set({ task });
         void get().loadFailedResources();
         try {
-          const preview = await getContentGenerationPreview(taskId);
-          if (isCurrent()) {
-            set({ preview, partialPreview: undefined, streamRefreshError: undefined });
+          if (task.status === "completed") {
+            const preview = await getContentGenerationPreview(taskId);
+            if (isCurrent()) {
+              set({ preview, partialPreview: undefined, streamRefreshError: undefined });
+            }
+          } else {
+            const partialPreview = await getContentGenerationPartialPreview(taskId);
+            if (isCurrent()) {
+              set({ partialPreview, streamRefreshError: undefined });
+            }
           }
         } catch {
           try {
-            const partialPreview = await getContentGenerationPartialPreview(taskId);
-            if (isCurrent()) {
-              set({
-                preview: undefined,
-                partialPreview,
-                streamRefreshError: task.status === "completed" ? "最终预览暂时无法加载，当前显示已生成的部分。" : undefined
-              });
+            if (task.status === "completed") {
+              const partialPreview = await getContentGenerationPartialPreview(taskId);
+              if (isCurrent()) {
+                set({
+                  preview: undefined,
+                  partialPreview,
+                  streamRefreshError: "最终预览暂时无法加载，当前显示已生成的部分。"
+                });
+              }
+            } else {
+              const preview = await getContentGenerationPreview(taskId);
+              if (isCurrent()) {
+                set({ preview, partialPreview: undefined, streamRefreshError: undefined });
+              }
             }
           } catch {
             if (isCurrent()) {
