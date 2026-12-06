@@ -4,12 +4,11 @@ from datetime import UTC, datetime
 from typing import Callable
 from uuid import uuid4
 
-import httpx
 from langchain_core.runnables import RunnableConfig
 
 from app.core.config import get_settings
 from app.core.telemetry import drain_provider_metrics
-from app.services.llm.base import LLMGenerationError
+from app.services.llm.base import LLMRequestError
 from app.schemas.specs import InteractiveHtmlSectionSpec
 from app.schemas.state import (
     ContentGenerationState, ElementStatus, PublishedUnit, TaskStreamEvent,
@@ -178,7 +177,7 @@ def _render(inputs: UnitGenerationInput) -> None:
             return
         except Exception as exc:
             unit.render_validation_report = report_from_messages([str(exc)])
-            if isinstance(exc, LLMGenerationError) and isinstance(exc.__cause__, httpx.HTTPError):
+            if isinstance(exc, LLMRequestError):
                 raise
             if not isinstance(unit.unit_spec, InteractiveHtmlSectionSpec) or action == fallback_render_unit:
                 raise
