@@ -158,7 +158,7 @@ class OpenAICompatibleLLMService:
             except (APIError, TransportError, LLMRequestError) as exc:
                 last_error = exc
                 status = exc.status_code if isinstance(exc, APIStatusError) else metadata.get("http_status")
-                retryable = isinstance(exc, (APIConnectionError, TransportError)) or status in {408, 409, 429} or (
+                retryable = isinstance(exc, (APIConnectionError, TransportError, LLMRequestError)) or status in {408, 409, 429} or (
                     status is not None and 500 <= status < 600
                 )
                 record_provider_call(
