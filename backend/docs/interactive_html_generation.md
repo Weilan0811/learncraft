@@ -1,6 +1,6 @@
-# Interactive HTML 课件生成说明
+# 互动 HTML 讲义生成说明
 
-本文档描述 `interactive_html` 内容类型的当前实现。当前 `interactive_html` 用于生成“纵向教材式 + 对话导师”的在线互动 HTML 课件，并支持基于学习事件导出离线复习讲义。
+`interactive_html` 用于生成按章节阅读、穿插练习的在线互动讲义，并支持根据学习记录导出离线复习讲义。
 
 ```text
 content_type = interactive_html
@@ -21,7 +21,7 @@ layout = vertical_lesson_with_tutor
 - learning session / learning event 记录接口
 - 离线复习讲义 HTML 导出
 
-当前实现采用 unit-loop workflow，支持逐 section 生成、逐 section 渲染和局部预览。
+章节按大纲有限并发生成。每章完成后立即保存并更新局部预览，失败章节可以单独继续或重新生成。
 
 ## 2. 当前设计原则
 
@@ -34,55 +34,35 @@ layout = vertical_lesson_with_tutor
 
 ## 3. 生成流程
 
-```text
-用户请求
-  ↓
-知识库检索 retrieve_for_planning
-  ↓
-plan_outline
-  └─ interactive_html_outline.md
-  ↓
-validate_outline
-  ↓
-initialize_interactive_html_units
-  └─ 写入 DEFAULT_INTERACTIVE_HTML_STYLE_GUIDE
-  ↓
-逐 section 循环：
-  retrieve_for_unit
-    ↓
-  generate_unit_spec
-    └─ interactive_html_unit_spec.md -> InteractiveHtmlSectionSpec
-    ↓
-  validate_unit_spec
-    ├─ pass
-    ├─ repair_unit_spec
-    └─ fallback_unit_spec
-    ↓
-  collect_unit_required_elements
-    └─ 当前 interactive_html 不生成 image / mindmap 元素
-    ↓
-  render_unit
-    ├─ InteractionTemplateRenderer
-    ├─ ExplanationHtmlComposer
-    ├─ UnitHtmlAssembler
-    ├─ sanitize_rendered_unit
-    └─ validate_rendered_unit
-    ↓
-  publish_unit_render
-    └─ unit_render_ready event
-    ↓
-  merge_unit_result
-  ↓
-assemble_content_spec
-  └─ InteractiveHtmlSpec
-  ↓
-validate_content
-  ↓
-interactive_html_renderer
-  └─ InteractiveHtmlRenderModel
-  ↓
-finalize_task
+```mermaid
+flowchart TD
+    request[用户请求] --> normalize[normalize_request：标准化请求]
+    normalize --> retrieve[retrieve_for_planning：准备大纲资料]
+    retrieve --> outline[plan_outline：生成大纲]
+    outline --> validate[validate_outline：检查大纲]
+    validate -->|首次未通过| repair[repair_outline：修复一次]
+    repair --> validate
+    validate -->|仍未通过| failed[fail_task：记录任务失败]
+    validate -->|通过| init[initialize_units：初始化章节与共享样式]
+    init --> parallel[generate_units_parallel：有限并发执行章节]
+    parallel --> finalize[finalize_units：组装与完整校验，计算任务结果]
 ```
+
+每章由 `parallel_units.process_unit_pipeline` 执行以下阶段。默认同时执行 3 章，任意章节结束后，空闲线程立即处理下一章。
+
+```mermaid
+flowchart TD
+    retrieval[retrieval：查询本章资料] --> spec[spec：生成并检查 InteractiveHtmlSectionSpec]
+    spec --> elements[elements：检查所需素材与章节]
+    elements --> render[render：生成并检查讲解 HTML/CSS，组装互动模板]
+    render --> publish[publish：保存并发布完整章节，更新局部预览]
+    spec -.失败.-> failed[保存本章失败阶段与已有数据]
+    elements -.失败.-> failed
+    render -.失败.-> failed
+    retrieval -.失败.-> failed
+```
+
+规格和页面的规则修复各最多一次，失败章节保留待执行阶段。当前互动讲义不生成图片或思维导图素材，素材阶段仍执行章节检查。完整的恢复、替代内容和任务结果规则见[内容生成工作流](content_generation_workflow.md)。
 
 ## 4. 相关文件
 
@@ -91,7 +71,8 @@ finalize_task
 | 内容类型 profile | `app/content_types/interactive_html.py` |
 | 内容类型注册 | `app/content_types/registry.py` |
 | workflow 图 | `app/workflows/content_generation_graph.py` |
-| unit loop 节点 | `app/workflows/nodes/unit_loop_node.py` |
+| 章节初始化 | `app/workflows/nodes/unit_loop_node.py` |
+| 章节并发与阶段执行器 | `app/workflows/parallel_units.py` |
 | unit spec 生成节点 | `app/workflows/nodes/unit_spec_generator_node.py` |
 | unit render 节点 | `app/workflows/nodes/unit_renderer_node.py` |
 | render repair 节点 | `app/workflows/nodes/render_unit_repair_node.py` |
@@ -114,7 +95,7 @@ finalize_task
 | outline prompt | `app/prompts/planner/interactive_html_outline.md` |
 | unit spec prompt | `app/prompts/generator/interactive_html_unit_spec.md` |
 | unit render prompt | `app/prompts/generator/interactive_html_unit_render.md` |
-| render repair prompt | `app/prompts/reviewer/interactive_html_render_repair.md` |
+| 页面修复提示词 | 复用 `app/prompts/generator/interactive_html_unit_render.md`，传入 `repair_context` |
 
 ## 5. ContentTypeProfile
 
@@ -308,7 +289,7 @@ scenario_discussion
 - `content_type` 固定为 `interactive_html`。
 - units 中每个 unit 的 `unit_type` 固定为 `interactive_section`。
 - units 至少 1 个，不能超过 `generation_options.max_section_count`；按主题复杂度、学习目标、深度与资料确定，默认上限为 8。
-- 每个 unit 提供 `retrieval_queries` 和 `source_chunk_ids`。
+- 每章提供 `retrieval_queries` 和 `source_chunk_ids`。有可用资料时引用对应片段；没有可用资料时，引用可以为空。
 - 不指定具体 Block 类型。
 - 不规划互动检查点位置。
 - 不指定图片、示例、流程动画、情景教学或练习题。
@@ -361,27 +342,13 @@ scenario_discussion
 - 禁止输出互动 DOM。
 - 禁止完整页面标签、script、外链资源、内联事件和全局 CSS。
 
-### 7.4 interactive_html_render_repair.md
+### 7.4 页面修复
 
-目标：修复未通过校验的 `InteractiveHtmlRenderedUnit`。
+`repair_render_unit` 复用 `interactive_html_unit_render.md`，追加 `repair_context.errors`（规则错误）。讲解 HTML/CSS 检查失败时，还会通过 `repair_context.failed_explanation` 提供原始 `block_html_map` 和 `css_fragment`。
 
-输入：
+修复调用仍输出 `InteractiveHtmlExplanationRender`，只生成非互动讲解。互动控件继续由模板生成，之后重新组装章节并执行 HTML/CSS、清单和互动规则检查。
 
-- 原始渲染产物
-- 校验报告
-- Unit Spec
-- Course Style Guide
-
-输出：
-
-- 修复后的 `InteractiveHtmlRenderedUnit`
-
-要求：
-
-- 只修复校验报告指出的问题。
-- 保持原有教学结构和内容。
-- CSS 作用域、manifest 和 DOM 标记必须对齐。
-- 不发明新的 `data-ih-action`。
+失败讲解会保存到章节的 `render_snapshot`，同时写入调试目录的 `<task_id>/render_failures/`。当前执行路径使用生成提示词完成修复。
 
 ## 8. 渲染实现
 
@@ -423,7 +390,7 @@ scenario-discussion-submit
 2. 构造 `interactive_html_unit_render.md` prompt。
 3. 调用 `get_llm_service().generate_structured(...)`。
 4. 校验 `block_html_map` 和 `css_fragment`。
-5. 如果校验失败，回退到 fallback block 和 fallback CSS。
+5. 如果校验失败，抛出带原始讲解与错误列表的 `ExplanationHtmlRenderError`，交由章节执行器安排修复。
 
 ### 8.3 UnitHtmlAssembler
 
@@ -437,25 +404,19 @@ scenario-discussion-submit
 
 ### 8.4 InteractiveHtmlComposer
 
-`InteractiveHtmlComposer` 是单元级 orchestrator：
+`InteractiveHtmlComposer` 负责组装一个章节：
 
-```text
-compose_unit(section_spec, style_guide, retrieval_context)
-  ↓
-InteractionTemplateRenderer.render
-  ↓
-ExplanationHtmlComposer.compose
-  ↓
-UnitHtmlAssembler.assemble
-  ↓
-sanitize_rendered_unit
-  ↓
-validate_rendered_unit
-  ↓
-InteractiveHtmlRenderedUnit
+```mermaid
+flowchart TD
+    input[章节规格、样式与检索资料] --> interaction[InteractionTemplateRenderer：生成互动控件]
+    interaction --> explanation[ExplanationHtmlComposer：生成讲解 HTML/CSS]
+    explanation --> assemble[UnitHtmlAssembler：按教学顺序组装]
+    assemble --> sanitize[sanitize_rendered_unit：清理 HTML]
+    sanitize --> validate[validate_rendered_unit：检查完整章节]
+    validate --> output[InteractiveHtmlRenderedUnit]
 ```
 
-如果最终校验失败，会抛出 `InteractiveHtmlRenderError`，交给 workflow 的 `route_after_render_unit` 决定 retry、repair、fallback 或 fail。
+完整章节校验失败时抛出 `InteractiveHtmlRenderError`，由 `parallel_units._render` 安排最多一次规则修复。再次失败时按 `allow_fallback` 决定是否使用替代内容。模型请求错误 `LLMRequestError` 直接记录为章节失败。
 
 ### 8.5 InteractiveHtmlRenderer
 
@@ -578,25 +539,7 @@ POST /api/content-generation/tasks/{task_id}/export
 }
 ```
 
-导出流程：
-
-```text
-HTMLExporter.export
-  ↓
-判断 render_model 是否为 InteractiveHtmlRenderModel
-  ↓
-读取 export_options.session_id
-  ↓
-读取 content_spec，并校验为 InteractiveHtmlSpec
-  ↓
-learning_service.list_events(render_model.lesson_id, session_id)
-  ↓
-InteractiveHtmlStaticHandoutRenderer.render
-  ↓
-LocalStorageService.save_bytes
-  ↓
-ExportResult(file_url=...)
-```
+`HTMLExporter.export` 读取 `export_options.session_id`，检查讲义规格与渲染数据，再通过 `learning_service.list_events` 读取该会话的学习记录。`InteractiveHtmlStaticHandoutRenderer` 生成离线 HTML，`LocalStorageService.save_bytes` 保存文件，接口返回下载地址。
 
 离线讲义处理逻辑：
 
@@ -627,10 +570,10 @@ ExportResult(file_url=...)
 | `tests/test_workflow_structure.py` | workflow 节点和 repair / fallback 路径。 |
 | `tests/test_unit_streaming.py` | 单元级流式快照和 partial preview。 |
 
-常用命令：
+从仓库根目录运行：
 
-```bash
-pytest tests/test_interactive_html_prompts.py tests/test_interactive_html_renderer.py tests/test_interactive_html_validator.py tests/test_interactive_html_handout.py -q
+```powershell
+uv run python -m pytest backend/tests/test_interactive_html_prompts.py backend/tests/test_interactive_html_renderer.py backend/tests/test_interactive_html_validator.py backend/tests/test_interactive_html_handout.py -q
 ```
 
 ## 13. 前端对接要点
@@ -652,8 +595,7 @@ pytest tests/test_interactive_html_prompts.py tests/test_interactive_html_render
 
 1. 学习会话与事件已经持久化，学习摘要和复习生成可以读取历史任务；长期学习画像仍待实现。
 2. 当前 profile 仅声明 HTML 导出。ZIP 属于尚未实现的扩展格式。
-3. 为 `repair_render_unit` 接入更明确的 LLM repair 输出链路，目前 `repair_context` 已传入 composer，但主要 repair 行为仍依赖重新 compose。
-4. 扩展前端 runtime 对 `drag_match`、`sequence`、`socratic_chat`、`scenario` 的模板支持。
-5. 将 `duration_minutes`、`section_count` 对 interactive_html 的影响进一步落到 planner 逻辑和 request validator 中。
-6. 为离线讲义增加更完整的学习分析摘要。
-7. 增加真实 LLM 下 interactive_html render 的慢任务回归样例。
+3. 扩展前端互动运行逻辑，为 `drag_match`、`sequence`、`socratic_chat`、`scenario` 提供模板支持。
+4. 完善 `duration_minutes`、`section_count` 对互动讲义的大纲规划和请求校验的影响。
+5. 为离线讲义增加更完整的学习分析摘要。
+6. 增加真实模型下互动讲义渲染的慢任务回归样例。

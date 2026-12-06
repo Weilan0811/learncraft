@@ -10,6 +10,10 @@ class LLMGenerationError(RuntimeError):
     """Raised when an LLM response cannot be converted into the requested schema."""
 
 
+class LLMRequestError(LLMGenerationError):
+    pass
+
+
 class LLMService(Protocol):
     last_usage: dict[str, object]
     last_retry_count: int

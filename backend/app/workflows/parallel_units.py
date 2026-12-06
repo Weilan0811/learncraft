@@ -8,6 +8,7 @@ from langchain_core.runnables import RunnableConfig
 
 from app.core.config import get_settings
 from app.core.telemetry import drain_provider_metrics
+from app.services.llm.base import LLMRequestError
 from app.schemas.specs import InteractiveHtmlSectionSpec
 from app.schemas.state import (
     ContentGenerationState, ElementStatus, PublishedUnit, TaskStreamEvent,
@@ -20,7 +21,7 @@ from app.workflows.nodes.mindmap_element_node import generate_mindmap_element
 from app.workflows.nodes.render_unit_repair_node import fallback_render_unit, repair_render_unit
 from app.workflows.nodes.retriever_node import retrieve_for_unit
 from app.workflows.nodes.unit_renderer_node import (
-    MAX_RENDER_TRANSPORT_RETRIES, _build_partial_render_model, _is_render_transport_error_message, render_unit,
+    _build_partial_render_model, render_unit,
 )
 from app.workflows.nodes.unit_spec_generator_node import generate_unit_spec
 from app.workflows.nodes.unit_spec_repair_node import fallback_unit_spec, repair_unit_spec
@@ -176,20 +177,15 @@ def _render(inputs: UnitGenerationInput) -> None:
             return
         except Exception as exc:
             unit.render_validation_report = report_from_messages([str(exc)])
+            if isinstance(exc, LLMRequestError):
+                raise
             if not isinstance(unit.unit_spec, InteractiveHtmlSectionSpec) or action == fallback_render_unit:
                 raise
-            if _is_render_transport_error_message(str(exc)):
-                key = f"render_unit_transport:{unit.unit_id}"
+            key = f"render_unit_repair:{unit.unit_id}"
+            if unit.retry_counts.get(key, 0) < 1:
                 unit.retry_counts[key] = unit.retry_counts.get(key, 0) + 1
-                if unit.retry_counts[key] <= MAX_RENDER_TRANSPORT_RETRIES:
-                    action = render_unit
-                    continue
-            else:
-                key = f"render_unit_repair:{unit.unit_id}"
-                if unit.retry_counts.get(key, 0) < 1:
-                    unit.retry_counts[key] = unit.retry_counts.get(key, 0) + 1
-                    action = repair_render_unit
-                    continue
+                action = repair_render_unit
+                continue
             if inputs.context.normalized_request.get("allow_fallback", False):
                 action = fallback_render_unit
             else:

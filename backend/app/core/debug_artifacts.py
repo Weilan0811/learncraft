@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from pydantic import BaseModel
 
@@ -46,6 +47,11 @@ class WorkflowDebugArtifacts:
             _write_json(self.output_dir / "render_model.json", state["render_model"])
         elements = [element for unit in state.get("unit_states", {}).values() for element in unit["elements"].values()]
         _write_json(self.output_dir / "elements.json", elements)
+
+    def write_render_failure(self, unit_id: str, attempt: int, rendered: dict, issues: list[dict]) -> None:
+        _write_json(self.output_dir / "render_failures" / f"{uuid4().hex}.json", {
+            "unit_id": unit_id, "attempt": attempt, "rendered": rendered, "issues": issues,
+        })
 
 
 def _write_json(path: Path, value: object) -> None:

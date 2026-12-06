@@ -3,12 +3,13 @@ import socket
 
 import httpx
 import pytest
+from openai import APIConnectionError, OpenAI
 from pydantic import ValidationError
 
 from app.schemas.specs import LectureSpec
 from app.services.image_generation_service import APIMartImageGenerationError, APIMartImageGenerationService
 from app.services.llm.openai_compatible import OpenAICompatibleLLMService, BailianLLMService
-from app.services.llm.base import LLMGenerationError
+from app.services.llm.base import LLMRequestError
 from app.services.storage_service import LocalStorageService
 from tests.generated_examples import generated_state
 
@@ -27,16 +28,18 @@ def test_structured_parser_rejects_actual_invalid_input():
         OpenAICompatibleLLMService._parse_content('{"id":"missing-title"}', LectureSpec)
 
 
-def test_llm_reports_real_refused_connection():
+def test_llm_reports_real_connection_failure():
     with socket.socket() as reserved:
         reserved.bind(("127.0.0.1", 0))
         port = reserved.getsockname()[1]
-        with httpx.Client(timeout=1, trust_env=False) as client:
+        with OpenAI(api_key="unavailable", base_url=f"http://127.0.0.1:{port}", timeout=1,
+                    max_retries=0, http_client=httpx.Client(timeout=1, trust_env=False)) as client:
             service = BailianLLMService(api_key="unavailable", model="qwen3.5-flash", client=client,
-                                        base_url=f"http://127.0.0.1:{port}", max_retries=0)
-            with pytest.raises(LLMGenerationError, match="request failed after retries") as failure:
+                                        timeout_seconds=1, max_retries=0)
+            with pytest.raises(LLMRequestError, match="request failed after retries") as failure:
                 service.generate_structured("解释事务", LectureSpec)
-            assert isinstance(failure.value.__cause__, httpx.ConnectError)
+            assert isinstance(failure.value.__cause__, APIConnectionError)
+            assert isinstance(failure.value.__cause__.__cause__, (httpx.ConnectError, httpx.ConnectTimeout))
 
 
 def test_image_service_rejects_empty_prompt_before_network_call(tmp_path):

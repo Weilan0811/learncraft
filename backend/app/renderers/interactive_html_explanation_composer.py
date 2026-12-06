@@ -23,6 +23,13 @@ class InteractiveHtmlExplanationRender(SchemaModel):
     render_notes: dict = Field(default_factory=dict)
 
 
+class ExplanationHtmlRenderError(ValueError):
+    def __init__(self, rendered: InteractiveHtmlExplanationRender, issues: list[dict[str, str]]) -> None:
+        self.rendered = rendered
+        self.issues = issues
+        super().__init__("; ".join(f"{issue['path']}: {issue['message']}" for issue in issues))
+
+
 class ExplanationHtmlComposer:
     def compose(
         self,
@@ -62,7 +69,9 @@ class ExplanationHtmlComposer:
         if report.ok:
             return rendered
 
-        raise ValueError("; ".join(f"{issue.path}: {issue.message}" for issue in report.issues))
+        raise ExplanationHtmlRenderError(rendered, [
+            {"path": issue.path, "message": issue.message} for issue in report.issues
+        ])
 
     def _build_render_prompt(
         self,
