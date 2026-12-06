@@ -12,6 +12,8 @@
 
 供应商、模型名与默认值见根目录 `.env.example` 和 `backend/app/core/config.py`。文本支持百炼和 DeepSeek，图片支持 APIMart 和百炼，语音使用百炼。当前默认语音模型是 `qwen3-tts-flash`；分章生成、图片生成和语音生成的默认并发分别为 3、3、4。
 
+文本请求集中在 `app/services/llm/openai_compatible.py`：通过 OpenAI SDK 调用 Chat Completions（聊天补全）接口，流式接收完整正文后解析结构。网络重试由项目控制，SDK 自带重试关闭；图片与语音使用独立的 HTTP 服务。超时、重试和调用记录见[配置指南](../../docs/configuration.md#请求方式超时与重试)。
+
 设置 `CONTENT_GENERATOR_KB_PROVIDER=local` 启用本地检索适配器。大纲前由文本模型规划查询，章节直接执行大纲提供的查询；材料范围由 `kb_mode` 与 `attachments` 决定。`knowledge_base_ids` 是保留关联字段，不承担分库授权。详见[知识查询流程](../../docs/design/retrieval-workflow.md)。
 
 ## 3. 数据库配置
@@ -73,7 +75,7 @@ uv run python -m pytest backend/tests/test_kb_runtime.py backend/tests/test_lear
 
 ## 8. Validator 开发约定
 
-校验器检查结构、章节顺序、来源引用、所需资源及渲染约束。交互讲义另检查 HTML、CSS 作用域和清单对应。修复有明确次数上限；无法通过时，按请求设置使用替代内容或结束任务。结构通过不等于知识内容准确。
+校验器检查结构、章节顺序、来源引用、所需资源及渲染约束。交互讲义另检查 HTML、CSS 作用域和清单对应。修复有明确次数上限；规则修复失败后，按请求设置使用替代内容或记录失败。章节失败后其他章节继续执行；大纲和最终完整校验失败则任务失败。具体分支见[生成工作流](content_generation_workflow.md)。结构通过不等于知识内容准确。
 
 ## 9. Renderer 开发约定
 
@@ -91,9 +93,9 @@ uv run python -m pytest backend/tests/test_kb_runtime.py backend/tests/test_lear
 
 ## 12. 前后端联调注意事项
 
-请求使用 `generation_options`。交互讲义通过 `max_section_count` 设置章节上限，默认 8；大纲至少 1 章，不固定生成 4—8 章。`section_count` 对图文讲义会同步为上限，交互讲义不具有相同的请求级强制转换。
+请求使用 `generation_options`。交互讲义通过 `max_section_count` 设置章节上限，默认 8；大纲至少 1 章，由模型在上限内确定数量。`section_count` 对图文讲义会同步为上限，交互讲义不具有相同的请求级强制转换。
 
-生成期间读取部分预览与单元结果。已有资源可以单独重试；最终失败的单元没有用户侧独立重新生成入口。服务重启会将遗留任务标记为中断，保留已有产物，不自动从任意节点继续生成。接口见[API 说明](api.md)。
+生成期间可以读取部分预览与章节结果。多章节任务提供继续失败章节、重新生成指定章节和重试最终组装的入口；图片和语音可以单独重试。服务重启会将遗留任务标记为中断，保留已有产物，用户主动提交恢复后再继续执行。恢复接口见[平台契约](../../docs/reference/platform-contract.md)，其他接口见[API 说明](api.md)。
 
 ## 13. PowerShell API 调用
 

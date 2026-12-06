@@ -29,7 +29,9 @@ uv run python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 
 
 单文档类型直接生成整体规格，多章节类型按大纲并行生成单元。已完成单元立即保存，并通过 SSE（服务端事件流）触发前端刷新。
 
-任务、产物、资源、引用和学习数据分别保存。进程重启时可将遗留运行任务标记为中断，保留已有结果；资源失败可以单独重试。数据库迁移、任务恢复与状态结构见[架构说明](../docs/architecture.md)。
+任务、产物、资源、引用和学习数据分别保存。进程重启时会将遗留运行任务标记为中断，保留已有结果。多章节任务可以继续失败章节、重新生成指定章节，或在章节全部成功后重试最终组装；资源失败可以单独重试。数据库迁移、任务恢复与状态结构见[架构说明](../docs/architecture.md)。
+
+百炼和 DeepSeek 文本请求使用 OpenAI SDK 的 Chat Completions（聊天补全）接口，后端流式接收回复，收齐后解析。这里的模型文本流与上面的前端进度事件分别处理。超时、重试和调用记录见[配置指南](../docs/configuration.md#请求方式超时与重试)。
 
 ## 主要接口
 
@@ -43,6 +45,10 @@ uv run python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 
 | `GET /tasks/{task_id}/preview` | 获取最终预览 |
 | `GET /tasks/{task_id}/preview/partial` | 获取部分预览 |
 | `GET /tasks/{task_id}/events/stream` | 订阅生成进度 |
+| `GET /tasks/{task_id}/unit-executions` | 查看每章执行阶段和错误 |
+| `POST /tasks/{task_id}/units/{unit_id}/retry` | 继续失败或中断章节 |
+| `POST /tasks/{task_id}/units/{unit_id}/regenerate` | 从资料查询开始重新生成指定章节 |
+| `POST /tasks/{task_id}/finalize/retry` | 重试最终组装与校验 |
 | `GET /tasks/{task_id}/failed-resources` | 查询失败资源 |
 | `POST /tasks/{task_id}/resources/{resource_id}/retry` | 重试资源 |
 | `POST /tasks/{task_id}/export` | 导出任务产物 |
