@@ -47,9 +47,6 @@ def validate_outline(state: ContentGenerationState) -> dict[str, object]:
         if limit is not None and len(state.context.outline.units) > int(limit):
             errors.append(f"outline.units exceeds {count_key}={limit}")
         available_ids = {chunk.id for chunk in state.context.planning_chunks}
-        if state.context.outline.metadata.get("insufficient_knowledge"):
-            errors.append(f"资料不足：{state.context.outline.metadata['insufficient_knowledge']}")
-
         if len(unit_ids) != len(set(unit_ids)):
             errors.append("outline unit ids must be unique")
 
@@ -78,8 +75,6 @@ def validate_outline(state: ContentGenerationState) -> dict[str, object]:
             if unit.unit_type != expected_unit_type:
                 errors.append(f"outline unit {unit.id} has incorrect unit_type: expected {expected_unit_type}")
 
-            if not unit.source_chunk_ids and state.context.planning_chunks:
-                errors.append(f"outline unit {unit.id} should reference planning chunks")
         for section in state.context.outline.sections:
             if set(section.citations) - available_ids:
                 errors.append(f"outline section {section.id} references unavailable chunks")

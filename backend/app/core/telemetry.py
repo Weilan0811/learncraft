@@ -51,6 +51,7 @@ def build_provider_metric(
     usage: dict[str, object] | None = None,
     retry_count: int = 0,
     duration_ms: int | None = None,
+    error_type: str | None = None,
     metadata: dict[str, Any] | None = None,
 ) -> GenerationMetric:
     usage = usage or {}
@@ -61,6 +62,7 @@ def build_provider_metric(
         provider=provider,
         model=model,
         duration_ms=duration_ms,
+        error_type=error_type,
         prompt_tokens=_usage_int(usage, "prompt_tokens", "input_tokens"),
         completion_tokens=_usage_int(usage, "completion_tokens", "output_tokens"),
         total_tokens=_usage_int(usage, "total_tokens"),
@@ -75,6 +77,8 @@ def record_provider_call(
     model: str,
     usage: dict[str, object] | None = None,
     retry_count: int = 0,
+    duration_ms: int | None = None,
+    error_type: str | None = None,
     metadata: dict[str, Any] | None = None,
 ) -> None:
     pending = _pending_provider_calls.get()
@@ -86,6 +90,8 @@ def record_provider_call(
                 "model": model,
                 "usage": dict(usage or {}),
                 "retry_count": retry_count,
+                "duration_ms": duration_ms,
+                "error_type": error_type,
                 "metadata": {**dict(metadata or {}), "usage": dict(usage or {})},
             },
         )
@@ -104,6 +110,8 @@ def drain_provider_metrics(*, task_id: str, node: str, unit_id: str | None = Non
             model=str(call.get("model")) if call.get("model") else None,
             usage=call.get("usage") if isinstance(call.get("usage"), dict) else {},
             retry_count=int(call.get("retry_count") or 0),
+            duration_ms=call.get("duration_ms"),
+            error_type=call.get("error_type"),
             metadata=call.get("metadata") if isinstance(call.get("metadata"), dict) else {},
         )
         for call in pending

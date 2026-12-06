@@ -1,6 +1,8 @@
 from datetime import UTC, datetime
 
+from app.core.debug_artifacts import WorkflowDebugArtifacts
 from app.renderers.interactive_html_composer import InteractiveHtmlComposer
+from app.renderers.interactive_html_explanation_composer import ExplanationHtmlRenderError
 from app.renderers.interactive_html_renderer import InteractiveHtmlRenderer
 from app.renderers.lecture_renderer import LectureRenderer
 from app.renderers.slide_renderer import SlideRenderer
@@ -18,18 +20,27 @@ from app.schemas.specs.interactive_html_style import DEFAULT_INTERACTIVE_HTML_ST
 from app.schemas.state import ContentGenerationState, RenderUnitSnapshot, UnitGenerationInput
 
 
-MAX_RENDER_TRANSPORT_RETRIES = 1
-
-
 def render_unit(state: UnitGenerationInput, repair_context: dict | None = None) -> dict[str, object]:
     spec = state.unit.unit_spec
     elements = list(state.unit.elements.values())
     if isinstance(spec, LectureSection):
         fragment = LectureRenderer().render_unit(spec, elements).model_dump(mode="json")
     elif isinstance(spec, InteractiveHtmlSectionSpec):
-        fragment = InteractiveHtmlComposer().compose_unit(
-            spec, get_or_build_style_guide(state), state.unit.retrieval_context or None, repair_context,
-        ).model_dump(mode="json")
+        try:
+            fragment = InteractiveHtmlComposer().compose_unit(
+                spec, get_or_build_style_guide(state), state.unit.retrieval_context or None, repair_context,
+            ).model_dump(mode="json")
+        except ExplanationHtmlRenderError as exc:
+            failed = exc.rendered.model_dump(mode="json")
+            state.unit.render_snapshot = RenderUnitSnapshot(
+                unit_id=state.unit.unit_id, order=state.unit.order, content_type="interactive_html",
+                status="failed", render_fragment=failed, updated_at=datetime.now(UTC).isoformat(),
+                errors=[str(exc)],
+            )
+            WorkflowDebugArtifacts(state.request_id).write_render_failure(
+                state.unit.unit_id, state.unit.attempt, failed, exc.issues,
+            )
+            raise
     elif isinstance(spec, SlideSpecPage):
         deck = SlideDeckSpec(id=f"deck_{state.request_id}", title=state.context.outline.title,
                              metadata={"language": state.context.normalized_request.get("language", "zh-CN"),
@@ -85,17 +96,3 @@ def _build_partial_render_model(state: ContentGenerationState, render_units: dic
         sections=[],
     )
     return LectureRenderer().assemble(spec, sections)
-
-
-def _is_render_transport_error_message(message: str) -> bool:
-    transport_markers = (
-        "ReadTimeout",
-        "ConnectTimeout",
-        "PoolTimeout",
-        "WriteTimeout",
-        "TimeoutException",
-        "ConnectError",
-        "RemoteProtocolError",
-        "LLM request failed after retries",
-    )
-    return any(marker in message for marker in transport_markers)

@@ -5,7 +5,11 @@ from app.workflows.nodes.unit_renderer_node import build_render_unit_update, get
 
 
 def repair_render_unit(state: UnitGenerationInput) -> dict[str, object]:
-    return render_unit(state, repair_context={"errors": report_errors(state.unit.render_validation_report)})
+    context: dict[str, object] = {"errors": report_errors(state.unit.render_validation_report)}
+    snapshot = state.unit.render_snapshot
+    if snapshot is not None and snapshot.status == "failed":
+        context["failed_explanation"] = snapshot.render_fragment
+    return render_unit(state, repair_context=context)
 
 
 def fallback_render_unit(state: UnitGenerationInput) -> dict[str, object]:

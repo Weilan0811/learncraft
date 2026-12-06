@@ -1,6 +1,8 @@
 import json
+import random
 import time
 from collections.abc import Callable
+from uuid import uuid4
 
 import httpx
 from pydantic import BaseModel, ValidationError
@@ -108,17 +110,40 @@ class OpenAICompatibleLLMService:
     def _post_with_retries(self, url: str, payload: dict[str, object], headers: dict[str, str]) -> object:
         last_error: Exception | None = None
         self.last_retry_count = 0
+        self.last_usage = {}
+        call_id = f"llm_{uuid4().hex}"
         for attempt in range(self.max_retries + 1):
+            started = time.monotonic()
+            metadata = {"service": "llm", "call_id": call_id, "attempt": attempt + 1,
+                        "timeout_seconds": self.timeout_seconds}
             try:
                 response = self.client.post(url, json=payload, headers=headers, timeout=self.timeout_seconds)
                 response.raise_for_status()
+                data = response.json()
+                self.last_usage = data.get("usage", {})
+                record_provider_call(
+                    provider=self.provider_name, model=self.model, usage=self.last_usage,
+                    retry_count=int(attempt > 0), duration_ms=int((time.monotonic() - started) * 1000),
+                    metadata={**metadata, "status": "completed", "http_status": response.status_code,
+                              "usage_available": bool(self.last_usage)},
+                )
                 return response
-            except Exception as exc:
+            except httpx.HTTPError as exc:
                 last_error = exc
-                if attempt >= self.max_retries:
+                status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+                retryable = isinstance(exc, httpx.TransportError) or status in {408, 409, 429} or (
+                    status is not None and 500 <= status < 600
+                )
+                record_provider_call(
+                    provider=self.provider_name, model=self.model, retry_count=int(attempt > 0),
+                    duration_ms=int((time.monotonic() - started) * 1000), error_type=type(exc).__name__,
+                    metadata={**metadata, "status": "failed", "http_status": status, "retryable": retryable,
+                              "error_message": str(exc), "usage_available": False},
+                )
+                if attempt >= self.max_retries or not retryable:
                     break
                 self.last_retry_count += 1
-                self.sleep(min(2**attempt, 5))
+                self.sleep(random.uniform(0.5, 1.0) * min(2**attempt, 5))
         detail = f"{type(last_error).__name__}: {last_error}" if last_error else "unknown error"
         raise LLMGenerationError(f"LLM request failed after retries: {detail}") from last_error
 
@@ -127,14 +152,6 @@ class OpenAICompatibleLLMService:
 
     def _extract_content(self, response: object) -> str:
         data = response.json()
-        self.last_usage = data.get("usage", {}) if isinstance(data, dict) else {}
-        record_provider_call(
-            provider=self.provider_name,
-            model=self.model,
-            usage=self.last_usage,
-            retry_count=self.last_retry_count,
-            metadata={"service": "llm"},
-        )
         choices = data.get("choices", []) if isinstance(data, dict) else []
         if not choices:
             raise LLMGenerationError("LLM response did not include choices.")

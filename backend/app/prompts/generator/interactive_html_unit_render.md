@@ -95,3 +95,5 @@
 
 - 本次修复必须解决的问题:
 {repair_context}
+
+修复信息包含 failed_explanation 时，以其中的原始 block_html_map 和 css_fragment 为基础修改。只解决 errors 中的规则问题，保留已有正文和其他合法样式。
